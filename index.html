@@ -4,288 +4,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RigScout — eBay PC Builder</title>
-<meta name="theme-color" content="#0b0f14">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='8' y='4' width='40' height='56' rx='6' fill='%2312202b' stroke='%2339ff9f' stroke-width='4'/><circle cx='28' cy='40' r='9' fill='none' stroke='%2339ff9f' stroke-width='4'/><rect x='18' y='12' width='20' height='6' rx='2' fill='%2339ff9f'/></svg>">
+<meta name="theme-color" content="#f5f7fb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='10' y='4' width='40' height='56' rx='8' fill='%234f46e5'/><circle cx='30' cy='40' r='9' fill='none' stroke='white' stroke-width='4'/><rect x='20' y='12' width='20' height='6' rx='3' fill='white'/></svg>">
 <style>
 :root{
-  --bg:#0b0f14; --panel:#111821; --panel2:#16202b; --line:#223041; --text:#e6edf3; --mute:#8b9bb0;
-  --accent:#39ff9f; --accent2:#2bd4ff; --warn:#ffb547; --bad:#ff5d6c; --good:#39ff9f;
-  --r:14px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bg:#f5f7fb; --card:#fff; --line:#e6e9f0; --text:#151a2d; --mute:#6b7389; --soft:#eef0fb;
+  --brand:#4f46e5; --brand2:#6366f1; --good:#16a34a; --goodbg:#e8f7ee; --warn:#d97706; --warnbg:#fff4e0; --bad:#dc2626; --badbg:#fdecec;
+  --r:18px; --shadow:0 1px 2px #1118270d,0 6px 20px #11182710;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{background:radial-gradient(1200px 600px at 80% -10%,#0f2a2240,transparent),radial-gradient(900px 500px at -10% 110%,#0b2a3a40,transparent),var(--bg);min-height:100vh}
-a{color:var(--accent2)}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}
-.wrap{max-width:1400px;margin:0 auto;padding:16px 16px 60px}
-header{display:flex;align-items:center;gap:12px;padding:6px 0 14px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:.3px}
-.logo svg{width:34px;height:34px}
-.logo span{color:var(--accent)}
-.tag{color:var(--mute);font-size:13px}
+a{color:var(--brand)}
+.wrap{max-width:780px;margin:0 auto;padding:18px 16px 80px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px;min-height:44px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;cursor:pointer;user-select:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
 .grow{flex:1}
-.layout{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
-@media (max-width:980px){.layout{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,var(--panel),#0f151d);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.card h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mute);display:flex;align-items:center;gap:8px}
-.card h2 .pill{margin-left:auto}
-.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
-@media (max-width:980px){.side{position:static}}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0a1017;border:1px solid var(--line);border-radius:12px;padding:4px}
-.seg.two{grid-template-columns:repeat(3,auto)}
-.seg button{background:none;border:0;padding:9px 6px;border-radius:9px;cursor:pointer;color:var(--mute);font-weight:600;font-size:13.5px}
-.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px #2c3d52,0 0 14px #39ff9f22}
-.seg button.on .dot{background:var(--accent)}
-label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 5px;font-weight:600}
-select,input[type=text],input[type=number],input[type=url]{width:100%;background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:9px 10px;outline:none}
-select:focus,input:focus{border-color:var(--accent2)}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
-.money{display:flex;align-items:center;gap:8px}
-.money .cur{font-family:var(--mono);color:var(--accent);font-size:22px;font-weight:700}
-.money input{font-family:var(--mono);font-size:22px;font-weight:700;padding:6px 10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:230px;overflow:auto;padding:2px}
-.chip{border:1px solid var(--line);background:#0a1017;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;user-select:none;white-space:nowrap}
-.chip.on{border-color:var(--accent);background:#39ff9f18;color:var(--accent)}
-.chip small{color:var(--mute)}
-.toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px;cursor:pointer}
-.toggle input{accent-color:var(--accent);width:17px;height:17px}
-details summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:13px;list-style:none}
-details summary::before{content:"▸ ";}
-details[open] summary::before{content:"▾ ";}
-.btn{background:var(--panel2);border:1px solid #2c3d52;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--text);white-space:nowrap}
-.btn:hover{border-color:var(--accent2)}
-.btn.pri{background:var(--accent);color:#04120b;border-color:var(--accent)}
-.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}
-.btn.ghost{background:none}
-.btn.ebay{border-color:#2b5a7a}
-.summary{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:stretch}
-@media (max-width:760px){.summary{grid-template-columns:1fr 1fr}}
-.stat{background:#0a1017;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stat .k{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
-.stat .v{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:2px}
-.stat .s{font-size:12px;color:var(--mute)}
-.v.good{color:var(--good)}.v.warn{color:var(--warn)}.v.bad{color:var(--bad)}
-.actions{display:flex;flex-direction:column;gap:6px;justify-content:center}
-@media (max-width:760px){.actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
-.viewbar{display:flex;align-items:center;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
-.main{display:flex;flex-direction:column;gap:14px}
-.cols{display:grid;gap:14px;grid-template-columns:1fr 1fr}
-.cols.one{grid-template-columns:1fr}
-@media (max-width:1180px){.cols{grid-template-columns:1fr}}
-.slot{display:grid;grid-template-columns:38px 1fr auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
-.slot:first-of-type{border-top:0}
-.ico{width:38px;height:38px;border-radius:10px;background:#0a1017;border:1px solid var(--line);display:grid;place-items:center;font-size:18px;grid-row:span 2}
-.slot .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
-.slot select{padding:6px 8px;font-weight:600;background:transparent;border-color:transparent;margin-left:-8px;width:calc(100% + 8px)}
-.slot select:hover{border-color:var(--line)}
-.price{font-family:var(--mono);font-weight:700;text-align:right;white-space:nowrap}
-.price small{display:block;font-weight:400;color:var(--mute);font-size:11px}
-.price.real{color:var(--accent)}
-.slot .links{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.listing{display:flex;gap:6px;align-items:center;font-size:12.5px;background:#39ff9f10;border:1px solid #39ff9f40;border-radius:8px;padding:4px 8px;max-width:100%}
-.listing a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
-.addform{grid-column:2/4;display:grid;grid-template-columns:1fr 110px auto auto;gap:6px;margin-top:4px}
-@media (max-width:600px){.addform{grid-template-columns:1fr 1fr}}
-.addform input{padding:7px 9px;font-size:13px}
-.note{font-size:12px;padding:6px 9px;border-radius:8px;margin-top:2px;grid-column:2/4}
-.note.bad{background:#ff5d6c18;color:#ffb3ba;border:1px solid #ff5d6c40}
-.note.warn{background:#ffb54718;color:#ffd99c;border:1px solid #ffb54740}
-.pill{font-size:11.5px;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--mute);font-weight:600;text-transform:none;letter-spacing:0}
-.pill.good{color:var(--good);border-color:#39ff9f55}
-.pill.bad{color:var(--bad);border-color:#ff5d6c55}
-.pill.warn{color:var(--warn);border-color:#ffb54755}
-.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed #2c3d52;margin-top:6px;padding-top:10px}
-.tot b{font-family:var(--mono);font-size:20px}
-.pb-search{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.pb-search a{justify-content:space-between}
-.pb{border:1px solid var(--line);background:#0a1017;border-radius:12px;padding:10px;margin-top:8px}
-.pb .top{display:flex;gap:8px;align-items:center}
-.pb .top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pb .meta{font-size:12.5px;color:var(--mute);margin-top:4px}
-.pbform{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-.pbform .full{grid-column:1/-1}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.g{background:#0a1017;border:1px solid var(--line);border-radius:12px;padding:10px}
-.g .n{font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;gap:6px}
-.g .fps{font-family:var(--mono);font-size:24px;font-weight:800;margin-top:4px}
-.g .fps small{font-size:12px;color:var(--mute);font-weight:500}
-.bar{height:6px;background:#1b2734;border-radius:9px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
-table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
-.tablewrap{overflow-x:auto}
-table.cmp th,table.cmp td{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
-table.cmp th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
-table.cmp td.best{color:var(--accent);font-weight:700}
-table.cmp thead th{border-top:0;color:var(--text);text-transform:none;font-size:13.5px;letter-spacing:0}
-.mono{font-family:var(--mono)}
-.mute{color:var(--mute)}
-.small{font-size:12.5px}
-.saved{display:flex;flex-direction:column;gap:6px}
-.saved .it{display:flex;gap:8px;align-items:center;background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.saved .it b{flex:1}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9;box-shadow:0 10px 30px #0008}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.empty{color:var(--mute);font-size:13.5px;padding:8px 0}
-.foot{color:var(--mute);font-size:12px;margin-top:20px;line-height:1.6}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;font-size:18px}
+.back{border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer;padding:8px 0;display:inline-flex;gap:6px;align-items:center}
+h1{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.5px}
+h2{font-size:21px;margin:26px 0 12px;letter-spacing:-.2px}
+.lead{color:var(--mute);margin:0 0 22px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px}
 .hidden{display:none!important}
-.balance{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute);margin-top:8px}
-.balance .meter{flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--warn),var(--good) 35%,var(--good) 65%,var(--warn));position:relative}
-.balance .meter i{position:absolute;top:-3px;width:4px;height:14px;background:#fff;border-radius:3px;transform:translateX(-2px)}
+.mute{color:var(--mute)} .small{font-size:14px}
+
+/* start screen */
+.choices{display:grid;gap:12px}
+.choice{display:flex;gap:16px;align-items:center;padding:20px;cursor:pointer;text-align:left;border:2px solid transparent;transition:.15s;width:100%;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.choice:hover{border-color:var(--brand2);transform:translateY(-1px)}
+.choice .em{font-size:34px;width:60px;height:60px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none}
+.choice b{display:block;font-size:18px}
+.choice span{color:var(--mute);font-size:15px}
+.choice .arr{margin-left:auto;color:var(--mute);font-size:22px}
+
+/* ask screens */
+.bigmoney{display:flex;align-items:center;justify-content:center;gap:4px;font-size:46px;font-weight:800;letter-spacing:-1px;margin:4px 0 6px}
+.bigmoney input{width:220px;border:0;background:none;font-weight:800;text-align:left;outline:none;padding:0}
+input[type=range]{width:100%;accent-color:var(--brand);height:28px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.hint{text-align:center;color:var(--mute);margin-top:12px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tiles.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:560px){.tiles.three{grid-template-columns:1fr}}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;position:relative;transition:.12s;width:100%}
+.tile:hover{border-color:#c7cbf5}
+.tile.on{border-color:var(--brand);background:#f3f2ff}
+.tile.on::after{content:"✓";position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:800}
+.tile .em{font-size:26px;display:block;margin-bottom:4px}
+.tile b{display:block;font-size:15px;line-height:1.25}
+.tile span{color:var(--mute);font-size:13px}
+.search{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);margin-bottom:12px;outline:none}
+.search:focus,select:focus,input:focus{border-color:var(--brand)}
+select,.field{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);outline:none}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+details.more{margin-top:18px}
+details.more summary{cursor:pointer;color:var(--brand);font-weight:600;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"＋ "}
+details.more[open] summary::before{content:"－ "}
+.go{position:sticky;bottom:14px;margin-top:26px;z-index:3}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text);white-space:nowrap}
+.btn:hover{border-color:#c7cbf5}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:#4338ca}
+.btn.big{width:100%;padding:16px;font-size:17px;border-radius:16px;box-shadow:0 8px 24px #4f46e540}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:12px}
+.btn.link{border:0;background:none;color:var(--brand);padding:8px 4px}
+.btn.ebay{background:#111827;border-color:#111827;color:#fff}
+.btn.ebay:hover{background:#000}
+
+/* result */
+.hero{padding:22px;text-align:center}
+.hero .k{color:var(--mute);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.hero .price{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:6px 0}
+.hero .verdict{font-size:17px;margin:6px auto 0;max-width:520px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.badge{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.badge.good{background:var(--goodbg);color:var(--good)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.badge.bad{background:var(--badbg);color:var(--bad)}
+.heroacts{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.plays{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:14px -2px 0;scrollbar-width:none}
+.play{flex:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:140px}
+.play b{display:block;font-size:14px}
+.play .f{font-size:22px;font-weight:800}
+.play .f small{font-size:13px;font-weight:600;color:var(--mute)}
+.play.good .f{color:var(--good)} .play.warn .f{color:var(--warn)} .play.bad .f{color:var(--bad)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#e9ecf4;border-radius:14px;padding:4px;margin:22px 0 14px;position:sticky;top:8px;z-index:4}
+.tabs button{border:0;background:none;padding:10px 4px;border-radius:11px;font-weight:600;cursor:pointer;color:var(--mute);font-size:15px}
+.tabs button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.part{padding:16px;margin-bottom:10px}
+.part .row1{display:flex;gap:14px;align-items:center}
+.part .em{font-size:24px;width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none}
+.part .what{flex:1;min-width:0}
+.part .what span{color:var(--mute);font-size:13px;font-weight:600}
+.part .what b{display:block;font-size:16px;line-height:1.3}
+.part .pr{text-align:right;font-weight:800;font-size:18px;white-space:nowrap}
+.part .pr small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.part .pr.real{color:var(--good)}
+.part .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.part .acts .btn.ebay{flex:1}
+.part select{margin-top:12px}
+.found{display:flex;gap:8px;align-items:center;background:var(--goodbg);color:var(--good);border-radius:12px;padding:8px 12px;margin-top:12px;font-size:14px;font-weight:600}
+.found a{color:var(--good);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.form{display:grid;grid-template-columns:1fr 130px;gap:8px;margin-top:12px}
+.form .full{grid-column:1/-1}
+.form input,.form select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);outline:none;width:100%}
+.formacts{grid-column:1/-1;display:flex;gap:8px}
+.note{border-radius:12px;padding:9px 12px;font-size:14px;margin-top:10px}
+.note.bad{background:var(--badbg);color:var(--bad)}
+.note.warn{background:var(--warnbg);color:#a15c00}
+.note.info{background:var(--soft);color:#3730a3}
+.totalbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;margin-top:6px}
+.totalbar b{font-size:24px}
+.searches{display:grid;gap:8px;margin:14px 0}
+.searches a{justify-content:space-between;padding:14px 16px}
+.searches a span:last-child{opacity:.75;font-weight:500;font-size:14px}
+.pb{padding:14px 16px;margin-top:10px}
+.pb .t{display:flex;gap:10px;align-items:center}
+.pb .t b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb .m{color:var(--mute);font-size:14px;margin-top:4px}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.vs{display:grid;gap:10px}
+.vscard{padding:16px}
+.vscard .h{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.vscard .h b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.vscard .h .p{font-weight:800;font-size:20px}
+.vscard.win{border:2px solid var(--good)}
+.crown{font-size:12px;font-weight:700;color:var(--good);background:var(--goodbg);border-radius:999px;padding:3px 10px}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px}
+.specs dt{color:var(--mute)} .specs dd{margin:0;font-weight:600}
+.meter{height:8px;border-radius:8px;background:#eceef5;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--good));border-radius:8px}
+.saved{margin-top:30px}
+.sv{display:flex;gap:10px;align-items:center;padding:12px 14px;margin-bottom:8px}
+.sv b{flex:1}
+.sheet{position:fixed;inset:0;background:#0f172a66;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .in{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 28px;max-height:90vh;overflow:auto}
+@media (min-width:600px){.sheet{align-items:center}.sheet .in{border-radius:22px}}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--brand)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{color:var(--mute);font-size:13px;margin-top:34px;text-align:center;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="logo">
-      <svg viewBox="0 0 64 64"><rect x="8" y="4" width="40" height="56" rx="6" fill="#12202b" stroke="#39ff9f" stroke-width="4"/><circle cx="28" cy="40" r="9" fill="none" stroke="#2bd4ff" stroke-width="4"/><rect x="18" y="12" width="20" height="6" rx="2" fill="#39ff9f"/><path d="M52 20v28" stroke="#2bd4ff" stroke-width="4" stroke-linecap="round"/></svg>
-      Rig<span>Scout</span>
-    </div>
-    <div class="tag">Build a PC from eBay listings: by budget, by specs, or by the games and apps you want to run</div>
-  </header>
-
-  <div class="layout">
-    <!-- ============ SIDEBAR ============ -->
-    <aside class="side">
-      <div class="card">
-        <h2>1 · How do you want to build?</h2>
-        <div class="seg" id="modeSeg">
-          <button data-mode="budget">💰 Budget</button>
-          <button data-mode="specs">🔧 Specs</button>
-          <button data-mode="games">🎮 Games &amp; apps</button>
-        </div>
-
-        <!-- budget -->
-        <div id="pBudget">
-          <label class="f">Your total budget</label>
-          <div class="money"><span class="cur" id="curSym">$</span><input type="number" id="budget" min="200" step="50"></div>
-          <input type="range" id="budgetRange" min="250" max="5000" step="50">
-          <div class="small mute" id="budgetHint"></div>
-          <label class="f">Mostly used for</label>
-          <select id="useFor">
-            <option value="gaming">Gaming</option>
-            <option value="balanced">Gaming + work / streaming</option>
-            <option value="work">Work / creative (CPU heavy)</option>
-          </select>
-        </div>
-
-        <!-- specs -->
-        <div id="pSpecs">
-          <p class="small mute" style="margin:10px 0 0">Choose the parts you care about. Anything left on <b>Auto</b> is filled in so it fits and doesn't bottleneck.</p>
-          <label class="f">Processor (CPU)</label><select id="lockCpu"></select>
-          <label class="f">Graphics card (GPU)</label><select id="lockGpu"></select>
-          <div class="row">
-            <div><label class="f">Memory (RAM)</label><select id="lockRam"></select></div>
-            <div><label class="f">Storage (SSD)</label><select id="lockSsd"></select></div>
-          </div>
-        </div>
-
-        <!-- games -->
-        <div id="pGames">
-          <label class="f">Games <span class="mute">(pick one or more)</span></label>
-          <input type="text" id="gameFilter" placeholder="Search games…" style="margin-bottom:6px">
-          <div class="chips" id="gameChips"></div>
-          <label class="f">Software</label>
-          <div class="chips" id="appChips"></div>
-          <div class="row">
-            <div><label class="f">Resolution</label>
-              <select id="res"><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></div>
-            <div><label class="f">Target FPS</label>
-              <select id="fps"><option>60</option><option>90</option><option>120</option><option>144</option><option>240</option></select></div>
-          </div>
-          <label class="toggle"><input type="checkbox" id="headroom"> Add ~25% headroom for future games</label>
-          <label class="f">Max budget <span class="mute">(optional, leave 0 for cheapest that runs it)</span></label>
-          <div class="money"><span class="cur cur2">$</span><input type="number" id="gBudget" min="0" step="50"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>2 · eBay settings</h2>
-        <div class="row">
-          <div><label class="f" style="margin-top:0">eBay site</label>
-            <select id="site"></select></div>
-          <div><label class="f" style="margin-top:0">Condition</label>
-            <select id="cond"><option value="used">Used</option><option value="new">New</option><option value="any">Any (no "for parts")</option></select></div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="bin"> Buy It Now only (no auctions)</label>
-        <label class="toggle"><input type="checkbox" id="world"> Include sellers worldwide</label>
-        <p class="small mute" style="margin:10px 0 0">Prices shown are typical eBay prices (estimates). Tap <b>Search eBay</b> on any part to see real listings, then <b>Add listing</b> to paste the link and real price. Your totals use the real prices.</p>
-      </div>
-
-      <div class="card">
-        <h2>Saved builds <span class="pill" id="savedCount">0</span></h2>
-        <div class="saved" id="savedList"></div>
-      </div>
-    </aside>
-
-    <!-- ============ MAIN ============ -->
-    <main class="main">
-      <div class="card">
-        <div class="summary">
-          <div class="stat"><div class="k">Estimated total</div><div class="v" id="sEst">—</div><div class="s" id="sEstSub"></div></div>
-          <div class="stat"><div class="k">With your listings</div><div class="v" id="sReal">—</div><div class="s" id="sRealSub"></div></div>
-          <div class="stat"><div class="k">Gaming score</div><div class="v" id="sScore">—</div><div class="s" id="sScoreSub"></div></div>
-          <div class="stat"><div class="k">Status</div><div class="v" id="sStatus">—</div><div class="s" id="sStatusSub"></div></div>
-          <div class="actions">
-            <button class="btn pri" id="saveBtn">💾 Save build</button>
-            <button class="btn" id="shareBtn">🔗 Copy share link</button>
-            <button class="btn" id="copyBtn">📋 Copy parts list</button>
-          </div>
-        </div>
-        <div class="note warn hidden" id="solveNote" style="margin-top:10px"></div>
-      </div>
-
-      <div class="viewbar">
-        <div class="seg two" id="viewSeg">
-          <button data-view="parts">🧩 Parts</button>
-          <button data-view="prebuilt">🖥️ Prebuilt PC</button>
-          <button data-view="both">⇆ Side by side</button>
-        </div>
-        <div class="grow"></div>
-        <button class="btn sm ghost" id="resetBtn">↺ Rebuild from settings</button>
-      </div>
-
-      <div class="cols" id="cols">
-        <div class="card" id="partsCard">
-          <h2>🧩 Build it from parts <span class="pill" id="compatPill"></span></h2>
-          <div id="slots"></div>
-          <div class="balance" id="balance"></div>
-          <div class="tot"><span class="mute">Parts total <span id="realCount" class="small"></span></span><b id="partsTotal">—</b></div>
-        </div>
-
-        <div class="card" id="prebuiltCard">
-          <h2>🖥️ Or buy a prebuilt PC</h2>
-          <div class="small mute" style="margin-bottom:8px">Search ready-made PCs on eBay with similar power, then add any you like to compare against the parts build.</div>
-          <div class="pb-search" id="pbSearch"></div>
-          <button class="btn" id="pbAddBtn">＋ Add a prebuilt listing to compare</button>
-          <div id="pbForm" class="hidden"></div>
-          <div id="pbList"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>🎮 How it runs <span class="pill" id="perfPill"></span></h2>
-        <div class="small mute" style="margin:-4px 0 10px" id="perfNote"></div>
-        <div class="games" id="perf"></div>
-      </div>
-
-      <div class="card" id="cmpCard">
-        <h2>⇆ Compare</h2>
-        <div class="tablewrap"><table class="cmp" id="cmp"></table></div>
-        <div class="small mute" style="margin-top:8px">Value = gaming score per 100 spent. Add prebuilt listings or save builds to compare more options.</div>
-      </div>
-
-      <div class="foot">
-        FPS figures are rough estimates for high settings and assume a clean, working system. eBay prices change daily, so the built-in prices are a starting point only.
-        When buying used: prefer sellers with high feedback, "tested / working" in the listing, photos of the actual item, and eBay Money Back Guarantee. Avoid ex-mining cards with no returns.
-        RigScout is not affiliated with eBay. Everything is saved in this browser only.
-      </div>
-    </main>
+  <div class="top">
+    <div class="logo" id="home"><i>⚙︎</i> RigScout</div>
+    <div class="grow"></div>
+    <button class="iconbtn" id="settingsBtn" title="eBay settings">⚙️</button>
   </div>
+  <div id="app"></div>
+  <div class="foot">Prices are typical eBay prices and FPS numbers are rough guides. Always check the real listing.<br>Not affiliated with eBay · Saved only on this device</div>
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
 /* =====================================================================
    CATALOG: prices = typical used eBay price in USD (estimate).
@@ -461,7 +341,7 @@ const KEY = 'rigscout.v1';
 const DEF = {mode:'budget', budget:1000, useFor:'gaming', gBudget:0, games:['fortnite','cp2077'], apps:[], res:'1080', fps:'60', headroom:false,
   cond:'used', site:'com', bin:true, world:true, view:'both',
   locks:{cpu:'auto', gpu:'auto', ram:'auto', ssd:'auto'},
-  build:null, listings:{}, prebuilts:[], saved:[]};
+  build:null, listings:{}, prebuilts:[], saved:[], step:'start', tab:'parts'};
 let S = load();
 function load(){
   let s = {};
@@ -654,47 +534,287 @@ const shortGpu = g => g && g.id!=='none' ? g.n.replace(/^(NVIDIA|AMD) /,'').repl
 const shortCpu = c => c.n.replace(/^Intel Core /,'').replace(/^AMD Ryzen /,'Ryzen ');
 const ebayItemId = url => { const m = String(url).match(/\/itm\/(?:[^\/]+\/)?(\d{9,15})/) || String(url).match(/[?&]item=(\d{9,15})/); return m ? m[1] : null; };
 
-/* =====================================================================
-   RENDER
-   ===================================================================== */
-function fillSelect(sel, list, val, auto, label=x=>x.n){
-  sel.innerHTML = (auto?`<option value="auto">Auto</option>`:'') + list.map(x=>`<option value="${x.id}">${esc(label(x))}</option>`).join('');
-  sel.value = val;
-}
-function renderControls(){
-  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.mode===S.mode));
-  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on', b.dataset.view===S.view));
-  $('#pBudget').classList.toggle('hidden', S.mode!=='budget');
-  $('#pSpecs').classList.toggle('hidden', S.mode!=='specs');
-  $('#pGames').classList.toggle('hidden', S.mode!=='games');
-  document.querySelectorAll('.cur,.cur2').forEach(e=>e.textContent=site().sym);
-  $('#budget').value = S.budget; $('#budgetRange').value = Math.min(5000,S.budget);
-  $('#useFor').value = S.useFor; $('#gBudget').value = S.gBudget;
-  $('#res').value = S.res; $('#fps').value = S.fps; $('#headroom').checked = S.headroom;
-  $('#cond').value = S.cond; $('#site').value = S.site; $('#bin').checked = S.bin; $('#world').checked = S.world;
-  fillSelect($('#lockCpu'), CPUS, S.locks.cpu, true, c=>`${c.n} · ~${fmt(est(c))}`);
-  fillSelect($('#lockGpu'), GPUS, S.locks.gpu, true, g=>g.id==='none'?g.n:`${g.n} · ~${fmt(est(g))}`);
-  fillSelect($('#lockRam'), RAMS, S.locks.ram, true);
-  fillSelect($('#lockSsd'), SSDS, S.locks.ssd, true);
-  renderChips();
-  const usd = toUsd(S.budget);
-  $('#budgetHint').textContent = usd < 450 ? 'Entry level: esports games at 1080p.' : usd < 800 ? 'Solid 1080p gaming.' : usd < 1400 ? 'High settings 1080p / good 1440p.' : usd < 2500 ? 'Great 1440p, decent 4K.' : 'High-end 4K / heavy creative work.';
-}
-function renderChips(){
-  const f = ($('#gameFilter').value||'').toLowerCase();
-  $('#gameChips').innerHTML = GAMES.filter(g=>!f || g.n.toLowerCase().includes(f) || S.games.includes(g.id))
-    .map(g=>`<span class="chip ${S.games.includes(g.id)?'on':''}" data-game="${g.id}">${esc(g.n)}</span>`).join('') || '<span class="empty">No match</span>';
-  $('#appChips').innerHTML = APPS.map(a=>`<span class="chip ${S.apps.includes(a.id)?'on':''}" data-app="${a.id}">${esc(a.n)}</span>`).join('');
-}
 
-let LAST = {status:'ok', note:''};
+/* =====================================================================
+   UI (step-by-step)
+   ===================================================================== */
+const EMOJI = {fortnite:'🪂',valorant:'🎯',cs2:'🔫',mc:'⛏️',roblox:'🧱',lol:'🧙',apex:'🦾',cod:'💥',gtav:'🚗',rdr2:'🤠',cp2077:'🌃',elden:'🗡️',bg3:'🎲',
+  wukong:'🐒',starfield:'🚀',fc:'⚽',msfs:'✈️',xplane:'🛩️',forza:'🏎️',helldivers:'🪖',marvelr:'🦸',pubg:'🎒',
+  office:'📄',ps:'🖼️',video:'🎬',blender:'🧊',cad:'📐',obs:'📡',unreal:'🕹️',ai:'🤖',code:'💻'};
+const LOOKS = [
+  {id:'1080-60',  n:'Smooth',       d:'1080p · 60 fps',  em:'🙂', res:'1080', fps:'60'},
+  {id:'1080-144', n:'Competitive',  d:'1080p · 144 fps', em:'⚡', res:'1080', fps:'144'},
+  {id:'1440-60',  n:'Sharp',        d:'1440p · 60 fps',  em:'✨', res:'1440', fps:'60'},
+  {id:'1440-120', n:'Sharp & fast', d:'1440p · 120 fps', em:'🚀', res:'1440', fps:'120'},
+  {id:'2160-60',  n:'4K',           d:'4K · 60 fps',     em:'🖥️', res:'2160', fps:'60'},
+];
+const USES = [
+  {id:'gaming',   n:'Gaming',            d:'Best FPS for the money', em:'🎮'},
+  {id:'balanced', n:'Gaming + streaming',d:'Stronger processor',     em:'📡'},
+  {id:'work',     n:'Work & creative',   d:'Editing, 3D, coding',    em:'💼'},
+];
+const PRESETS = [400,600,800,1000,1500,2000,3000];
+const UI = {open:null, pbForm:false};
+const app = $('#app');
+
 function rebuild(){
   const r = solve();
   if(r.build){ S.build = r.build; LAST = {status:r.status, note:r.note}; }
-  S.listings = Object.fromEntries(Object.entries(S.listings).filter(([k,v])=>v && v.part===S.build[k]));
-  save(); renderAll();
+  S.listings = Object.fromEntries(Object.entries(S.listings).filter(([k,v])=>v && S.build && v.part===S.build[k]));
+  save();
+}
+let LAST = {status:'ok', note:''};
+function go(step){ S.step = step; UI.open=null; UI.pbForm=false; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function render(){
+  if(S.step==='result' && !S.build) S.step='start';
+  app.innerHTML = S.step==='start' ? viewStart() : S.step==='ask' ? viewAsk() : viewResult();
+  if(S.step==='ask' && S.mode==='games') renderGameTiles();
 }
 
+/* ---------- start ---------- */
+function viewStart(){
+  return `
+  <h1>Let's build your PC</h1>
+  <p class="lead">Answer a question or two and get a complete parts list with eBay links.</p>
+  <div class="choices">
+    <button class="choice" data-act="mode" data-v="budget"><div class="em">💰</div><div><b>I have a budget</b><span>Get the best PC for your money</span></div><div class="arr">›</div></button>
+    <button class="choice" data-act="mode" data-v="games"><div class="em">🎮</div><div><b>I want to play certain games</b><span>Or run software like Blender or Premiere</span></div><div class="arr">›</div></button>
+    <button class="choice" data-act="mode" data-v="specs"><div class="em">🔧</div><div><b>I know which parts I want</b><span>Pick a processor or graphics card, we fill in the rest</span></div><div class="arr">›</div></button>
+  </div>
+  ${S.build ? `<div style="margin-top:16px;text-align:center"><button class="btn link" data-act="step" data-v="result">Back to my last build →</button></div>`:''}
+  ${S.saved.length ? `<div class="saved"><h2>Your saved builds</h2>${S.saved.map((s,i)=>{ const q=partsOf(s.build);
+    return `<div class="card sv"><b>${esc(s.name)}<div class="small mute">${q.cpu?esc(shortCpu(q.cpu)):''} · ${q.gpu?esc(shortGpu(q.gpu)):''} · ${fmt(realTotal(s.build,s.listings||{}).sum)}</div></b>
+      <button class="btn sm" data-act="loadsaved" data-v="${i}">Open</button><button class="btn sm link" data-act="delsaved" data-v="${i}">Delete</button></div>`;}).join('')}</div>`:''}`;
+}
+
+/* ---------- ask ---------- */
+function viewAsk(){
+  const back = `<button class="back" data-act="step" data-v="start">‹ Back</button>`;
+  if(S.mode==='budget') return `${back}
+    <h1>How much do you want to spend?</h1>
+    <p class="lead">For the whole PC. You'll still need a monitor, keyboard and mouse.</p>
+    <div class="card pad">
+      <div class="bigmoney"><span>${site().sym}</span><input type="number" inputmode="numeric" id="budget" value="${S.budget}" min="200" step="50"></div>
+      <input type="range" id="budgetRange" min="250" max="4000" step="50" value="${Math.min(4000,S.budget)}">
+      <div class="pills">${PRESETS.map(v=>{ const loc=Math.round(v*site().rate/50)*50; return `<button class="pill ${S.budget==loc?'on':''}" data-act="preset" data-v="${loc}">${site().sym}${loc.toLocaleString()}</button>`;}).join('')}</div>
+      <div class="hint" id="budgetHint">${budgetHint()}</div>
+    </div>
+    <h2>What's it for?</h2>
+    <div class="tiles three">${USES.map(u=>`<button class="tile ${S.useFor===u.id?'on':''}" data-act="use" data-v="${u.id}"><span class="em">${u.em}</span><b>${u.n}</b><span>${u.d}</span></button>`).join('')}</div>
+    <div class="go"><button class="btn pri big" data-act="go">Show my PC →</button></div>`;
+
+  if(S.mode==='games') return `${back}
+    <h1>What do you want to play?</h1>
+    <p class="lead">Pick as many as you like. The build will run all of them.</p>
+    <input class="search" id="gameFilter" placeholder="🔍  Search games">
+    <div class="tiles" id="gameTiles"></div>
+    <details class="more" ${S.apps.length?'open':''}><summary>Also use it for apps (editing, 3D, AI…)</summary>
+      <div class="tiles" style="margin-top:12px">${APPS.map(a=>`<button class="tile ${S.apps.includes(a.id)?'on':''}" data-act="app" data-v="${a.id}"><span class="em">${EMOJI[a.id]||'🧩'}</span><b>${esc(a.n)}</b></button>`).join('')}</div>
+    </details>
+    <h2>How should games look?</h2>
+    <div class="tiles">${LOOKS.map(l=>`<button class="tile ${S.res===l.res&&S.fps===l.fps?'on':''}" data-act="look" data-v="${l.id}"><span class="em">${l.em}</span><b>${l.n}</b><span>${l.d}</span></button>`).join('')}</div>
+    <details class="more" ${S.gBudget>0||S.headroom?'open':''}><summary>Set a max budget or future-proof it</summary>
+      <label class="f">Max budget <span class="mute small">(leave empty to get the cheapest PC that runs it)</span></label>
+      <input class="field" type="number" inputmode="numeric" id="gBudget" placeholder="No limit" value="${S.gBudget||''}">
+      <label class="switch" style="border:0"><span>Extra power for future games <span class="mute small">(+25%)</span></span><input type="checkbox" id="headroom" ${S.headroom?'checked':''}></label>
+    </details>
+    <div class="go"><button class="btn pri big" data-act="go" ${!S.games.length&&!S.apps.length?'disabled style="opacity:.5"':''}>${!S.games.length&&!S.apps.length?'Pick at least one game':'Show my PC →'}</button></div>`;
+
+  // specs
+  return `${back}
+    <h1>Which parts do you want?</h1>
+    <p class="lead">Pick a processor, a graphics card, or both. We'll match everything else so it all fits.</p>
+    <div class="card pad">
+      <label class="f" style="margin-top:0">🧠 Processor (CPU)</label>
+      <select id="lockCpu"><option value="auto">Choose for me</option>${CPUS.map(c=>`<option value="${c.id}" ${S.locks.cpu===c.id?'selected':''}>${esc(c.n)} — about ${fmt(est(c))}</option>`).join('')}</select>
+      <label class="f">🎮 Graphics card (GPU)</label>
+      <select id="lockGpu"><option value="auto">Choose for me</option>${GPUS.filter(g=>g.id!=='none').map(g=>`<option value="${g.id}" ${S.locks.gpu===g.id?'selected':''}>${esc(g.n)} — about ${fmt(est(g))}</option>`).join('')}</select>
+      <details class="more" ${S.locks.ram!=='auto'||S.locks.ssd!=='auto'?'open':''}><summary>Memory and storage</summary>
+        <label class="f">🧮 Memory (RAM)</label>
+        <select id="lockRam"><option value="auto">Choose for me</option>${RAMS.map(r=>`<option value="${r.id}" ${S.locks.ram===r.id?'selected':''}>${esc(r.n)}</option>`).join('')}</select>
+        <label class="f">💽 Storage</label>
+        <select id="lockSsd"><option value="auto">Choose for me</option>${SSDS.map(r=>`<option value="${r.id}" ${S.locks.ssd===r.id?'selected':''}>${esc(r.n)}</option>`).join('')}</select>
+      </details>
+    </div>
+    <div class="go"><button class="btn pri big" data-act="go">Show my PC →</button></div>`;
+}
+function budgetHint(){
+  const u = toUsd(S.budget);
+  return u < 450 ? '👍 Good for Fortnite, Roblox, Valorant and other light games at 1080p'
+    : u < 800 ? '👍 Plays most games smoothly at 1080p'
+    : u < 1400 ? '🔥 High settings at 1080p, good at 1440p'
+    : u < 2500 ? '🔥 Great at 1440p, can do 4K'
+    : '🚀 High-end 4K gaming and heavy creative work';
+}
+function renderGameTiles(){
+  const el = $('#gameTiles'); if(!el) return;
+  const f = ($('#gameFilter')?.value||'').toLowerCase();
+  el.innerHTML = GAMES.filter(g=>!f || g.n.toLowerCase().includes(f)).map(g=>
+    `<button class="tile ${S.games.includes(g.id)?'on':''}" data-act="game" data-v="${g.id}"><span class="em">${EMOJI[g.id]||'🎮'}</span><b>${esc(g.n)}</b></button>`).join('')
+    || '<div class="mute">No games match.</div>';
+}
+
+/* ---------- result ---------- */
+function tierText(eff){
+  return eff>=95?'top-tier 4K gaming PC': eff>=75?'high-end 1440p / 4K gaming PC': eff>=55?'great 1440p gaming PC': eff>=40?'solid 1080p gaming PC': eff>=25?'entry-level 1080p gaming PC':'everyday PC for work, school and light games';
+}
+function viewResult(){
+  const b = S.build, p = partsOf(b), issues = checkCompat(b), r = requirements();
+  const rt = realTotal(b,S.listings), cnt = countable(b), eff = effScore(p.cpu,p.gpu);
+  const bad = issues.filter(i=>i.t==='bad').length;
+  const budgetUsd = S.mode==='budget' ? toUsd(S.budget) : S.mode==='games' && S.gBudget>0 ? toUsd(S.gBudget) : 0;
+  const games = S.mode==='games' && r.games.length ? r.games : ['fortnite','cod','cp2077','msfs'].map(id=>byId(GAMES,id));
+  if(S.mode!=='games') r.apps = [];
+  const target = S.mode==='games' ? +S.fps : 60, res = S.mode==='games' ? S.res : '1080';
+  const fails = meets(p.cpu,p.gpu,p.ram,p.ssd,r);
+  const badges = [];
+  badges.push(bad ? `<span class="badge bad">⛔ ${bad} part${bad>1?'s':''} don't fit</span>` : `<span class="badge good">✓ All parts fit together</span>`);
+  if(budgetUsd) badges.push(rt.sum<=budgetUsd ? `<span class="badge good">✓ ${fmt(budgetUsd-rt.sum)} under budget</span>` : `<span class="badge warn">${fmt(rt.sum-budgetUsd)} over budget</span>`);
+  if(S.mode==='games' && (r.games.length||r.apps.length)) badges.push(fails.length ? `<span class="badge warn">Falls short on ${esc(fails.slice(0,2).join(', '))}</span>` : `<span class="badge good">✓ Runs everything you picked</span>`);
+  if(rt.n) badges.push(`<span class="badge">${rt.n} of ${cnt} real listings added</span>`);
+
+  const plays = games.map(g=>{ const f=fpsFor(g,p.cpu,p.gpu,res), t=g.cap?Math.min(target,g.cap):target, c=f>=t?'good':f>=t*0.75?'warn':'bad';
+    return `<div class="play ${c}"><b>${EMOJI[g.id]||''} ${esc(g.n)}</b><div class="f">~${f} <small>fps</small></div></div>`; }).join('')
+   + r.apps.map(a=>{ const G=gpuScore(p.gpu,p.cpu); const ok = G>=a.gpu && p.cpu.g>=a.cpu && p.cpu.m>=a.multi && p.ram.gb>=a.ram && (!a.vram||(p.gpu.vram||0)>=a.vram);
+    return `<div class="play ${ok?'good':'warn'}"><b>${EMOJI[a.id]||''} ${esc(a.n)}</b><div class="f" style="font-size:17px">${ok?'Smooth':'Struggles'}</div></div>`; }).join('');
+
+  const nCmp = 1 + S.saved.length + S.prebuilts.length;
+  return `
+  <button class="back" data-act="step" data-v="ask">‹ Change my answers</button>
+  <div class="card hero">
+    <div class="k">Your PC from eBay</div>
+    <div class="price">${fmt(rt.sum)}</div>
+    <div class="small mute">${rt.n===cnt?'using your listings':rt.n?'part estimate, part your listings':'estimated, '+(S.cond==='new'?'new':'used')+' parts'}</div>
+    <p class="verdict">A <b>${tierText(eff)}</b> with ${esc(shortCpu(p.cpu))} and ${p.gpu.id==='none'?'built-in graphics':esc(shortGpu(p.gpu))}.</p>
+    <div class="badges">${badges.join('')}</div>
+    ${LAST.note?`<div class="note info" style="text-align:left">${esc(LAST.note)}</div>`:''}
+    <div class="plays">${plays}</div>
+    <div class="small mute" style="text-align:left">${S.mode==='games'?`At ${res==='2160'?'4K':res+'p'}, high settings`:'At 1080p, high settings'}. Rough estimates.</div>
+    <div class="heroacts">
+      <button class="btn sm" data-act="save">💾 Save</button>
+      <button class="btn sm" data-act="share">🔗 Share</button>
+      <button class="btn sm" data-act="copy">📋 Copy list</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="${S.tab==='parts'?'on':''}" data-act="tab" data-v="parts">Parts list</button>
+    <button class="${S.tab==='prebuilt'?'on':''}" data-act="tab" data-v="prebuilt">Ready-made PCs</button>
+    <button class="${S.tab==='compare'?'on':''}" data-act="tab" data-v="compare">Compare${nCmp>1?` (${nCmp})`:''}</button>
+  </div>
+  ${S.tab==='parts' ? tabParts(p,issues,rt,cnt) : S.tab==='prebuilt' ? tabPrebuilt(p,rt) : tabCompare(p,rt,games,res)}`;
+}
+
+function tabParts(p,issues,rt,cnt){
+  return `<p class="small mute" style="margin:0 0 12px">Tap <b>Find on eBay</b> to see real listings for each part. Found a good one? Tap <b>I found one</b> and paste the link to use its real price.</p>`
+  + SLOTS.map(s=>{
+    const it = p[s.k], L = S.listings[s.k], has = L && L.part===it.id;
+    const skip = it.id==='none' || it.id==='stock';
+    const url = partSearch(s.k,it), open = UI.open && UI.open.slot===s.k ? UI.open.kind : null;
+    const its = issues.filter(i=>i.s===s.k);
+    return `<div class="card part">
+      <div class="row1"><div class="em">${s.i}</div>
+        <div class="what"><span>${s.n}</span><b>${esc(it.n)}</b></div>
+        <div class="pr ${has?'real':''}">${skip?'<small>included</small>':has?fmt(L.usd)+'<small>your listing</small>':'~'+fmt(est(it))+'<small>typical</small>'}</div></div>
+      ${has?`<div class="found">✓ <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.title||'Your eBay listing')}</a><button class="btn sm link" data-act="unlist" data-v="${s.k}">Remove</button></div>`:''}
+      <div class="acts">
+        ${url?`<a class="btn ebay sm" href="${url}" target="_blank" rel="noopener">Find on eBay ↗</a>`:''}
+        ${url&&!has?`<button class="btn sm" data-act="found" data-v="${s.k}">I found one</button>`:''}
+        <button class="btn sm link" data-act="change" data-v="${s.k}">${open==='change'?'Done':'Change'}</button>
+      </div>
+      ${open==='change'?`<select data-swap="${s.k}">${s.list.map(x=>`<option value="${x.id}" ${x.id===it.id?'selected':''}>${esc(x.n)}${x.p?' — ~'+fmt(est(x)):''}</option>`).join('')}</select>`:''}
+      ${open==='found'?`<div class="form"><input class="full" type="url" id="lfUrl" placeholder="Paste the eBay listing link"><input type="number" inputmode="decimal" id="lfPrice" placeholder="Price + shipping (${site().sym})" step="0.01"><button class="btn pri sm" data-act="savefound" data-v="${s.k}">Save</button><div class="formacts"><button class="btn sm link" data-act="cancel">Cancel</button></div></div>`:''}
+      ${its.map(i=>`<div class="note ${i.t}">${i.t==='bad'?'⛔':'⚠️'} ${esc(i.m)}</div>`).join('')}
+    </div>`;
+  }).join('')
+  + `<div class="card totalbar"><span class="mute">Total ${rt.n?`<span class="small">(${rt.n}/${cnt} real prices)</span>`:''}</span><b>${fmt(rt.sum)}</b></div>`;
+}
+
+function tabPrebuilt(p,rt){
+  const eT = estTotal(S.build), g = shortGpu(p.gpu), c = shortCpu(p.cpu);
+  const items = p.gpu.id==='none'
+    ? [{t:`Desktops with ${c}`, q:`desktop pc ${c}`, lo:0, hi:eT*1.3}, {t:`Desktops around ${fmt(eT)}`, q:'desktop pc', lo:eT*0.7, hi:eT*1.2}]
+    : [{t:`Same graphics card (${g})`, q:`gaming pc ${g}`, lo:eT*0.5, hi:eT*1.3},
+       {t:`${g} + ${c}`, q:`gaming pc ${g} ${c.split(' ').slice(-1)[0]}`, lo:eT*0.55, hi:eT*1.25},
+       {t:`Any gaming PC around ${fmt(eT)}`, q:'gaming pc desktop', lo:eT*0.75, hi:eT*1.15}];
+  return `<p class="small mute" style="margin:0">Don't want to build it yourself? These searches find complete PCs with about the same power.</p>
+    <div class="searches">${items.map(i=>`<a class="btn ebay" href="${ebayUrl(i.q,i.lo,i.hi,'pc')}" target="_blank" rel="noopener"><span>🔍 ${esc(i.t)}</span><span>${fmt(i.lo)}–${fmt(i.hi)}</span></a>`).join('')}</div>
+    ${UI.pbForm ? pbFormHtml() : `<button class="btn" style="width:100%" data-act="pbopen">＋ I found one: add it to compare</button>`}
+    ${S.prebuilts.map((pb,i)=>{ const cpu=byId(CPUS,pb.cpu), gpu=byId(GPUS,pb.gpu), e=cpu&&gpu?effScore(cpu,gpu):null, me=effScore(p.cpu,p.gpu), d=pb.usd-rt.sum;
+      return `<div class="card pb"><div class="t"><b>${esc(pb.title||'Ready-made PC')}</b><span style="font-weight:800">${fmt(pb.usd)}</span></div>
+        <div class="m">${cpu?esc(shortCpu(cpu)):'CPU ?'} · ${gpu?esc(shortGpu(gpu)):'GPU ?'} · ${pb.ram}GB RAM</div>
+        <div class="m">${d>=0?`${fmt(d)} more than building it`:`<b style="color:var(--good)">${fmt(-d)} cheaper</b> than building it`}${e!=null?` · ${e>me?'<b style="color:var(--good)">faster</b>':e===me?'same speed':'slower'}`:''}</div>
+        <div class="acts" style="display:flex;gap:8px;margin-top:10px"><a class="btn sm" href="${esc(pb.url)}" target="_blank" rel="noopener">Open listing ↗</a><button class="btn sm link" data-act="pbdel" data-v="${i}">Remove</button></div></div>`;}).join('')}`;
+}
+function pbFormHtml(){
+  return `<div class="card pad"><b>Add a ready-made PC</b>
+    <div class="form">
+      <input class="full" type="url" id="pbUrl" placeholder="Paste the eBay listing link">
+      <input class="full" type="text" id="pbTitle" placeholder="Name, e.g. Ryzen 5 RTX 3060 gaming PC">
+      <input type="number" inputmode="decimal" id="pbPrice" placeholder="Price + shipping (${site().sym})">
+      <select id="pbRam">${[8,16,32,64].map(x=>`<option value="${x}" ${x===16?'selected':''}>${x}GB RAM</option>`).join('')}</select>
+      <select class="full" id="pbCpu"><option value="">Processor: not sure</option>${CPUS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
+      <select class="full" id="pbGpu"><option value="">Graphics card: not sure</option>${GPUS.map(g=>`<option value="${g.id}">${esc(g.n)}</option>`).join('')}</select>
+      <div class="full small mute">We try to fill these in from the link. The closest match is fine.</div>
+      <div class="formacts"><button class="btn pri" data-act="pbsave">Add to compare</button><button class="btn link" data-act="pbclose">Cancel</button></div>
+    </div></div>`;
+}
+function guessParts(text){
+  const t = ' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
+  const g = GPUS.filter(x=>x.id!=='none').sort((a,b)=>b.n.length-a.n.length).find(x=>{
+    const core = x.n.replace(/^(NVIDIA|AMD) /,'').replace(/ \d+GB$/,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+    return t.includes(' '+core+' ') || t.includes(' '+core.replace(/ /g,'')+' ');
+  });
+  if(g) $('#pbGpu').value = g.id;
+  const c = [...CPUS].sort((a,b)=>b.n.length-a.n.length).find(x=>{ const m=x.n.split(' ').pop().toLowerCase(); return t.includes(' '+m+' ') || t.includes(m.replace(/^(i\d)-/,'$1 ')+' '); });
+  if(c) $('#pbCpu').value = c.id;
+  const rm = t.match(/ (8|16|32|64) ?gb (ram|ddr|memory)/); if(rm) $('#pbRam').value = rm[1];
+}
+
+function tabCompare(p,rt,games,res){
+  const opts = [{name:'Building it yourself', cost:rt.sum, cpu:p.cpu, gpu:p.gpu, ram:p.ram.gb}];
+  S.saved.forEach(s=>{ const q=partsOf(s.build); if(q.cpu&&q.gpu) opts.push({name:'💾 '+s.name, cost:realTotal(s.build,s.listings||{}).sum, cpu:q.cpu, gpu:q.gpu, ram:q.ram.gb}); });
+  S.prebuilts.forEach(pb=>opts.push({name:'🖥️ '+(pb.title||'Ready-made PC'), cost:pb.usd, cpu:byId(CPUS,pb.cpu), gpu:byId(GPUS,pb.gpu), ram:pb.ram, url:pb.url}));
+  if(opts.length<2) return `<div class="card empty">Nothing to compare yet.<br><br>Add a ready-made PC you found, or save this build and try another budget.<br><br><button class="btn pri" data-act="tab" data-v="prebuilt">Find ready-made PCs</button></div>`;
+  opts.forEach(o=>{ o.eff = o.cpu&&o.gpu ? effScore(o.cpu,o.gpu) : null; o.val = o.eff!=null ? o.eff/o.cost : null; });
+  const maxEff = Math.max(...opts.map(o=>o.eff||0)), minCost = Math.min(...opts.map(o=>o.cost)), maxVal = Math.max(...opts.map(o=>o.val||0));
+  const g0 = games[0];
+  return `<div class="vs">${opts.map(o=>{
+    const tags = []; if(o.val===maxVal&&o.val) tags.push('Best value'); if(o.eff===maxEff&&o.eff) tags.push('Fastest'); if(o.cost===minCost) tags.push('Cheapest');
+    return `<div class="card vscard ${tags.includes('Best value')?'win':''}">
+      <div class="h"><b>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a>`:esc(o.name)}</b><span class="p">${fmt(o.cost)}</span></div>
+      ${tags.length?`<div style="display:flex;gap:6px;margin-bottom:10px">${tags.map(t=>`<span class="crown">${t}</span>`).join('')}</div>`:''}
+      <dl class="specs"><dt>Processor</dt><dd>${o.cpu?esc(shortCpu(o.cpu)):'?'}</dd><dt>Graphics</dt><dd>${o.gpu?esc(shortGpu(o.gpu)):'?'}</dd><dt>Memory</dt><dd>${o.ram}GB</dd>
+      ${o.cpu&&o.gpu?`<dt>${esc(g0.n)}</dt><dd>~${fpsFor(g0,o.cpu,o.gpu,res)} fps</dd>`:''}</dl>
+      <div class="meter"><i style="width:${o.eff?Math.round(o.eff/Math.max(maxEff,1)*100):0}%"></i></div>
+      <div class="small mute" style="margin-top:4px">Power: ${o.eff??'?'}${o.eff?` · ${tierText(o.eff).replace(/ PC$/,'')}`:''}</div>
+    </div>`;}).join('')}</div>`;
+}
+
+/* ---------- settings sheet ---------- */
+function openSettings(){
+  const d = document.createElement('div'); d.className='sheet';
+  d.innerHTML = `<div class="in"><h3>eBay settings</h3><p class="small mute" style="margin:0 0 14px">These change the eBay searches and prices.</p>
+    <label class="f" style="margin-top:0">Which eBay?</label>
+    <select id="site">${Object.entries(SITES).map(([k,v])=>`<option value="${k}" ${S.site===k?'selected':''}>${v.n}</option>`).join('')}</select>
+    <label class="f">Condition</label>
+    <select id="cond"><option value="used">Used (cheapest)</option><option value="new">New only</option><option value="any">New or used</option></select>
+    <div style="height:10px"></div>
+    <label class="switch"><span>Buy It Now only<div class="small mute">Hide auctions</div></span><input type="checkbox" id="bin" ${S.bin?'checked':''}></label>
+    <label class="switch"><span>Sellers worldwide<div class="small mute">Include items from other countries</div></span><input type="checkbox" id="world" ${S.world?'checked':''}></label>
+    <button class="btn pri big" style="margin-top:14px" id="closeSheet">Done</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#cond').value = S.cond;
+  const close = ()=>{ d.remove(); if(S.build){ rebuild(); } render(); };
+  d.onclick = e=>{ if(e.target===d) close(); };
+  d.querySelector('#closeSheet').onclick = close;
+  d.querySelector('#site').onchange = e=>{ const old=site().rate; S.site=e.target.value; const k=site().rate/old; S.budget=Math.round(S.budget*k/50)*50; S.gBudget=Math.round(S.gBudget*k/50)*50; save(); };
+  d.querySelector('#cond').onchange = e=>{ S.cond=e.target.value; save(); };
+  d.querySelector('#bin').onchange = e=>{ S.bin=e.target.checked; save(); };
+  d.querySelector('#world').onchange = e=>{ S.world=e.target.checked; save(); };
+}
+
+/* ---------- helpers ---------- */
 function realTotal(b, listings){
   const p = partsOf(b); let sum=0, n=0;
   for(const s of SLOTS){ const it=p[s.k]; if(!it || it.id==='none' || it.id==='stock') continue;
@@ -702,299 +822,106 @@ function realTotal(b, listings){
   return {sum, n};
 }
 function countable(b){ const p=partsOf(b); return SLOTS.filter(s=>p[s.k] && p[s.k].id!=='none' && p[s.k].id!=='stock').length; }
-
-function renderAll(){
-  renderControls();
-  const b = S.build; if(!b) return;
-  const p = partsOf(b), issues = checkCompat(b), r = requirements();
-  // slots
-  const openForm = renderAll._open;
-  $('#slots').innerHTML = SLOTS.map(s=>{
-    const it = p[s.k], L = S.listings[s.k];
-    const url = partSearch(s.k, it);
-    const its = issues.filter(i=>i.s===s.k);
-    const hasL = L && L.part===it.id;
-    return `<div class="slot" data-slot="${s.k}">
-      <div class="ico">${s.i}</div>
-      <div><div class="lbl">${s.n}</div>
-        <select data-swap="${s.k}">${s.list.map(x=>`<option value="${x.id}" ${x.id===it.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
-      <div class="price ${hasL?'real':''}">${it.id==='none'||it.id==='stock' ? '<span class="mute">—</span>' : hasL ? fmt(L.usd)+'<small>your listing</small>' : '~'+fmt(est(it))+'<small>est.</small>'}</div>
-      <div class="links">
-        ${url?`<a class="btn sm ebay" href="${url}" target="_blank" rel="noopener">🔍 Search eBay</a>`:''}
-        ${hasL ? `<span class="listing">✓ <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.title||('eBay item '+(ebayItemId(L.url)||'')))}</a><button class="btn sm ghost" data-unlist="${s.k}" title="Remove">✕</button></span>`
-               : url ? `<button class="btn sm ghost" data-addlist="${s.k}">📎 Add listing</button>` : ''}
-      </div>
-      ${openForm===s.k ? `<div class="addform"><input type="url" placeholder="Paste eBay listing link" id="lfUrl"><input type="number" placeholder="Price ${site().sym}" id="lfPrice" step="0.01" min="0"><button class="btn sm pri" data-savelist="${s.k}">Save</button><button class="btn sm ghost" data-cancellist>Cancel</button></div>`:''}
-      ${its.map(i=>`<div class="note ${i.t}">${i.t==='bad'?'⛔':'⚠️'} ${esc(i.m)}</div>`).join('')}
-    </div>`;
-  }).join('');
-  if(openForm) setTimeout(()=>{ const u=$('#lfUrl'); u&&u.focus(); },0);
-
-  const bad = issues.filter(i=>i.t==='bad').length, warn = issues.filter(i=>i.t==='warn').length;
-  $('#compatPill').className = 'pill ' + (bad?'bad':warn?'warn':'good');
-  $('#compatPill').textContent = bad ? `${bad} problem${bad>1?'s':''}` : warn ? `${warn} heads-up` : '✓ Compatible';
-
-  // balance meter
-  const G = gpuScore(p.gpu,p.cpu), ratio = G/(p.cpu.g*1.35);
-  const pos = Math.max(0, Math.min(100, 50 + (ratio-0.85)*80));
-  $('#balance').innerHTML = G ? `<span>CPU-heavy</span><div class="meter"><i style="left:${pos}%"></i></div><span>GPU-heavy</span>` : '';
-
-  const eT = estTotal(b), rt = realTotal(b, S.listings), cnt = countable(b);
-  $('#partsTotal').textContent = fmt(rt.sum);
-  $('#realCount').textContent = rt.n ? `(${rt.n}/${cnt} real listings)` : '(estimated)';
-
-  // summary
-  const eff = effScore(p.cpu,p.gpu);
-  $('#sEst').textContent = fmt(eT);
-  const budgetUsd = S.mode==='budget' ? toUsd(S.budget) : S.mode==='games' && S.gBudget>0 ? toUsd(S.gBudget) : 0;
-  $('#sEstSub').textContent = budgetUsd ? (eT<=budgetUsd ? `${fmt(budgetUsd-eT)} under budget` : `${fmt(eT-budgetUsd)} over budget`) : (S.cond==='new'?'new prices':'typical used prices');
-  $('#sEst').className = 'v ' + (budgetUsd && eT>budgetUsd ? 'warn' : '');
-  $('#sReal').textContent = rt.n ? fmt(rt.sum) : '—';
-  $('#sRealSub').textContent = rt.n ? `${rt.n} of ${cnt} parts from real listings` : 'Add listings to see real cost';
-  $('#sReal').className = 'v ' + (rt.n ? (budgetUsd && rt.sum>budgetUsd ? 'warn':'good') : '');
-  $('#sScore').textContent = eff;
-  $('#sScoreSub').textContent = eff>=95?'Enthusiast':eff>=75?'High-end':eff>=55?'Great':eff>=40?'Mid-range':eff>=25?'Entry':'Basic';
-  const fails = meets(p.cpu,p.gpu,p.ram,p.ssd,r);
-  let st, stc, sub;
-  if(bad){ st='Fix parts'; stc='bad'; sub='See the red notes'; }
-  else if(S.mode==='games' && (r.games.length||r.apps.length)){ st = fails.length?'Short':'Runs it'; stc=fails.length?'warn':'good'; sub = fails.length ? 'Needs: '+fails.slice(0,3).join(', ') : `Hits ${S.fps}fps target`; }
-  else if(LAST.status==='over'){ st='Over'; stc='warn'; sub='Over your budget'; }
-  else { st='Ready'; stc='good'; sub= warn?`${warn} heads-up`:'All parts fit'; }
-  const sn=$('#solveNote'); sn.textContent = LAST.note ? 'ℹ️ '+LAST.note : ''; sn.classList.toggle('hidden', !LAST.note);
-  $('#sStatus').textContent = st; $('#sStatus').className='v '+stc; $('#sStatusSub').textContent = sub;
-
-  // view
-  $('#partsCard').classList.toggle('hidden', S.view==='prebuilt');
-  $('#prebuiltCard').classList.toggle('hidden', S.view==='parts');
-  $('#cols').classList.toggle('one', S.view!=='both');
-
-  renderPrebuilt(p, eT);
-  renderPerf(p, r);
-  renderCompare(p, rt.sum);
-  renderSaved();
-}
-
-function renderPrebuilt(p, eT){
-  const g = shortGpu(p.gpu), c = shortCpu(p.cpu);
-  const items = [
-    {t:`Same GPU + CPU: ${c} / ${g}`, q:`gaming pc ${g} ${c.split(' ').slice(-1)[0]}`, lo:eT*0.55, hi:eT*1.25},
-    {t:`Any PC with a ${g}`, q:`gaming pc ${g}`, lo:eT*0.5, hi:eT*1.3},
-    {t:`Gaming PCs around ${fmt(eT)}`, q:'gaming pc desktop', lo:eT*0.75, hi:eT*1.15},
-  ];
-  if(p.gpu.id==='none') items.splice(0,2,{t:`Desktop PCs with ${c}`, q:`desktop pc ${c}`, lo:0, hi:eT*1.3});
-  $('#pbSearch').innerHTML = items.map(i=>`<a class="btn ebay" href="${ebayUrl(i.q,i.lo,i.hi,'pc')}" target="_blank" rel="noopener"><span>🔍 ${esc(i.t)}</span><span class="mute small">${fmt(i.lo)}–${fmt(i.hi)}</span></a>`).join('');
-
-  const r = requirements();
-  $('#pbList').innerHTML = S.prebuilts.length ? S.prebuilts.map((pb,i)=>{
-    const cpu = byId(CPUS,pb.cpu), gpu = byId(GPUS,pb.gpu);
-    const eff = cpu&&gpu ? effScore(cpu,gpu) : null;
-    const myEff = effScore(p.cpu,p.gpu);
-    const diff = pb.usd - realTotal(S.build,S.listings).sum;
-    return `<div class="pb"><div class="top"><b title="${esc(pb.title)}">${esc(pb.title||'Prebuilt PC')}</b><span class="mono">${fmt(pb.usd)}</span>
-      <a class="btn sm" href="${esc(pb.url)}" target="_blank" rel="noopener">Open ↗</a><button class="btn sm ghost" data-delpb="${i}">✕</button></div>
-      <div class="meta">${cpu?esc(cpu.n):'Unknown CPU'} · ${gpu?esc(gpu.n):'Unknown GPU'} · ${pb.ram}GB RAM ${eff!=null?`· score <b>${eff}</b>`:''}</div>
-      <div class="meta">${diff>=0?`<span style="color:var(--warn)">${fmt(diff)} more</span>`:`<span style="color:var(--good)">${fmt(-diff)} cheaper</span>`} than the parts build${eff!=null?` · ${eff>=myEff?(eff>myEff?'<span style="color:var(--good)">faster</span>':'same speed'):'<span style="color:var(--warn)">slower</span>'}`:''}</div>
-    </div>`;}).join('') : '<div class="empty">No prebuilts added yet.</div>';
-}
-function openPbForm(){
-  const f = $('#pbForm'); f.classList.remove('hidden');
-  const p = partsOf(S.build);
-  f.innerHTML = `<div class="pbform">
-    <input class="full" type="url" id="pbUrl" placeholder="Paste eBay listing link">
-    <input class="full" type="text" id="pbTitle" placeholder="Title (optional, e.g. 'Ryzen 5 RTX 3060 Gaming PC')">
-    <input type="number" id="pbPrice" placeholder="Price incl. shipping ${site().sym}" min="0" step="0.01">
-    <select id="pbRam">${[8,16,32,64].map(x=>`<option ${x===16?'selected':''} value="${x}">${x}GB RAM</option>`).join('')}</select>
-    <select class="full" id="pbCpu"><option value="">CPU: not listed / other</option>${CPUS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select>
-    <select class="full" id="pbGpu"><option value="">GPU: not listed / other</option>${GPUS.map(g=>`<option value="${g.id}">${esc(g.n)}</option>`).join('')}</select>
-    <div class="full small mute">Closest match is fine (e.g. a "Ryzen 5 5600X" → Ryzen 5 5600).</div>
-    <button class="btn pri" id="pbSave">Add to compare</button><button class="btn ghost" id="pbCancel">Cancel</button>
-  </div>`;
-  $('#pbUrl').addEventListener('input', e=>{ // try to guess parts from a pasted title-ish URL slug
-    const slug = decodeURIComponent((e.target.value.match(/\/itm\/([^\/]+)\/\d+/)||[])[1]||'').replace(/-/g,' ');
-    if(slug){ $('#pbTitle').value = $('#pbTitle').value || slug; guessParts(slug); }
-  });
-  $('#pbTitle').addEventListener('input', e=>guessParts(e.target.value));
-  $('#pbSave').onclick = ()=>{
-    const url = $('#pbUrl').value.trim(), price = parseFloat($('#pbPrice').value);
-    if(!/^https?:\/\//.test(url)) return toast('Paste the listing link first');
-    if(!(price>0)) return toast('Enter the price');
-    S.prebuilts.push({url, title:$('#pbTitle').value.trim(), usd:toUsd(price), cpu:$('#pbCpu').value, gpu:$('#pbGpu').value, ram:+$('#pbRam').value});
-    f.classList.add('hidden'); save(); renderAll(); toast('Prebuilt added');
-  };
-  $('#pbCancel').onclick = ()=> f.classList.add('hidden');
-  $('#pbUrl').focus();
-}
-function guessParts(text){
-  const t = ' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
-  const g = [...GPUS].filter(x=>x.id!=='none').sort((a,b)=>b.n.length-a.n.length).find(x=>{
-    const core = x.n.replace(/^(NVIDIA|AMD) /,'').replace(/ \d+GB$/,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ');
-    return t.includes(' '+core+' ') || t.includes(' '+core.replace(/ /g,'')+' ');
-  });
-  if(g) $('#pbGpu').value = g.id;
-  const c = [...CPUS].sort((a,b)=>b.n.length-a.n.length).find(x=>{
-    const model = x.n.split(' ').pop().toLowerCase(); return t.includes(' '+model+' ') || t.includes(model.replace(/^(i\d)-/,'$1 ')+' ');
-  });
-  if(c) $('#pbCpu').value = c.id;
-  const rm = t.match(/ (8|16|32|64) ?gb (ram|ddr|memory)/); if(rm) $('#pbRam').value = rm[1];
-}
-
-function renderPerf(p, r){
-  let games = r.games, note;
-  if(!games.length){ games = ['fortnite','cs2','cod','cp2077','msfs','gtav'].map(id=>byId(GAMES,id)); note = 'Popular games shown. Switch to Games & apps to pick your own.'; }
-  const target = S.mode==='games' ? +S.fps : 60;
-  if(r.games.length) note = `High settings at ${S.res==='2160'?'4K':S.res+'p'}, target ${target} FPS${S.headroom&&S.mode==='games'?' (+25% headroom)':''}. Rough estimates.`;
-  $('#perfNote').textContent = note;
-  let ok = 0;
-  const cards = games.map(g=>{
-    const f = fpsFor(g, p.cpu, p.gpu, S.res), t = g.cap ? Math.min(target,g.cap) : target;
-    const cls = f>=t ? 'good' : f>=t*0.75 ? 'warn' : 'bad'; if(f>=t) ok++;
-    const cpuBound = 60*Math.pow(p.cpu.g/g.c,1.6) < 60*gpuScore(p.gpu,p.cpu)/(g.g*RESMUL[S.res]);
-    return `<div class="g"><div class="n"><span>${esc(g.n)}</span><span class="pill ${cls}">${f>=t?'✓':f>=t*0.75?'close':'✗'}</span></div>
-      <div class="fps" style="color:var(--${cls})">~${f}<small> fps</small></div>
-      <div class="bar"><i style="width:${Math.min(100,f/Math.max(t,1)*70)}%"></i></div>
-      <div class="small mute" style="margin-top:4px">${g.cap?`Capped at ${g.cap} fps · `:''}${f? (cpuBound?'Limited by CPU':'Limited by GPU'):'Needs a graphics card'}</div></div>`;
-  });
-  r.apps.forEach(a=>{
-    const G = gpuScore(p.gpu,p.cpu);
-    const pass = G>=a.gpu && p.cpu.g>=a.cpu && p.cpu.m>=a.multi && p.ram.gb>=a.ram && (!a.vram || (p.gpu.vram||0)>=a.vram);
-    const why = []; if(G<a.gpu) why.push('GPU'); if(p.cpu.m<a.multi||p.cpu.g<a.cpu) why.push('CPU'); if(p.ram.gb<a.ram) why.push(a.ram+'GB RAM'); if(a.vram && (p.gpu.vram||0)<a.vram) why.push(a.vram+'GB VRAM');
-    if(a.nv && a.gpu && !p.gpu.nv) why.push('NVIDIA works best');
-    cards.push(`<div class="g"><div class="n"><span>${esc(a.n)}</span><span class="pill ${pass?'good':'warn'}">${pass?'✓':'!'}</span></div>
-      <div class="fps" style="color:var(--${pass?'good':'warn'});font-size:18px">${pass?'Smooth':'Will struggle'}</div>
-      <div class="small mute" style="margin-top:4px">${why.length? 'Weak spot: '+why.join(', ') : `CPU ${p.cpu.m}/${a.multi} · RAM ${p.ram.gb}/${a.ram}GB`}</div></div>`);
-  });
-  $('#perf').innerHTML = cards.join('');
-  $('#perfPill').className = 'pill ' + (ok===games.length?'good':ok?'warn':'bad');
-  $('#perfPill').textContent = `${ok}/${games.length} games at ${target} fps`;
-}
-
-function renderCompare(p, partsTotal){
-  const cols = [{name:'This parts build', cost:partsTotal, cpu:p.cpu, gpu:p.gpu, ram:p.ram.gb, ssd:p.ssd.n.replace(' NVMe SSD',''), kind:'parts'}];
-  S.saved.forEach(s=>{ const q=partsOf(s.build); if(q.cpu&&q.gpu) cols.push({name:'💾 '+s.name, cost:realTotal(s.build,s.listings||{}).sum, cpu:q.cpu, gpu:q.gpu, ram:q.ram.gb, ssd:q.ssd.n.replace(' NVMe SSD',''), kind:'saved'}); });
-  S.prebuilts.forEach(pb=>{ const c=byId(CPUS,pb.cpu), g=byId(GPUS,pb.gpu); cols.push({name:'🖥️ '+(pb.title||'Prebuilt').slice(0,28), cost:pb.usd, cpu:c, gpu:g, ram:pb.ram, ssd:'?', kind:'pb', url:pb.url}); });
-  if(cols.length<2){ $('#cmpCard').classList.add('hidden'); return; }
-  $('#cmpCard').classList.remove('hidden');
-  cols.forEach(c=>{ c.eff = c.cpu&&c.gpu ? effScore(c.cpu,c.gpu) : null; c.val = c.eff!=null && c.cost ? c.eff/(c.cost*site().rate)*100 : null; });
-  const best = (k,max=true) => { const v=cols.map(c=>c[k]).filter(x=>x!=null); return v.length? (max?Math.max(...v):Math.min(...v)) : null; };
-  const bCost=best('cost',false), bEff=best('eff'), bVal=best('val');
-  const r = requirements(); const games = r.games.length ? r.games : [byId(GAMES,'cp2077')];
-  const row = (h,f)=>`<tr><th>${h}</th>${cols.map(f).join('')}</tr>`;
-  $('#cmp').innerHTML = `<thead><tr><th></th>${cols.map(c=>`<th>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</th>`).join('')}</tr></thead><tbody>
-    ${row('Price', c=>`<td class="mono ${c.cost===bCost?'best':''}">${fmt(c.cost)}</td>`)}
-    ${row('CPU', c=>`<td>${c.cpu?esc(shortCpu(c.cpu)):'<span class="mute">?</span>'}</td>`)}
-    ${row('GPU', c=>`<td>${c.gpu?esc(shortGpu(c.gpu)):'<span class="mute">?</span>'}</td>`)}
-    ${row('RAM', c=>`<td>${c.ram}GB</td>`)}
-    ${row('Storage', c=>`<td>${esc(c.ssd)}</td>`)}
-    ${row('Gaming score', c=>`<td class="mono ${c.eff===bEff?'best':''}">${c.eff??'?'}</td>`)}
-    ${row('Value', c=>`<td class="mono ${c.val===bVal&&c.val!=null?'best':''}">${c.val!=null?c.val.toFixed(1):'?'}</td>`)}
-    ${games.slice(0,4).map(g=>row(esc(g.n), c=>`<td class="mono">${c.cpu&&c.gpu?'~'+fpsFor(g,c.cpu,c.gpu,S.res)+' fps':'?'}</td>`)).join('')}
-  </tbody>`;
-}
-
-function renderSaved(){
-  $('#savedCount').textContent = S.saved.length;
-  $('#savedList').innerHTML = S.saved.length ? S.saved.map((s,i)=>{
-    const q = partsOf(s.build);
-    return `<div class="it"><b>${esc(s.name)}<div class="small mute">${q.cpu?esc(shortCpu(q.cpu)):''} · ${q.gpu?esc(shortGpu(q.gpu)):''} · ${fmt(realTotal(s.build,s.listings||{}).sum)}</div></b>
-      <button class="btn sm" data-loadsaved="${i}">Load</button><button class="btn sm ghost" data-delsaved="${i}">✕</button></div>`;
-  }).join('') : '<div class="empty">Save a build to keep it and compare it later.</div>';
-}
-
-/* =====================================================================
-   EVENTS
-   ===================================================================== */
-function set(k,v,rb=true){ S[k]=v; save(); rb ? rebuild() : renderAll(); }
-$('#modeSeg').onclick = e=>{ const b=e.target.closest('button'); if(b) set('mode', b.dataset.mode); };
-$('#viewSeg').onclick = e=>{ const b=e.target.closest('button'); if(b) set('view', b.dataset.view, false); };
-$('#budget').onchange = e=> set('budget', Math.max(200, +e.target.value||1000));
-$('#budgetRange').oninput = e=>{ $('#budget').value = e.target.value; };
-$('#budgetRange').onchange = e=> set('budget', +e.target.value);
-$('#useFor').onchange = e=> set('useFor', e.target.value);
-$('#gBudget').onchange = e=> set('gBudget', Math.max(0, +e.target.value||0));
-$('#res').onchange = e=> set('res', e.target.value, S.mode==='games');
-$('#fps').onchange = e=> set('fps', e.target.value, S.mode==='games');
-$('#headroom').onchange = e=> set('headroom', e.target.checked);
-$('#cond').onchange = e=> set('cond', e.target.value);
-$('#site').onchange = e=>{ const old=site().rate; S.site=e.target.value; const k=site().rate/old;
-  S.budget=Math.round(S.budget*k/10)*10; S.gBudget=Math.round(S.gBudget*k/10)*10; save(); rebuild(); };
-$('#bin').onchange = e=> set('bin', e.target.checked, false);
-$('#world').onchange = e=> set('world', e.target.checked, false);
-['Cpu','Gpu','Ram','Ssd'].forEach(k=> $('#lock'+k).onchange = e=>{ S.locks[k.toLowerCase()] = e.target.value; save(); rebuild(); });
-$('#gameFilter').oninput = renderChips;
-$('#gameChips').onclick = e=>{ const c=e.target.closest('[data-game]'); if(!c) return; const id=c.dataset.game;
-  S.games = S.games.includes(id) ? S.games.filter(x=>x!==id) : [...S.games,id]; save(); rebuild(); };
-$('#appChips').onclick = e=>{ const c=e.target.closest('[data-app]'); if(!c) return; const id=c.dataset.app;
-  S.apps = S.apps.includes(id) ? S.apps.filter(x=>x!==id) : [...S.apps,id]; save(); rebuild(); };
-$('#resetBtn').onclick = ()=>{ rebuild(); toast('Rebuilt from your settings'); };
-
-$('#slots').addEventListener('change', e=>{
-  const sel = e.target.closest('[data-swap]'); if(!sel) return;
-  const k = sel.dataset.swap; S.build[k] = sel.value;
-  if(k==='cpu'){ // keep it bootable: fix board, ram, cooler automatically
-    const cpu = byId(CPUS, sel.value), mobo = byId(MOBOS,S.build.mobo), ram = byId(RAMS,S.build.ram);
-    if(mobo.s!==cpu.s){ const mem = cpu.mem.includes(ram.mem)?ram.mem:cpu.mem[0]; const m=pickMobo(cpu,mem); S.build.mobo=m.id;
-      if(ram.mem!==mem) S.build.ram = pickRam(mem, ram.gb).id; }
-    const cl = byId(COOLERS,S.build.cooler); if((cl.id==='stock'&&!cpu.cool) || cl.max<cpu.tdp) S.build.cooler = pickCooler(cpu).id;
-  }
-  if(k==='mobo'){ const m=byId(MOBOS,sel.value), ram=byId(RAMS,S.build.ram); if(ram.mem!==m.mem) S.build.ram = pickRam(m.mem, ram.gb).id; }
-  if(k==='cpu'||k==='gpu'){ const need=wattsNeeded(byId(CPUS,S.build.cpu),byId(GPUS,S.build.gpu)); if(byId(PSUS,S.build.psu).w<need) S.build.psu = pickPsu(byId(CPUS,S.build.cpu),byId(GPUS,S.build.gpu)).id; }
-  delete S.listings[k]; LAST={status:'ok',note:''}; save(); renderAll();
-});
-$('#slots').addEventListener('click', e=>{
-  const a = e.target.closest('[data-addlist]'); if(a){ renderAll._open = a.dataset.addlist; renderAll(); return; }
-  if(e.target.closest('[data-cancellist]')){ renderAll._open = null; renderAll(); return; }
-  const u = e.target.closest('[data-unlist]'); if(u){ delete S.listings[u.dataset.unlist]; save(); renderAll(); return; }
-  const s = e.target.closest('[data-savelist]');
-  if(s){
-    const url = $('#lfUrl').value.trim(), price = parseFloat($('#lfPrice').value);
-    if(!/^https?:\/\//.test(url)) return toast('Paste the eBay listing link');
-    if(!(price>0)) return toast('Enter the price (incl. shipping)');
-    const slug = decodeURIComponent((url.match(/\/itm\/([^\/]+)\/\d+/)||[])[1]||'').replace(/-/g,' ');
-    S.listings[s.dataset.savelist] = {url, usd:toUsd(price), part:S.build[s.dataset.savelist], title:slug||''};
-    renderAll._open = null; save(); renderAll(); toast('Listing added');
-  }
-});
-$('#slots').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.closest('.addform')){ const b=document.querySelector('[data-savelist]'); b&&b.click(); } });
-$('#pbAddBtn').onclick = openPbForm;
-$('#pbList').onclick = e=>{ const d=e.target.closest('[data-delpb]'); if(d){ S.prebuilts.splice(+d.dataset.delpb,1); save(); renderAll(); } };
-$('#savedList').onclick = e=>{
-  const l=e.target.closest('[data-loadsaved]'), d=e.target.closest('[data-delsaved]');
-  if(l){ const s=S.saved[+l.dataset.loadsaved]; S.build=structuredClone(s.build); S.listings=structuredClone(s.listings||{}); LAST={status:'ok',note:''}; save(); renderAll(); toast('Loaded '+s.name); }
-  if(d){ S.saved.splice(+d.dataset.delsaved,1); save(); renderAll(); }
-};
-$('#saveBtn').onclick = ()=>{
-  const p = partsOf(S.build);
-  const name = prompt('Name this build', `${shortCpu(p.cpu)} + ${shortGpu(p.gpu)}`);
-  if(!name) return;
-  S.saved.unshift({name:name.slice(0,40), build:structuredClone(S.build), listings:structuredClone(S.listings), at:Date.now()});
-  save(); renderAll(); toast('Build saved');
-};
 function partsText(){
-  const p = partsOf(S.build); const lines = ['RigScout build', ''];
+  const p = partsOf(S.build); const lines = ['My RigScout PC build',''];
   SLOTS.forEach(s=>{ const it=p[s.k]; if(!it||it.id==='none'||it.id==='stock') return; const L=S.listings[s.k];
-    lines.push(`${s.n}: ${it.n} — ${L&&L.part===it.id ? fmt(L.usd)+'  '+L.url : '~'+fmt(est(it))+' (est.)  '+partSearch(s.k,it)}`); });
+    lines.push(`${s.n}: ${it.n} — ${L&&L.part===it.id ? fmt(L.usd)+'  '+L.url : '~'+fmt(est(it))+'  '+partSearch(s.k,it)}`); });
   lines.push('', 'Total: '+fmt(realTotal(S.build,S.listings).sum));
   return lines.join('\n');
 }
-async function copy(text, msg){ try{ await navigator.clipboard.writeText(text); toast(msg); }catch(e){ prompt('Copy this:', text); } }
-$('#copyBtn').onclick = ()=> copy(partsText(), 'Parts list copied');
-$('#shareBtn').onclick = ()=>{
-  const data = btoa(unescape(encodeURIComponent(JSON.stringify({b:S.build, l:S.listings, s:S.site, c:S.cond}))));
-  copy(location.href.split('#')[0] + '#b=' + data, 'Share link copied');
-};
+async function copy(text,msg){ try{ await navigator.clipboard.writeText(text); toast(msg); }catch(e){ prompt('Copy this:', text); } }
+function swapPart(k, val){
+  S.build[k] = val;
+  if(k==='cpu'){
+    const cpu=byId(CPUS,val), mobo=byId(MOBOS,S.build.mobo), ram=byId(RAMS,S.build.ram);
+    if(mobo.s!==cpu.s){ const mem = cpu.mem.includes(ram.mem)?ram.mem:cpu.mem[0]; S.build.mobo=pickMobo(cpu,mem).id; if(ram.mem!==mem) S.build.ram=pickRam(mem,ram.gb).id; }
+    const cl=byId(COOLERS,S.build.cooler); if((cl.id==='stock'&&!cpu.cool) || cl.max<cpu.tdp) S.build.cooler=pickCooler(cpu).id;
+  }
+  if(k==='mobo'){ const m=byId(MOBOS,val), ram=byId(RAMS,S.build.ram); if(ram.mem!==m.mem) S.build.ram=pickRam(m.mem,ram.gb).id; }
+  if(k==='cpu'||k==='gpu'){ const c=byId(CPUS,S.build.cpu), g=byId(GPUS,S.build.gpu); if(byId(PSUS,S.build.psu).w<wattsNeeded(c,g)) S.build.psu=pickPsu(c,g).id; }
+  delete S.listings[k]; LAST={status:'ok',note:''}; save();
+}
 
-/* import from share link */
+/* ---------- events ---------- */
+$('#home').onclick = ()=> go('start');
+$('#settingsBtn').onclick = openSettings;
+app.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if(!el || el.disabled) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  switch(a){
+    case 'mode': S.mode=v; go('ask'); break;
+    case 'step': go(v); break;
+    case 'preset': S.budget=+v; save(); render(); break;
+    case 'use': S.useFor=v; save(); render(); break;
+    case 'game': S.games = S.games.includes(v)?S.games.filter(x=>x!==v):[...S.games,v]; save(); el.classList.toggle('on'); refreshGo(); break;
+    case 'app': S.apps = S.apps.includes(v)?S.apps.filter(x=>x!==v):[...S.apps,v]; save(); el.classList.toggle('on'); refreshGo(); break;
+    case 'look': { const l=LOOKS.find(x=>x.id===v); S.res=l.res; S.fps=l.fps; save(); document.querySelectorAll('[data-act=look]').forEach(t=>t.classList.toggle('on',t===el)); break; }
+    case 'go': rebuild(); S.tab='parts'; go('result'); break;
+    case 'tab': S.tab=v; UI.open=null; save(); render(); break;
+    case 'found': case 'change': UI.open = UI.open && UI.open.slot===v && UI.open.kind===a ? null : {slot:v, kind:a}; render(); if(a==='found') setTimeout(()=>$('#lfUrl')?.focus(),0); break;
+    case 'cancel': UI.open=null; render(); break;
+    case 'unlist': delete S.listings[v]; save(); render(); break;
+    case 'savefound': {
+      const url=$('#lfUrl').value.trim(), price=parseFloat($('#lfPrice').value);
+      if(!/^https?:\/\//.test(url)) return toast('Paste the eBay listing link');
+      if(!(price>0)) return toast('Enter the price including shipping');
+      const slug = decodeURIComponent((url.match(/\/itm\/([^\/]+)\/\d+/)||[])[1]||'').replace(/-/g,' ');
+      S.listings[v] = {url, usd:toUsd(price), part:S.build[v], title:slug};
+      UI.open=null; save(); render(); toast('Real price added ✓'); break; }
+    case 'pbopen': UI.pbForm=true; render(); setTimeout(()=>{
+        $('#pbUrl').focus();
+        $('#pbUrl').addEventListener('input', ev=>{ const slug=decodeURIComponent((ev.target.value.match(/\/itm\/([^\/]+)\/\d+/)||[])[1]||'').replace(/-/g,' ');
+          if(slug){ if(!$('#pbTitle').value) $('#pbTitle').value=slug; guessParts(slug); } });
+        $('#pbTitle').addEventListener('input', ev=>guessParts(ev.target.value)); },0); break;
+    case 'pbclose': UI.pbForm=false; render(); break;
+    case 'pbsave': {
+      const url=$('#pbUrl').value.trim(), price=parseFloat($('#pbPrice').value);
+      if(!/^https?:\/\//.test(url)) return toast('Paste the listing link first');
+      if(!(price>0)) return toast('Enter the price');
+      S.prebuilts.push({url, title:$('#pbTitle').value.trim(), usd:toUsd(price), cpu:$('#pbCpu').value, gpu:$('#pbGpu').value, ram:+$('#pbRam').value});
+      UI.pbForm=false; save(); render(); toast('Added. See the Compare tab'); break; }
+    case 'pbdel': S.prebuilts.splice(+v,1); save(); render(); break;
+    case 'save': { const p=partsOf(S.build); const name=prompt('Name this build', `${shortCpu(p.cpu)} + ${shortGpu(p.gpu)}`); if(!name) return;
+      S.saved.unshift({name:name.slice(0,40), build:structuredClone(S.build), listings:structuredClone(S.listings), at:Date.now()}); save(); render(); toast('Saved ✓'); break; }
+    case 'share': copy(location.href.split('#')[0]+'#b='+btoa(unescape(encodeURIComponent(JSON.stringify({b:S.build,l:S.listings,s:S.site,c:S.cond})))), 'Share link copied'); break;
+    case 'copy': copy(partsText(), 'Parts list copied'); break;
+    case 'loadsaved': { const s=S.saved[+v]; S.build=structuredClone(s.build); S.listings=structuredClone(s.listings||{}); LAST={status:'ok',note:''}; S.tab='parts'; go('result'); break; }
+    case 'delsaved': if(confirm('Delete this saved build?')){ S.saved.splice(+v,1); save(); render(); } break;
+  }
+});
+function refreshGo(){
+  const b = document.querySelector('[data-act=go]'); if(!b) return;
+  const none = !S.games.length && !S.apps.length;
+  b.disabled = none; b.style.opacity = none?.5:1; b.textContent = none ? 'Pick at least one game' : 'Show my PC →';
+}
+app.addEventListener('input', e=>{
+  const id = e.target.id;
+  if(id==='budgetRange'){ S.budget=+e.target.value; $('#budget').value=S.budget; $('#budgetHint').textContent=budgetHint();
+    document.querySelectorAll('[data-act=preset]').forEach(p=>p.classList.toggle('on', +p.dataset.v===S.budget)); save(); }
+  if(id==='budget'){ S.budget=Math.max(0,+e.target.value||0); $('#budgetRange').value=Math.min(4000,S.budget); $('#budgetHint').textContent=budgetHint();
+    document.querySelectorAll('[data-act=preset]').forEach(p=>p.classList.toggle('on', +p.dataset.v===S.budget)); save(); }
+  if(id==='gameFilter') renderGameTiles();
+  if(id==='gBudget'){ S.gBudget=Math.max(0,+e.target.value||0); save(); }
+});
+app.addEventListener('change', e=>{
+  const id = e.target.id;
+  if(id==='budget' && S.budget<200){ S.budget=200; render(); }
+  if(id==='headroom'){ S.headroom=e.target.checked; save(); }
+  if(['lockCpu','lockGpu','lockRam','lockSsd'].includes(id)){ S.locks[id.slice(4).toLowerCase()] = e.target.value; save(); }
+  const sw = e.target.closest('[data-swap]'); if(sw){ swapPart(sw.dataset.swap, sw.value); render(); }
+});
+
+/* ---------- boot ---------- */
 (function(){
-  const m = location.hash.match(/#b=(.+)/); if(!m) return;
-  try{ const d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-    if(d.b && byId(CPUS,d.b.cpu)){ S.build=d.b; S.listings=d.l||{}; if(SITES[d.s]) S.site=d.s; if(d.c) S.cond=d.c; S._shared=true; }
-  }catch(e){}
-  history.replaceState(null,'',location.pathname+location.search);
+  const m = location.hash.match(/#b=(.+)/);
+  if(m){ try{ const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      if(d.b && byId(CPUS,d.b.cpu)){ S.build=d.b; S.listings=d.l||{}; if(SITES[d.s]) S.site=d.s; if(d.c) S.cond=d.c; S.step='result'; S.tab='parts'; setTimeout(()=>toast('Shared build opened'),300); }
+    }catch(e){}
+    history.replaceState(null,'',location.pathname+location.search); }
+  if(S.build && !byId(CPUS,S.build.cpu)) S.build=null;
+  if(!['start','ask','result'].includes(S.step)) S.step='start';
+  save(); render();
 })();
-
-$('#site').innerHTML = Object.entries(SITES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
-if(!S.build || !byId(CPUS,S.build.cpu)) rebuild();
-else { if(S._shared){ delete S._shared; save(); setTimeout(()=>toast('Shared build loaded'),300); } renderAll(); }
 </script>
 </body>
 </html>

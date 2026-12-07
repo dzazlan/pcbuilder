@@ -2,6 +2,9 @@
 
 Plan a PC built from eBay listings. Open it at **https://dzazlan.github.io/pcbuilder/** (after GitHub Pages is turned on).
 
+## How it works
+Pick how you want to build, answer one or two questions, and get a full parts list with eBay links. Settings (which eBay, used/new, auctions) are under the ⚙️ button.
+
 ## Three ways to build
 - **💰 Budget**: enter a budget and what you'll mostly use the PC for. It picks the best balanced CPU + GPU combo that fits, plus parts that work with them.
 - **🔧 Specs**: choose the CPU, GPU, RAM or SSD you want. Anything left on Auto is filled in so it fits and doesn't bottleneck.
