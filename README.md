@@ -1,6 +1,6 @@
-# Bazaaru — Maldives tech buying guide
+# Jazlan's Buying Guide
 
-Phone, laptop and gaming PC buying guide for the Maldives. Live at **https://dzazlan.github.io/pcbuilder/**
+Phones, laptops, cameras, tablets, smartwatches, headphones, game consoles and gaming PCs: a buying guide for the Maldives. Live at **https://dzazlan.github.io/pcbuilder/**
 
 ## Phones
 - **Find**: budget in MVR, where you want to buy (Malé shop, official store abroad, used on eBay, or best price anywhere), and what matters most (camera, battery, speed, size, updates, value).
@@ -13,6 +13,15 @@ Phone, laptop and gaming PC buying guide for the Maldives. Live at **https://dza
 
 ## Laptops
 Finder by use (school, office, editing, gaming, programming), budget, size and system, plus Browse and Compare.
+
+## Cameras & more
+Cameras (mirrorless, compact, action, 360, drones, instant), tablets, smartwatches (filtered by iPhone/Android), headphones & speakers, and game consoles. Each has a finder, Browse and Compare.
+
+## Pay monthly
+Compare MIB Ujaalaa Dhiriulhun (13–15%, 10% at partner shops), BML SplitPay (9%), Dhiraagu/Ooredoo instalments and saving up first. Includes total cost, % of income, where you can buy on credit in Malé, and money tips. Estimates only; confirm with the bank.
+
+## Fun quiz
+Six playful questions match you with a phone, laptop or camera, plus a personality result you can share.
 
 ## Gaming PC
 The original RigScout PC builder: build from eBay parts by budget, by specs, or for the games you play.
