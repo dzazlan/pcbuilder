@@ -1,27 +1,26 @@
-# RigScout — eBay PC Builder
+# Bazaaru — Maldives tech buying guide
 
-Plan a PC built from eBay listings. Open it at **https://dzazlan.github.io/pcbuilder/** (after GitHub Pages is turned on).
+Phone, laptop and gaming PC buying guide for the Maldives. Live at **https://dzazlan.github.io/pcbuilder/**
 
-## How it works
-Pick how you want to build, answer one or two questions, and get a full parts list with eBay links. Settings (which eBay, used/new, auctions) are under the ⚙️ button.
+## Phones
+- **Find**: budget in MVR, where you want to buy (Malé shop, official store abroad, used on eBay, or best price anywhere), and what matters most (camera, battery, speed, size, updates, value).
+- **Upgrade**: pick the phone you have, say what bugs you, and get upgrades side by side: how much faster, camera, battery, screen, updates. It also explains what changes if you switch brand (iPhone ↔ Android, Samsung → Pixel, etc.) and roughly what your current phone sells for.
+- **Browse** and **Compare** up to 3 phones.
+- Each phone shows three places to buy:
+  - **Malé shops**: links to Dhiraagu, Ooredoo, a Maldives price search and Facebook Marketplace, plus service/warranty notes.
+  - **Official store**: US price converted to MVR, with shipping and 8% GST.
+  - **eBay**: estimated used price, with ready-made eBay searches.
 
-## Three ways to build
-- **💰 Budget**: enter a budget and what you'll mostly use the PC for. It picks the best balanced CPU + GPU combo that fits, plus parts that work with them.
-- **🔧 Specs**: choose the CPU, GPU, RAM or SSD you want. Anything left on Auto is filled in so it fits and doesn't bottleneck.
-- **🎮 Games & apps**: pick games (Fortnite, Cyberpunk, MS Flight Simulator 2024, X-Plane 12…) and software (Blender, Premiere, OBS, local AI…), a resolution and a target FPS. It finds the cheapest build that runs them, or the best one under your max budget.
+## Laptops
+Finder by use (school, office, editing, gaming, programming), budget, size and system, plus Browse and Compare.
 
-## eBay
-- Every part has a **Search eBay** button: the search already has the right keywords, a sensible price range, condition (used/new), Buy It Now only and lowest price first.
-- **Add listing**: paste the link and real price of a listing you like. Totals switch from estimates to real prices.
-- **Prebuilt PC**: searches for ready-made PCs with the same power. Add prebuilt listings to compare them against the parts build.
-- **Side by side** shows the parts build and the prebuilts together, plus a compare table (price, gaming score, value, estimated FPS).
+## Gaming PC
+The original RigScout PC builder: build from eBay parts by budget, by specs, or for the games you play.
 
 ## Also
-- Swap any part from its dropdown. The compatibility checker flags socket, RAM type, PSU wattage and cooler problems.
-- Save builds, copy a share link or a parts list.
-- eBay.com / .co.uk / .de / .com.au / .ca.
-- Everything is stored in your browser (localStorage). No server, no account.
+- **Import cost calculator**: item + shipping, duty and 8% GST, and how it compares with a Malé price.
+- **Watchlist**: save products and note prices you see in shops or online.
+- **Light and dark mode** (follows your phone by default). Exchange rate, shipping and eBay settings are under ⚙️.
+- Works best on phones; add to Home Screen for an app-like feel.
 
-Built-in prices are rough typical used prices in USD, and FPS figures are estimates. Always check the actual listings.
-
-Not affiliated with eBay.
+Prices are estimates. Malé shops don't publish prices online, so the app links to them instead. Product photos are manufacturer press images loaded from GSMArena's image server, with a drawing if one can't load. Everything is stored in your browser only. Not affiliated with any store.
