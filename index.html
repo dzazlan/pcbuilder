@@ -891,6 +891,7 @@ const SERVICE = {
    EXTRA CATEGORIES: cameras, tablets, smartwatches, audio, consoles
    sc = 0-100 scores (my estimates). usd = current US price (approx for most).
    ===================================================================== */
+const TABLET_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.12em" aria-label="tablet"><rect x="3.5" y="1.5" width="17" height="21" rx="3" fill="#3a3f4b"/><rect x="5" y="3.2" width="14" height="16.6" rx="1.4" fill="url(#tbg)"/><circle cx="12" cy="21" r=".7" fill="#8b93a5"/><defs><linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#5b6cff"/></linearGradient></defs></svg>';
 const CATS = {
   camera:{n:'Cameras', one:'camera', em:'📷', ship:40, def:12000, min:1000, max:60000, presets:[3000,6000,10000,15000,25000,40000],
     keys:[['photo','Photos'],['video','Video'],['ease','Easy to use'],['port','Portability']],
@@ -902,7 +903,7 @@ const CATS = {
           {id:'travel',em:'🧳',n:'Travel',w:{port:.45,photo:.35,video:.2}},
           {id:'drone',em:'🚁',n:'Aerial / drone',w:{video:.6,ease:.4},subs:['Drone']}],
     ebay:{Action:'101270','360':'101270',Drone:'179697'}, ebayDef:'31388'},
-  tablet:{n:'Tablets', one:'tablet', em:'📔', ship:35, def:8000, min:2000, max:30000, presets:[3000,5000,8000,12000,18000],
+  tablet:{n:'Tablets', one:'tablet', em:TABLET_ICON, ship:35, def:8000, min:2000, max:30000, presets:[3000,5000,8000,12000,18000],
     keys:[['perf','Speed'],['screen','Screen'],['battery','Battery'],['pen','Drawing / pen']],
     uses:[{id:'study',em:'📚',n:'Study & notes',w:{perf:.25,battery:.35,pen:.2,screen:.2}},
           {id:'draw',em:'🎨',n:'Drawing & design',w:{pen:.5,screen:.3,perf:.2}},
@@ -2296,7 +2297,7 @@ function renderCmpBar(){
 /* ---------- home ---------- */
 function viewHome(){
   const fresh = PHONES.filter(p=>p.y>=YEAR && p.usd).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).slice(0,8);
-  const cats = [['phones','📱','Phones'],['laptops','💻','Laptops'],['camera','📷','Cameras'],['tablet','📔','Tablets'],['watch','⌚','Watches'],['audio','🎧','Audio'],['console','🎮','Consoles'],['pc','🖥️','Gaming PC']];
+  const cats = [['phones','📱','Phones'],['laptops','💻','Laptops'],['camera','📷','Cameras'],['tablet',TABLET_ICON,'Tablets'],['watch','⌚','Watches'],['audio','🎧','Audio'],['console','🎮','Consoles'],['pc','🖥️','Gaming PC']];
   return `
   <div class="hero-h"><div class="wave">🌊</div><h1>What are you buying?</h1><p>Compare iBay &amp; Malé shops, official stores and eBay, and see what it costs on credit.</p></div>
   <div class="catgrid">${cats.map(([v,e,t])=>`<button class="cat" data-g="nav" data-v="${v}"><span>${e}</span>${t}</button>`).join('')}</div>
