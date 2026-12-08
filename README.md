@@ -56,3 +56,11 @@ Run the iBay bookmarklet (see above) about once a week and upload the new `data/
 
 ## Install / updates
 The app has a manifest and a small service worker, so it installs to the home screen and keeps working offline. Each build writes `version.json`; installed copies show an **Update** button when a newer build is live.
+
+## Real eBay listings (weekly, automatic)
+The **Collect eBay listings** workflow runs every Monday. It uses eBay's official Browse API to find the cheapest fixed-price listings (used and new) **that ship to the Maldives**, with shipping cost, and saves them to `data/ebay.json`. The app then shows those listings with direct links, and uses them for the "eBay used" price (marked Listed).
+
+One-time setup:
+1. Create a free account at developer.ebay.com and create a **Production** keyset.
+2. In this repo: Settings → Secrets and variables → Actions → New repository secret. Add `EBAY_CLIENT_ID` (the App ID) and `EBAY_CLIENT_SECRET` (the Cert ID).
+3. Actions → Collect eBay listings → Run workflow (first run). After that it runs weekly by itself.

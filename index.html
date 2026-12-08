@@ -1585,8 +1585,9 @@ function prices(p, kind){
   const r = {
     local: gb && gb!==baseGb ? (stL ? {v:stL.med, n:stL.n, low:stL.low, kind:'listed', lab:'Malé (iBay, new)'} : null) : i?.new ? {v:i.new.med, n:i.new.n, low:i.new.low, kind:'listed', lab:'Malé (iBay, new)'} : null,
     localUsed: gb && gb!==baseGb ? null : i?.used ? {v:i.used.med, n:i.used.n, low:i.used.low, kind:'listed', lab:'Malé (iBay, used)'} : null,
-    imp: usdN ? {v:landed(usdN, kind), kind:'est', lab:'Import, new'} : null,
-    used: u ? {v:landed(u, kind), kind:'est', lab:'eBay used, delivered'} : null,
+    imp: usdN ? {v:landed(usdN, kind), kind:'est', lab:'Import, new'} : (()=>{ const e = eb(kind, p.id)?.new; return e ? {v:landedTot(e.med), n:e.n, kind:'listed', lab:'eBay new, delivered', top:e.top} : null; })(),
+    used: (()=>{ const e = !(gb && gb!==baseGb) && eb(kind, p.id)?.used; if(e) return {v:landedTot(e.med), n:e.n, low:landedTot(e.low), kind:'listed', lab:'eBay used, delivered', top:e.top};
+      return u ? {v:landed(u, kind), kind:'est', lab:'eBay used, delivered'} : null; })(),
   };
   const all = [r.local, r.localUsed, r.imp, r.used].filter(Boolean);
   r.lowest = all.length ? all.reduce((a,b)=>b.v<a.v?b:a) : null;
@@ -1750,7 +1751,9 @@ function viewShops(){
   if(r.local) rows.push({x:r.local, n:'iBay Malé · new', icn:'store', d:`Median of ${r.local.n} listing${r.local.n>1?'s':''}, lowest ${mvr(r.local.low)} · updated ${upd}`, w:'Local seller; ask about warranty', href:ibay(q,kind,p.sub), go:'See listings'});
   if(r.localUsed) rows.push({x:r.localUsed, n:'iBay Malé · used', icn:'refresh', d:`Median of ${r.localUsed.n} listing${r.localUsed.n>1?'s':''}, lowest ${mvr(r.localUsed.low)} · updated ${upd}`, w:'Usually no warranty', href:ibay(q,kind,p.sub), go:'See listings'});
   if(r.imp) rows.push({x:r.imp, n:'Official store, shipped', icn:'globe', d:`${usd(p.usd)}${p.ap?' (approx.)':''} + ~$${ship(kind)} shipping + 8% GST`, w:'Maker warranty may not cover the Maldives', href:off, go:'Official site'});
-  if(r.used) rows.push({x:r.used, n:'eBay used, delivered', icn:'cart', d:`Typical used price ≈ ${usd(usedUsd(p,kind))} + shipping + GST`, w:'Seller returns only', href:kind==='phone'||kind==='laptop'?ebayLink(q+(kind==='phone'?' unlocked':''),'used',kind):`https://www.ebay.com/sch/i.html?${new URLSearchParams({_nkw:q,LH_ItemCondition:'3000'})}`, go:'eBay'});
+  const ebU = eb(kind, p.id)?.used;
+  if(r.used && ebU && r.used.kind==='listed') rows.push({x:{v:landedTot(ebU.top[0].p+ebU.top[0].s), kind:'listed'}, n:'eBay used · cheapest', icn:'cart', d:`${usd(ebU.top[0].p)} + ${usd(ebU.top[0].s)} shipping to the Maldives + 8% GST · ${ebU.n} listing${ebU.n>1?'s':''} · updated ${new Date(EBAY.updated).toLocaleDateString()}`, w:esc(ebU.top[0].t), href:ebU.top[0].u, go:'Open listing'});
+  else if(r.used) rows.push({x:r.used, n:'eBay used, delivered', icn:'cart', d:`Typical used price ≈ ${usd(usedUsd(p,kind))} + shipping + GST`, w:'Seller returns only', href:kind==='phone'||kind==='laptop'?ebayLink(q+(kind==='phone'?' unlocked':''),'used',kind):`https://www.ebay.com/sch/i.html?${new URLSearchParams({_nkw:q,LH_ItemCondition:'3000'})}`, go:'eBay'});
   reportsFor(kind, p.id).filter(x=>!x.mine).slice(0,3).forEach(x=>rows.push({x:{v:x.p, kind:'rep'}, n:x.where, icn:x.shop?'store':'user', d:`${x.cond==='used'?'Used':'New'} · reported ${new Date(x.d).toLocaleDateString()}`, w:x.shop?'Posted by the shop':'Reported by a shopper', href:gsearch(x.where+' Maldives'), go:'Find shop'}));
   rows.sort((a,b)=>a.x.v-b.x.v);
   const links = [
@@ -2091,7 +2094,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261208063112';
+const BUILD = '20261208063758';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2185,6 +2188,19 @@ async function openDisc(i){
     <a class="btn full" style="margin-top:12px" target="_blank" rel="noopener" href="https://github.com/${REPO}/issues/new?${new URLSearchParams({title:'Add to guide: '+x.t, body:`Please add **${x.t}** (${KIND_ONE(x.kind)}) to the guide.\n\nhttps://en.wikipedia.org/wiki/${encodeURIComponent(x.t.replace(/ /g,'_'))}`, labels:'add-product'})}">${ic('plus')} Ask for it to be added to the guide</a>
     <button class="btn pri big" style="margin-top:10px" data-close>Close</button>`);
   try{ const j = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(x.t.replace(/ /g,'_')))).json(); const el = d.querySelector('#disc_sum'); if(el) el.textContent = (j.extract||'').slice(0,420) + ((j.extract||'').length>420?'…':''); }catch(e){ const el=d.querySelector('#disc_sum'); if(el) el.textContent=''; }
+}
+
+
+/* ---------- real eBay listings (weekly, eBay Browse API via GitHub Actions) ---------- */
+let EBAY = null;
+const eb = (kind, id) => EBAY?.items?.[kind+':'+id] || null;
+const landedTot = usdInclShip => usdInclShip * G.rate * (1 + G.duty/100) * 1.08;
+function ebayListingsBlock(kind, id){
+  const e = eb(kind, id); if(!e || (!e.used && !e.new)) return '';
+  const row = (l, used) => `<a class="item" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="em">${ic(used?'refresh':'tag')}</div><div><b>${esc(l.t)}</b><span>${esc(l.c)} · ${usd(l.p)} + ${usd(l.s)} shipping${l.fb?` · seller ${l.fb}%`:''}</span></div><div style="text-align:right;font-weight:800;white-space:nowrap">${mvr(landedTot(l.p+l.s))}<div class="tiny" style="color:var(--brand3);font-weight:650">Open ↗</div></div></a>`;
+  return `<div class="sechead"><h2>Cheapest on eBay</h2><span class="tiny mute">ships to the Maldives · ${new Date(EBAY.updated).toLocaleDateString()}</span></div>
+  <div class="card list">${(e.used?.top||[]).map(l=>row(l,true)).join('')}${(e.new?.top||[]).slice(0,2).map(l=>row(l,false)).join('')}</div>
+  <div class="tiny mute" style="margin-top:6px">MVR totals include shipping to the Maldives and 8% GST at ${G.rate}/$. Listings change fast, so the price may differ when you open it.</div>`;
 }
 
 /* =====================================================================
@@ -2746,6 +2762,7 @@ function catDetail(kind, p){
       <button class="btn sm" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} All shops</button>
       <button class="btn sm" data-g="plan" data-k="${kind}" data-v="${id}">${ic('wallet')} ${planFor(kind,id)?'Saving plan':'Save up for this'}</button></div>${goodTime(kind,p)}${soonNote(kind,id)}</div>
   ${listingsBlock(kind,id)}
+  ${ebayListingsBlock(kind,id)}
   ${finishBlock(p)}
   <h2>Where to buy</h2>
   <div class="sources">
@@ -3515,6 +3532,7 @@ function viewDetail(){
     </div>${goodTime(kind,p)}${soonNote(kind,id)}</div>
   ${storageBlock(kind,p)}
   ${listingsBlock(kind,id)}
+  ${ebayListingsBlock(kind,id)}
 
   ${finishBlock(p)}
   <h2>Where to buy</h2>
@@ -3529,7 +3547,7 @@ function viewDetail(){
     <div class="card src"><div class="h"><span class="em">🌐</span><b>Official store</b><div class="p">${p.usd?`<small>${usd(p.usd)}${p.ap?' approx':''} · delivered</small>${mvr(landed(p.usd,kind))}`:'<small>no longer sold new</small>—'}</div></div>
       ${p.usd?`<div class="small mute" style="margin-top:6px">${usd(p.usd)} = ${mvr(p.usd*G.rate)}, plus ~$${ship(kind)} shipping and 8% GST.${p.ap?' This brand isn\'t sold officially in the US, so the price is approximate.':''}</div>`:''}
       <div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="${off}">Official site ↗</a>${p.usd?`<button class="btn sm" data-g="calc" data-u="${p.usd}" data-k="${kind}">🧮 Exact import cost</button>`:''}</div></div>
-    <div class="card src"><div class="h"><span class="em">🛒</span><b>eBay</b><div class="p">${u?`<small>used ≈ ${usd(u)} · delivered</small>${mvr(landed(u,kind))}`:'<small>too new for used deals</small>New only'}</div></div>
+    <div class="card src"><div class="h"><span class="em">🛒</span><b>eBay</b><div class="p">${eb(kind,id)?.used?`<small>cheapest used · delivered</small>${mvr(landedTot(eb(kind,id).used.low))}`:u?`<small>used ≈ ${usd(u)} · delivered</small>${mvr(landed(u,kind))}`:'<small>too new for used deals</small>New only'}</div></div>
       <div class="acts"><a class="btn sm ink" target="_blank" rel="noopener" href="${ebayLink(q+(isP?' unlocked':''),'used',kind, u?u*0.6:0, u?u*1.5:0)}">Used on eBay ↗</a>
         <a class="btn sm" target="_blank" rel="noopener" href="${ebayLink(q+(isP?' unlocked':''),'new',kind)}">New on eBay ↗</a>${u?`<button class="btn sm" data-g="calc" data-u="${u}" data-k="${kind}">🧮 Import cost</button>`:''}</div>
       ${isP?`<div class="tiny mute" style="margin-top:8px">Tip: look for "Factory unlocked", clean IMEI and battery health 85%+. <a href="#" data-g="tips">Checklist</a></div>`:''}</div>
@@ -3792,6 +3810,7 @@ if(window.__pcShared) G.tab='pc';
 if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory',...CAT_ORDER].includes(G.tab)) G.tab='home';
 gsave(); route(); if(G.calc) calcUpdate();
 setTimeout(()=>discoverNew(), 1500);
+fetch('data/ebay.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.items){ EBAY=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
 fetch('data/history.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.s){ HIST=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
 fetch('data/reports.json?d='+new Date().toISOString().slice(0,13), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.items){ REPORTS=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
 fetch('data/ibay.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.items){ IBAY=j; if(G.tab!=='pc') route(); if(G.calc) calcUpdate(); } }).catch(()=>{});

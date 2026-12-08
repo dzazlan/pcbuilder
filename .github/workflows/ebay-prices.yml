@@ -1,0 +1,24 @@
+name: Collect eBay listings
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # every Monday ~08:17 Maldives time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ebay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/ebay-prices.mjs
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      - run: |
+          git config user.name "ebay-prices-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/ebay.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Weekly eBay listings" && git push)
