@@ -2094,7 +2094,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261208063758';
+const BUILD = '20261208092215';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2196,7 +2196,13 @@ let EBAY = null;
 const eb = (kind, id) => EBAY?.items?.[kind+':'+id] || null;
 const landedTot = usdInclShip => usdInclShip * G.rate * (1 + G.duty/100) * 1.08;
 function ebayListingsBlock(kind, id){
-  const e = eb(kind, id); if(!e || (!e.used && !e.new)) return '';
+  const e = eb(kind, id);
+  if(!e || (!e.used && !e.new)){
+    const p = getItem(kind, id), q = p.n.replace(/\s*\(.*?\)\s*/g,' ').trim() + (kind==='phone'?' unlocked':'');
+    const link = c => 'https://www.ebay.com/sch/i.html?' + new URLSearchParams({_nkw:q, LH_BIN:'1', LH_ItemCondition:c, _sop:'15'});
+    return `<div class="sechead"><h2>Cheapest on eBay</h2></div><div class="card pad"><div class="small mute">${EBAY ? 'No eBay listings that ship to the Maldives were found for this model in the last weekly check.' : 'Real eBay listings with direct links will appear here once the weekly eBay check is switched on.'} Meanwhile, these open eBay sorted by lowest price + shipping:</div>
+      <div class="wrapflex" style="margin-top:10px"><a class="btn sm ink" target="_blank" rel="noopener" href="${link('3000')}">${ic('refresh')} Cheapest used ↗</a><a class="btn sm" target="_blank" rel="noopener" href="${link('1000')}">${ic('tag')} Cheapest new ↗</a></div></div>`;
+  }
   const row = (l, used) => `<a class="item" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="em">${ic(used?'refresh':'tag')}</div><div><b>${esc(l.t)}</b><span>${esc(l.c)} · ${usd(l.p)} + ${usd(l.s)} shipping${l.fb?` · seller ${l.fb}%`:''}</span></div><div style="text-align:right;font-weight:800;white-space:nowrap">${mvr(landedTot(l.p+l.s))}<div class="tiny" style="color:var(--brand3);font-weight:650">Open ↗</div></div></a>`;
   return `<div class="sechead"><h2>Cheapest on eBay</h2><span class="tiny mute">ships to the Maldives · ${new Date(EBAY.updated).toLocaleDateString()}</span></div>
   <div class="card list">${(e.used?.top||[]).map(l=>row(l,true)).join('')}${(e.new?.top||[]).slice(0,2).map(l=>row(l,false)).join('')}</div>
