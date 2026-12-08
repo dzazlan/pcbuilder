@@ -1117,7 +1117,7 @@ function viewResult(){
 }
 
 function tabParts(p,issues,rt,cnt){
-  return `<p class="small mute" style="margin:0 0 12px">Tap <b>Find on eBay</b> to see real listings for each part. Found a good one? Tap <b>I found one</b> and paste the link to use its real price.</p>`
+  return `<p class="small mute" style="margin:0 0 12px">Tap <b>Find on eBay</b> or <b>iBay</b> (Malé sellers) to see real listings for each part. Found a good one? Tap <b>I found one</b> and paste the link to use its real price.</p>`
   + SLOTS.map(s=>{
     const it = p[s.k], L = S.listings[s.k], has = L && L.part===it.id;
     const skip = it.id==='none' || it.id==='stock';
@@ -1130,6 +1130,7 @@ function tabParts(p,issues,rt,cnt){
       ${has?`<div class="found">✓ <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.title||'Your eBay listing')}</a><button class="btn sm link" data-act="unlist" data-v="${s.k}">Remove</button></div>`:''}
       <div class="acts">
         ${url?`<a class="btn ebay sm" href="${url}" target="_blank" rel="noopener">Find on eBay ↗</a>`:''}
+        ${url?`<a class="btn sm" href="${ibay(Q[s.k](it).replace(/ (CPU|graphics card)$/,''),'pc')}" target="_blank" rel="noopener">iBay ↗</a>`:''}
         ${url&&!has?`<button class="btn sm" data-act="found" data-v="${s.k}">I found one</button>`:''}
         <button class="btn sm link" data-act="change" data-v="${s.k}">${open==='change'?'Done':'Change'}</button>
       </div>
@@ -1496,8 +1497,9 @@ function catDetail(kind, p){
       <button class="btn sm ${inC?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">⚖️ ${inC?'In compare':'Compare'}</button></div></div>
   <h2>Where to buy</h2>
   <div class="sources">
-    <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p"><small>prices vary</small>Check</div></div>
-      <div class="acts">${['tablet','watch','audio'].includes(kind)?`<a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:dhiraagu.com.mv '+q)}">Dhiraagu</a><a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:ooredoo.mv '+q)}">Ooredoo</a>`:''}
+    <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p"><small>live listings</small>iBay</div></div>
+      <div class="small mute" style="margin-top:6px">See real asking prices from Malé shops and sellers on iBay (new and used).</div>
+      <div class="acts"><a class="btn sm ink" target="_blank" rel="noopener" href="${ibay(q,kind,p.sub)}">iBay Malé prices ↗</a>${['tablet','watch','audio'].includes(kind)?`<a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:dhiraagu.com.mv '+q)}">Dhiraagu</a><a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:ooredoo.mv '+q)}">Ooredoo</a>`:''}
         <a class="btn sm" target="_blank" rel="noopener" href="${gsearch(q+' price Maldives MVR')}">Malé shops</a><a class="btn sm" target="_blank" rel="noopener" href="${fbm(q)}">Facebook Marketplace</a></div>
       ${kind==='camera'&&p.sub==='Drone'?`<div class="note warn">🚁 Drones need permission to fly in many areas of the Maldives (near airports and resorts). Check the Civil Aviation Authority (MCAA) rules first.</div>`:''}</div>
     <div class="card src"><div class="h"><span class="em">🌐</span><b>Official store</b><div class="p">${p.usd?`<small>${usd(p.usd)}${p.ap?' approx':''} · delivered</small>${mvr(landed(p.usd,kind))}`:'<small>no longer sold new</small>—'}</div></div>
@@ -1772,6 +1774,8 @@ function ebayLink(q, cond, kind, loU, hiU){
   return `https://www.ebay.${st.dom}/sch/i.html?${p}`;
 }
 const gsearch = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+const IBAY_CID = {phone:13, laptop:7, tablet:226, watch:793, camera:10, audio:51, console:107, pc:1};
+const ibay = (q, kind, sub) => 'https://ibay.com.mv/index.php?' + new URLSearchParams({page:'search', s_res:'GO', quick:'1', q, stype:'all', cid: sub==='Drone' ? 468 : (IBAY_CID[kind]||0)});
 const fbm = q => 'https://www.facebook.com/marketplace/search/?query=' + encodeURIComponent(q);
 
 /* ---------- phone scoring ---------- */
@@ -1941,7 +1945,7 @@ function viewHome(){
   const fresh = PHONES.filter(p=>p.y>=YEAR && p.usd).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).slice(0,8);
   const cats = [['phones','📱','Phones'],['laptops','💻','Laptops'],['camera','📷','Cameras'],['tablet','📔','Tablets'],['watch','⌚','Watches'],['audio','🎧','Audio'],['console','🎮','Consoles'],['pc','🖥️','Gaming PC']];
   return `
-  <div class="hero-h"><div class="wave">🌊</div><h1>What are you buying?</h1><p>Compare Malé shops, official stores and eBay, and see what it costs on credit.</p></div>
+  <div class="hero-h"><div class="wave">🌊</div><h1>What are you buying?</h1><p>Compare iBay &amp; Malé shops, official stores and eBay, and see what it costs on credit.</p></div>
   <div class="catgrid">${cats.map(([v,e,t])=>`<button class="cat" data-g="nav" data-v="${v}"><span>${e}</span>${t}</button>`).join('')}</div>
   <div class="card quizcard" data-g="nav" data-v="quiz"><div style="font-size:38px">🎲</div><div style="flex:1"><b>Not sure? Take the quiz</b><div class="small" style="opacity:.9">6 fun questions to find your phone, laptop or camera</div></div><div style="font-size:22px">›</div></div>
   <div class="card list" style="margin-top:12px">
@@ -2179,9 +2183,9 @@ function viewDetail(){
 
   <h2>Where to buy</h2>
   <div class="sources">
-    <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p"><small>prices vary</small>Check</div></div>
-      <div class="small mute" style="margin-top:6px">Shops don't publish prices online. These open each shop's page or a search.</div>
-      <div class="acts">${isP?`<a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:dhiraagu.com.mv '+q)}">Dhiraagu</a><a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:ooredoo.mv '+q)}">Ooredoo</a>`:''}
+    <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p"><small>live listings</small>iBay</div></div>
+      <div class="small mute" style="margin-top:6px">See real asking prices from Malé shops and sellers on iBay (new and used), or check the shops directly. Watch out for copies and "for parts" phones at very low prices.</div>
+      <div class="acts"><a class="btn sm ink" target="_blank" rel="noopener" href="${ibay(q,kind)}">iBay Malé prices ↗</a>${isP?`<a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:dhiraagu.com.mv '+q)}">Dhiraagu</a><a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:ooredoo.mv '+q)}">Ooredoo</a>`:''}
         <a class="btn sm" target="_blank" rel="noopener" href="${gsearch(q+' price Maldives MVR')}">Malé shops</a>
         <a class="btn sm" target="_blank" rel="noopener" href="${fbm(q)}">Facebook Marketplace</a></div>
       ${isP && SERVICE[p.b] ? `<div class="note info">🛠️ ${esc(SERVICE[p.b])}</div>` : isP ? `<div class="note info">🛠️ ${esc(SERVICE.default)}</div>` : ''}
