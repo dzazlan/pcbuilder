@@ -49,10 +49,12 @@ function matches(title, p, kind) {
 function parse(page) {
   const out = [];
   for (const blk of page.split('latest-list-item').slice(1)) {
-    const title = (blk.match(/<h5>\s*<a [^>]*>([\s\S]*?)<\/a>/) || [])[1];
+    const tm = blk.match(/<h5>\s*<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/) || blk.match(/<h5>\s*<a ()[^>]*>([\s\S]*?)<\/a>/) || [];
+    const title = tm[2], href = tm[1] ? new URL(tm[1].replace(/&amp;/g,'&'), 'https://ibay.com.mv/').href : '';
     const cond = (blk.match(/Item Condition:(?:&nbsp;|\s)*([^<]+)/) || [])[1] || '';
     const price = (blk.match(/class="currency">MVR<\/span>\s*([\d,]+(?:\.\d+)?)/) || [])[1];
-    if (title && price) out.push({ title: title.replace(/<[^>]+>/g, '').trim(), used: /used/i.test(cond), price: parseFloat(price.replace(/,/g, '')) });
+    if (title && price) { const t = title.replace(/<[^>]+>/g, '').replace(/&amp;/g,'&').trim(); const gm = t.match(/\b(64|128|256|512)\s*gb\b|\b(1|2)\s*tb\b/i);
+      out.push({ title: t, url: href, used: /used/i.test(cond), price: parseFloat(price.replace(/,/g, '')), gb: gm ? (gm[1] ? +gm[1] : +gm[2]*1024) : null }); }
   }
   return out;
 }
@@ -69,7 +71,11 @@ for(const it of LIST){ const p={n:it.n,sub:it.sub,id:it.id,k:it.k}; const q=quer
   const url='https://ibay.com.mv/index.php?'+new URLSearchParams({page:'search',s_res:'GO',quick:'1',q,stype:'all',cid});
   try{ const r=await fetch(url); if(!r.ok) throw new Error(r.status); const page=await r.text();
     let rows=parse(page).filter(x=>matches(x.title,p,it.k)); const ref=it.ref*RATE; if(ref) rows=rows.filter(x=>x.price>=ref*(x.used?0.15:0.45)&&x.price<=ref*(x.used?1.6:2.2));
-    window.__ibay.items[it.k+':'+it.id]={q,url,new:stats(rows.filter(x=>!x.used)),used:stats(rows.filter(x=>x.used))};
+    const st={}; for(const g of [...new Set(rows.filter(x=>!x.used&&x.gb).map(x=>x.gb))]){ const s=stats(rows.filter(x=>!x.used&&x.gb===g)); if(s) st[g]=s; }
+    const ns=stats(rows.filter(x=>!x.used)), us=stats(rows.filter(x=>x.used));
+    const ok=x=>{ const s=x.used?us:ns; return s && x.price>=s.med*0.45 && x.price<=s.med*2.2; };
+    const top=rows.filter(ok).sort((a,b)=>a.price-b.price).slice(0,3).map(x=>({t:x.title.slice(0,90),p:x.price,u:x.url,used:x.used,gb:x.gb}));
+    window.__ibay.items[it.k+':'+it.id]={q,new:ns,used:us,...(Object.keys(st).length?{st}:{}),...(top.length?{top}:{})};
   }catch(e){ window.__ibay.fail++; }
   window.__ibay.done++; box.textContent=`iBay prices: ${window.__ibay.done}/${LIST.length}…`; await new Promise(r=>setTimeout(r,1500+Math.random()*800)); }
 

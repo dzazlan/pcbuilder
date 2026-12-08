@@ -1,0 +1,29 @@
+name: Report a price
+description: Share a price you saw in a shop in the Maldives (or post your own shop's price)
+title: "Price: "
+labels: ["price-report"]
+body:
+  - type: input
+    id: name
+    attributes: { label: Product, description: "Filled in by the app" }
+    validations: { required: true }
+  - type: input
+    id: product
+    attributes: { label: Product code, description: "Filled in by the app, e.g. phone:ip17" }
+    validations: { required: true }
+  - type: input
+    id: price
+    attributes: { label: Price (MVR) }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Where, description: "Shop name or website" }
+    validations: { required: true }
+  - type: dropdown
+    id: condition
+    attributes: { label: Condition, options: [new, used] }
+  - type: dropdown
+    id: reporter
+    attributes: { label: You are, options: [Shopper, Shop / seller] }
+  - type: markdown
+    attributes: { value: "Reports are checked before they appear in the app. Please don't include personal details." }

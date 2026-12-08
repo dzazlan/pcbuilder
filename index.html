@@ -8,9 +8,11 @@
 <meta name="theme-color" content="#F5F7FA" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jazlan's Guide">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23079E96'/><path d='M16 26h32l-3 22H19z' fill='white'/><path d='M24 26a8 8 0 0 1 16 0' fill='none' stroke='white' stroke-width='4'/></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23079E96'/><path d='M16 26h32l-3 22H19z' fill='white'/><path d='M24 26a8 8 0 0 1 16 0' fill='none' stroke='white' stroke-width='4'/></svg>">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <style>
 /* =====================================================================
    DESIGN SYSTEM · Jazlan's Buying Guide
@@ -453,6 +455,8 @@ table.cmp .win::after{content:" ✓";font-size:12px}
 .foot{color:var(--mute);font-size:12.5px;margin-top:34px;text-align:center;line-height:1.6}
 .cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom));z-index:14;background:var(--ink);color:var(--inktext);border-radius:16px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow2);font-weight:600;font-size:14px;animation:up .25s var(--ease);white-space:nowrap}
 .cmpbar button{border:0;border-radius:11px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+[dir=rtl] .back .ico,[dir=rtl] .arr .ico,[dir=rtl] .hsearch b .ico{transform:scaleX(-1)}
+[dir=rtl] body{font-family:"MV Faseyha","Faruma","Noto Sans Thaana",var(--font)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1415,6 +1419,46 @@ function comingSoonStrip(kind){
     <div class="tiny mute" style="margin-top:6px">Based on reports and leaks, not confirmed dates. If you can wait, new launches usually push older prices down.</div></div>`;
 }
 
+/* Real spec sheets for phones: chip, RAM (GB), base storage (GB), main camera (MP), battery (mAh).
+   Only models whose specs are well documented; anything missing links to a full spec page instead. */
+const SPECS = {
+  ip17pm:['A19 Pro',12,256,48], ip17p:['A19 Pro',12,256,48], ip17:['A19',8,256,48], ipair:['A19 Pro',12,256,48],
+  ip16pm:['A18 Pro',8,256,48,4685], ip16p:['A18 Pro',8,128,48,3582], ip16pl:['A18',8,128,48,4674], ip16:['A18',8,128,48,3561], ip16e:['A18',8,128,48,4005],
+  ip15pm:['A17 Pro',8,256,48,4441], ip15p:['A17 Pro',8,128,48,3274], ip15pl:['A16 Bionic',6,128,48,4383], ip15:['A16 Bionic',6,128,48,3349],
+  ip14pm:['A16 Bionic',6,128,48,4323], ip14p:['A16 Bionic',6,128,48,3200], ip14pl:['A15 Bionic',6,128,12,4325], ip14:['A15 Bionic',6,128,12,3279],
+  ip13pm:['A15 Bionic',6,128,12,4352], ip13p:['A15 Bionic',6,128,12,3095], ip13:['A15 Bionic',4,128,12,3240], ip13mini:['A15 Bionic',4,128,12,2438],
+  ip12pm:['A14 Bionic',6,128,12,3687], ip12p:['A14 Bionic',6,128,12,2815], ip12:['A14 Bionic',4,64,12,2815],
+  ip11pm:['A13 Bionic',4,64,12,3969], ip11:['A13 Bionic',4,64,12,3110], ipse3:['A15 Bionic',4,64,12,2018], ipxr:['A12 Bionic',3,64,12,2942],
+  s25u:['Snapdragon 8 Elite',12,256,200,5000], s25p:['Snapdragon 8 Elite',12,256,50,4900], s25:['Snapdragon 8 Elite',12,128,50,4000], s25e:['Snapdragon 8 Elite',12,256,200,3900], s25fe:['Exynos 2400',8,128,50,4900],
+  s24u:['Snapdragon 8 Gen 3',12,256,200,5000], s24p:['Exynos 2400',12,256,50,4900], s24:['Exynos 2400',8,128,50,4000], s24fe:['Exynos 2400e',8,128,50,4700],
+  s23u:['Snapdragon 8 Gen 2',8,256,200,5000], s23:['Snapdragon 8 Gen 2',8,128,50,3900], s23fe:['Exynos 2200',8,128,50,4500],
+  s22u:['Exynos 2200',8,128,108,5000], s22:['Exynos 2200',8,128,50,3700], s21:['Exynos 2100',8,128,12,4000],
+  zfold7:['Snapdragon 8 Elite',12,256,200,4400], zflip7:['Exynos 2500',12,256,50,4300], zfold6:['Snapdragon 8 Gen 3',12,256,50,4400], zflip6:['Snapdragon 8 Gen 3',12,256,50,4000],
+  a56:['Exynos 1580',8,128,50,5000], a55:['Exynos 1480',8,128,50,5000], a54:['Exynos 1380',8,128,50,5000], a36:['Snapdragon 6 Gen 3',8,128,50,5000],
+  a35:['Exynos 1380',8,128,50,5000], a26:['Exynos 1380',6,128,50,5000], a25:['Exynos 1280',6,128,50,5000], a16:['Exynos 1330',4,128,50,5000], a15:['Helio G99',4,128,50,5000],
+  px10pxl:['Tensor G5',16,256,50,5200], px10p:['Tensor G5',16,128,50,4870], px10:['Tensor G5',12,128,48,4970],
+  px9pxl:['Tensor G4',16,128,50,5060], px9p:['Tensor G4',16,128,50,4700], px9:['Tensor G4',12,128,50,4700], px9a:['Tensor G4',8,128,48,5100],
+  px8p:['Tensor G3',12,128,50,5050], px8:['Tensor G3',8,128,50,4575], px8a:['Tensor G3',8,128,64,4492], px7:['Tensor G2',8,128,50,4355], px7a:['Tensor G2',8,128,64,4385],
+  x15u:['Snapdragon 8 Elite',16,512,50,5410], x15tp:['Dimensity 9400+',12,256,50,5500], x15t:['Dimensity 8400 Ultra',12,256,50,5500],
+  pocof7p:['Snapdragon 8 Gen 3',12,256,50,6000], pocox7p:['Dimensity 8400 Ultra',8,256,50,6000],
+  rn14p:['Dimensity 7300 Ultra',8,256,200,5110], rn14:['Helio G99 Ultra',6,128,108,5500], r14c:['Helio G81 Ultra',4,128,50,5160], rn13:['Snapdragon 685',6,128,108,5000], rn12:['Snapdragon 685',4,128,50,5000],
+  op13:['Snapdragon 8 Elite',12,256,50,6000], op13r:['Snapdragon 8 Gen 3',12,256,50,6000], nord5:['Snapdragon 8s Gen 3',8,256,50,6800],
+  np3:['Snapdragon 8s Gen 4',12,256,50,5150], np3a:['Snapdragon 7s Gen 3',8,128,50,5000],
+  reno13:['Dimensity 8350',12,256,50,5600], v50:['Snapdragon 7 Gen 3',8,256,50,6000], mag7p:['Snapdragon 8 Elite',12,512,50,5270],
+  hon400:['Snapdragon 7 Gen 3',12,256,200,5300], rl14pp:['Snapdragon 7s Gen 3',8,256,50,6000], gt7:['Dimensity 9400+',12,256,50,7000],
+};
+const specOf = id => { const s = SPECS[id]; return s ? {chip:s[0], ram:s[1], store:s[2], cam:s[3], batt:s[4]} : null; };
+/* storage options and rough official price steps (USD) relative to the base model */
+function storageTiers(p){
+  const s = specOf(p.id), base = s?.store || (p.b==='Apple' ? 128 : 128);
+  if(p.fold && p.b==='Apple') return [{gb:256,d:0},{gb:512,d:200},{gb:1024,d:400}];
+  const tiers = [base, base*2, base*4].filter(g=>g<=1024);
+  if(p.b==='Apple' && /Pro|Air/.test(p.n) && base>=256 && !tiers.includes(1024)) tiers.push(1024);
+  const step = p.b==='Apple' ? (g,i)=> i===0?0 : base>=256 ? [0,200,400,600][i] : [0,100,300,500][i] : (g,i)=> i===0?0 : i===1?60:180;
+  return tiers.slice(0, p.usd || p.launch>500 ? 4 : 2).map((gb,i)=>({gb, d:step(gb,i)}));
+}
+const gbLabel = g => g>=1024 ? (g/1024)+'TB' : g+'GB';
+
 /* =====================================================================
    UI KIT — icons, global search, product cards, local shop comparison
    ===================================================================== */
@@ -1532,11 +1576,16 @@ function specLine(p, kind){
 }
 /* the three price views of a product: listed (iBay, real) vs estimates */
 function prices(p, kind){
-  const i = ib(kind, p.id), u = usedUsd(p, kind);
+  const i = ib(kind, p.id); let u = usedUsd(p, kind);
+  const gb = kind==='phone' && typeof storOf==='function' ? storOf(kind, p.id) : null;
+  const tier = gb ? storageTiers(p).find(t=>t.gb===gb) : null, d = tier?.d || 0, baseGb = gb ? storageTiers(p)[0].gb : null;
+  if(d && u) u = u * (p.launch + d) / p.launch;
+  const stL = gb && gb!==baseGb ? i?.st?.[gb] : null;
+  const usdN = p.usd ? p.usd + d : null;
   const r = {
-    local: i?.new ? {v:i.new.med, n:i.new.n, low:i.new.low, kind:'listed', lab:'Malé (iBay, new)'} : null,
-    localUsed: i?.used ? {v:i.used.med, n:i.used.n, low:i.used.low, kind:'listed', lab:'Malé (iBay, used)'} : null,
-    imp: p.usd ? {v:landed(p.usd, kind), kind:'est', lab:'Import, new'} : null,
+    local: gb && gb!==baseGb ? (stL ? {v:stL.med, n:stL.n, low:stL.low, kind:'listed', lab:'Malé (iBay, new)'} : null) : i?.new ? {v:i.new.med, n:i.new.n, low:i.new.low, kind:'listed', lab:'Malé (iBay, new)'} : null,
+    localUsed: gb && gb!==baseGb ? null : i?.used ? {v:i.used.med, n:i.used.n, low:i.used.low, kind:'listed', lab:'Malé (iBay, used)'} : null,
+    imp: usdN ? {v:landed(usdN, kind), kind:'est', lab:'Import, new'} : null,
     used: u ? {v:landed(u, kind), kind:'est', lab:'eBay used, delivered'} : null,
   };
   const all = [r.local, r.localUsed, r.imp, r.used].filter(Boolean);
@@ -1564,7 +1613,7 @@ function gridCard(p, kind){
   const box = (x, lab, icn, empty) => `<div class="pbox ${x && x===best && (r.local||r.localUsed) && (r.imp||r.used)?'best':''}"><div class="l">${ic(icn)} ${lab}</div>${x?`<div class="v">${mvr(x.v)}</div>`:`<div class="v na">${empty}</div>`}</div>`;
   return `<div class="prow ${on?'sel':''}" data-g="open" data-k="${kind}" data-v="${p.id}">
     <div class="tp"><div class="im">${imgTag(p,kind)}</div>
-      <div class="bd">${dealBadge(p,kind)}<div class="nm">${esc(p.n)}</div><div class="sp">${esc(p.b)} · ${p.y} · ${esc(specLine(p,kind))}</div>${dots(p)}
+      <div class="bd">${dealBadge(p,kind)}<div class="nm">${esc(p.n)}</div>${typeof changeBadge==='function'?changeBadge(kind,p.id):''}<div class="sp">${esc(p.b)} · ${p.y} · ${esc(specLine(p,kind))}</div>${dots(p)}
         <div class="pboxes">${box(loc, loc&&loc===r.localUsed?'Local (used)':'Local price', 'store', 'Check shops')}${box(imp, imp&&imp===r.used?'Used import':'Import price', 'plane', 'Not sold new')}</div></div></div>
     <div class="ft"><button class="ckb ${on?'on':''}" data-g="tcmp" data-k="${kind}" data-v="${p.id}" aria-pressed="${on}"><i></i>Compare</button>
       <button class="ckb heart ${sv?'on':''}" data-g="twatch" data-k="${kind}" data-v="${p.id}" aria-pressed="${sv}"><i>${ic('heart')}</i>${sv?'Saved':'Save'}</button></div></div>`;
@@ -1614,6 +1663,9 @@ const TOOLS = [
   {k:'upgrade', t:'Upgrade my phone', d:'What you gain, and what changes if you switch', i:'refresh', g:'upgrade', w:'upgrade trade old phone switch'},
   {k:'calc', t:'Import cost calculator', d:'eBay / Amazon price + shipping + GST', i:'calc', g:'calc', w:'import customs duty gst shipping ebay amazon calculator tax'},
   {k:'shops', t:'Compare local shops', d:'iBay listings, official stores and eBay', i:'store', g:'nav', v:'shops', w:'shop shops local male ibay store where buy cheapest'},
+  {k:'resale', t:"What's my device worth?", d:'Resale value from iBay used listings', i:'coins', g:'nav', v:'resale', w:'sell resale worth value old trade'},
+  {k:'plans', t:'Saving plans', d:'Save up and pay in full', i:'wallet', g:'nav', v:'plans', w:'save saving plan goal budget'},
+  {k:'dir', t:'Shops & service centres', d:'Verified shops and repair centres', i:'pin', g:'nav', v:'directory', w:'repair service centre center shop address warranty'},
   {k:'quiz', t:'Buying quiz', d:'Find your phone, laptop or camera', i:'dice', g:'nav', v:'quiz', w:'quiz help choose recommend find'},
   {k:'pc', t:'Gaming PC builder', d:'Build a PC from eBay parts', i:'monitor', g:'nav', v:'pc', w:'pc gaming build desktop computer parts gpu'},
   {k:'tips', t:'Buying used safely', d:'Checklist for eBay and Marketplace', i:'shield', g:'tips', w:'used safe scam checklist second hand'},
@@ -1696,6 +1748,7 @@ function viewShops(){
   if(r.localUsed) rows.push({x:r.localUsed, n:'iBay Malé · used', icn:'refresh', d:`Median of ${r.localUsed.n} listing${r.localUsed.n>1?'s':''}, lowest ${mvr(r.localUsed.low)} · updated ${upd}`, w:'Usually no warranty', href:ibay(q,kind,p.sub), go:'See listings'});
   if(r.imp) rows.push({x:r.imp, n:'Official store, shipped', icn:'globe', d:`${usd(p.usd)}${p.ap?' (approx.)':''} + ~$${ship(kind)} shipping + 8% GST`, w:'Maker warranty may not cover the Maldives', href:off, go:'Official site'});
   if(r.used) rows.push({x:r.used, n:'eBay used, delivered', icn:'cart', d:`Typical used price ≈ ${usd(usedUsd(p,kind))} + shipping + GST`, w:'Seller returns only', href:kind==='phone'||kind==='laptop'?ebayLink(q+(kind==='phone'?' unlocked':''),'used',kind):`https://www.ebay.com/sch/i.html?${new URLSearchParams({_nkw:q,LH_ItemCondition:'3000'})}`, go:'eBay'});
+  reportsFor(kind, p.id).filter(x=>!x.mine).slice(0,3).forEach(x=>rows.push({x:{v:x.p, kind:'rep'}, n:x.where, icn:x.shop?'store':'user', d:`${x.cond==='used'?'Used':'New'} · reported ${new Date(x.d).toLocaleDateString()}`, w:x.shop?'Posted by the shop':'Reported by a shopper', href:gsearch(x.where+' Maldives'), go:'Find shop'}));
   rows.sort((a,b)=>a.x.v-b.x.v);
   const links = [
     ...(['phone','tablet','watch','audio'].includes(kind) ? [['Dhiraagu','signal',gsearch('site:dhiraagu.com.mv '+q)],['Ooredoo','signal',gsearch('site:ooredoo.mv '+q)]] : []),
@@ -1710,11 +1763,13 @@ function viewShops(){
   <div class="sechead" style="margin-top:6px"><h2>Prices we have</h2><span class="tiny mute">cheapest first</span></div>
   ${rows.length ? `<div class="card">${rows.map((o,ix)=>`<div class="shoprow ${ix===0&&rows.length>1?'low':''}"><div class="em">${ic(o.icn)}</div>
       <div class="w"><b>${o.n} ${ix===0&&rows.length>1?`<span class="tag good" style="margin:0 0 0 4px">Lowest</span>`:''}</b><span>${o.d}</span><span style="display:block">${o.w}</span></div>
-      <div class="p">${mvr(o.x.v)}<span class="tag ${o.x.kind==='listed'?'ver':'est'}" style="margin:2px 0 0;display:block;text-align:center">${o.x.kind==='listed'?'Listed':'Estimate'}</span><a href="${o.href}" target="_blank" rel="noopener">${o.go} ↗</a></div></div>`).join('')}</div>`
+      <div class="p">${mvr(o.x.v)}<span class="tag ${o.x.kind==='est'?'est':'ver'}" style="margin:2px 0 0;display:block;text-align:center">${o.x.kind==='listed'?'Listed':o.x.kind==='rep'?'Reported':'Estimate'}</span><a href="${o.href}" target="_blank" rel="noopener">${o.go} ↗</a></div></div>`).join('')}</div>`
     : `<div class="card empty"><div class="ei">${ic('info')}</div>No price data for this model yet. Use the shop links below.</div>`}
   ${!r.local && !r.localUsed ? `<div class="note info">No iBay listings matched this model when prices were last collected${upd?` (${upd})`:''}. Shops may still have it, so check the links below.</div>`:''}
   <div class="sechead"><h2>Check other sellers</h2></div>
   <div class="card list">${links.map(([n,icn,h])=>`<a class="item" href="${h}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="em">${ic(icn)}</div><div><b>${n}</b><span>Opens a search for "${esc(q)}". We don't have their prices.</span></div><div class="arr">${ic('ext')}</div></a>`).join('')}</div>
+  ${listingsBlock(kind, p.id)}
+  ${reportsBlock(kind, p)}
   ${creditSnippet(lowNew?.v || r.lowest?.v)}
   <div class="tiny mute" style="margin-top:12px">"Listed" = real asking prices on iBay (median of the first page of results), not confirmed sale prices. "Estimate" = official US price or typical eBay price converted at MVR ${G.rate}/$ with shipping and GST.</div>`;
 }
@@ -1744,7 +1799,8 @@ function cmpTable(kind, items, rows){
 function cmpHeads(kind, items, addAct){
   const cols = Math.min(3, items.length + (items.length<3?1:0));
   return `<div class="cmpheads" style="grid-template-columns:repeat(${cols},1fr)">${items.map(p=>`<div class="ch" data-g="open" data-k="${kind}" data-v="${p.id}"><button class="x" data-g="tcmp" data-k="${kind}" data-v="${p.id}" aria-label="Remove ${esc(p.n)}">${ic('x')}</button><div class="im">${imgTag(p,kind)}</div><b>${esc(p.n)}</b><div class="tiny mute">${(()=>{ const r=prices(p,kind), v=r.newBest||r.lowest; return v?mvr(v.v):''; })()}</div></div>`).join('')}
-    ${items.length<3?`<button class="ch add" data-focus="cq_${kind}">${ic('plus')}<span style="display:block;margin-top:4px">Add</span></button>`:''}</div>`;
+    ${items.length<3?`<button class="ch add" data-focus="cq_${kind}">${ic('plus')}<span style="display:block;margin-top:4px">Add</span></button>`:''}</div>
+  ${items.length>=2?`<div class="row" style="justify-content:flex-end;margin:-4px 0 10px"><button class="btn sm" data-g="sharecmp" data-k="${kind}">${ic('share')} Share as image</button></div>`:''}`;
 }
 function cmpSummary(kind, items){
   if(items.length<2) return '';
@@ -1784,6 +1840,299 @@ function priceSummary(p, kind){
   const r = prices(p, kind), loc = r.local || r.localUsed;
   const cells = [[loc, loc&&loc===r.localUsed?'Malé, used':'Malé shops', 'store', 'listed'], [r.imp, 'Import, new', 'plane', 'est'], [r.used, 'eBay used', 'cart', 'est']];
   return `<div class="psum">${cells.map(([x,l,i])=>`<div class="pbox ${x&&x===r.lowest?'best':''}"><div class="l">${ic(i)} ${l}</div>${x?`<div class="v">${mvr(x.v)}</div><span class="tag ${x.kind==='listed'?'ver':'est'}" style="margin:3px 0 0">${x.kind==='listed'?'Listed':'Estimate'}</span>`:`<div class="v na">${i==='store'?'No listings':i==='plane'?'Not sold new':'Too new'}</div>`}</div>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   FEATURES — saving plans, price history, real listings, storage, resale,
+   cost to own, shop directory, share, buy-timing, reports, install, Dhivehi
+   ===================================================================== */
+
+/* ---------- verified shop & service directory (each entry has its source) ---------- */
+const SHOPDIR = [
+  {n:'Samsung Service Center', t:'Official Samsung repairs and warranty', tags:['Samsung','Service'], addr:"Samsung Smart Plaza, Ground Floor, Majeedhee Magu, Malé 20325", tel:'4005925', src:'https://www.dhiraagu.com.mv/node/13765', srcn:'Dhiraagu'},
+  {n:'ELL Mobile', t:'Apple authorised reseller (announced 2021)', tags:['Apple','Phones','Laptops'], addr:'Malé', src:'https://timesofaddu.com/2021/01/02/ell-mobile-becomes-apples-authorized-reseller', srcn:'Times of Addu'},
+  {n:'Add-on Store', t:'Apple products and accessories, Malé and Hulhumalé branches', tags:['Apple','Accessories'], addr:'Malé · Hulhumalé', src:'https://edition.mv/business/6540', srcn:'Edition.mv'},
+  {n:'Focus Computers', t:'HP partner (corporate reseller)', tags:['HP','Laptops'], addr:"M. Anangaa, Malé 20224", tel:'3321415', src:'https://www.hp.com/asia_pac-en/default/maldives.html', srcn:'HP'},
+  {n:'Roseware Corporation', t:'HP partner (corporate reseller)', tags:['HP','Laptops'], addr:'Ma. South Shine, Chaandhanee Magu, Malé 20174', tel:'3308554', src:'https://www.hp.com/asia_pac-en/default/maldives.html', srcn:'HP'},
+  {n:'Dhiraagu', t:'Phones, tablets and watches, with official Samsung warranty on its Samsung phones', tags:['Phones','Telco'], addr:'Malé and atoll outlets', src:'https://www.dhiraagu.com.mv', srcn:'Dhiraagu'},
+  {n:'Ooredoo Maldives', t:'Phones and accessories', tags:['Phones','Telco'], addr:'Malé and Hulhumalé shops', src:'https://www.ooredoo.mv', srcn:'Ooredoo'},
+];
+const SHOPDIR_CHECKED = 'Dec 2026';
+function viewDirectory(){
+  const f = G.dirF || 'All', tags = ['All', ...new Set(SHOPDIR.flatMap(s=>s.tags))];
+  const list = SHOPDIR.filter(s=>f==='All'||s.tags.includes(f));
+  return `<button class="back" data-g="nav" data-v="more">${ic('chevL')} More</button>
+  <h1>Shops & service centres</h1><p class="lead">Places in the Maldives to buy or repair devices. We only list details we could confirm, with the source for each.</p>
+  <div class="flt">${tags.map(t=>`<button class="chip ${f===t?'on':''}" data-g="dirf" data-v="${esc(t)}">${t==='All'?'All':esc(t)}</button>`).join('')}</div>
+  <div class="card list">${list.map(s=>`<div class="item" style="cursor:default;align-items:flex-start"><div class="em">${ic(s.tags.includes('Service')?'wrench':'store')}</div>
+    <div><b>${esc(s.n)}</b><span>${esc(s.t)}</span><span style="display:block;margin-top:4px">${ic('pin')} ${esc(s.addr)}</span>
+    <div class="wrapflex" style="margin-top:8px">${s.tel?`<a class="btn sm" href="tel:+960${s.tel}">${ic('phone')} ${s.tel.replace(/(\d{3})(\d{4})/,'$1-$2')}</a>`:''}<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(s.n+' '+s.addr+' Maldives')}">${ic('pin')} Map</a><a class="btn sm link" target="_blank" rel="noopener" href="${s.src}">Source: ${esc(s.srcn)} ↗</a></div></div></div>`).join('')}</div>
+  <div class="tiny mute" style="margin-top:10px">Checked ${SHOPDIR_CHECKED}. Opening hours aren't listed because we couldn't confirm them; call before you go. Know a shop that should be here? Use "Report a price" on any product.</div>`;
+}
+
+/* ---------- price history (weekly snapshots written by a GitHub Action) ---------- */
+let HIST = null, REPORTS = null;
+function histFor(kind, id, which='new'){
+  if(!HIST?.s?.length) return [];
+  const k = kind+':'+id, ix = which==='new' ? 0 : 1;
+  return HIST.s.map(s=>({d:s.d, v:s.p[k]?.[ix] ?? null})).filter(x=>x.v);
+}
+function priceChange(kind, id){
+  const h = histFor(kind, id); if(h.length<2) return null;
+  const a = h[h.length-2], b = h[h.length-1];
+  return {from:a.v, to:b.v, diff:b.v-a.v, since:a.d};
+}
+function spark(points, w=300, h=70){
+  if(points.length<2) return '';
+  const vs = points.map(p=>p.v), mn = Math.min(...vs), mx = Math.max(...vs), r = mx-mn || 1;
+  const xy = points.map((p,i)=>[i/(points.length-1)*(w-8)+4, h-8-(p.v-mn)/r*(h-20)]);
+  const d = xy.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
+  const last = xy[xy.length-1];
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Price history chart"><path d="${d} L${last[0]} ${h} L4 ${h}Z" fill="color-mix(in srgb,var(--brand) 12%,transparent)"/><path d="${d}" fill="none" stroke="var(--brand)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="var(--brand)"/></svg>`;
+}
+function historyBlock(kind, id){
+  const h = histFor(kind, id), hu = histFor(kind, id, 'used');
+  if(h.length<2 && hu.length<2) return `<div class="sechead"><h2>Price history</h2></div><div class="card pad small mute">${ic('chart')} History starts building from the weekly iBay price updates. ${h.length===1?`First record: ${mvr(h[0].v)} on ${new Date(h[0].d).toLocaleDateString()}.`:'No iBay listings for this model yet.'}</div>`;
+  const ser = h.length>=2 ? h : hu, ch = ser[ser.length-1].v - ser[0].v;
+  return `<div class="sechead"><h2>Price history</h2><span class="tiny mute">iBay Malé, ${h.length>=2?'new':'used'} · median</span></div>
+  <div class="card pad">${spark(ser)}<div class="row" style="justify-content:space-between;margin-top:6px"><span class="tiny mute">${new Date(ser[0].d).toLocaleDateString()}</span><b class="small" style="color:${ch<0?'var(--good)':ch>0?'var(--bad)':'var(--mute)'}">${ch<0?'↓ '+mvr(-ch):ch>0?'↑ '+mvr(ch):'No change'}</b><span class="tiny mute">${new Date(ser[ser.length-1].d).toLocaleDateString()}</span></div>
+  <div class="tiny mute" style="margin-top:6px">Lowest recorded ${mvr(Math.min(...ser.map(x=>x.v)))} · highest ${mvr(Math.max(...ser.map(x=>x.v)))} · ${ser.length} weekly records</div></div>`;
+}
+function changeBadge(kind, id){
+  const c = priceChange(kind, id); if(!c || Math.abs(c.diff) < 100) return '';
+  return c.diff<0 ? `<span class="tag good" style="margin:4px 0 0">${ic('down')} Down ${mvr(-c.diff)}</span>` : `<span class="tag warn" style="margin:4px 0 0">Up ${mvr(c.diff)}</span>`;
+}
+
+/* ---------- is now a good time to buy? ---------- */
+function goodTime(kind, p){
+  const u = soonFor(kind, p.id), c = priceChange(kind, p.id), age = ageOf(p);
+  let v, cls, why = [];
+  if(u) return ''; // the coming-soon note right below already covers this
+  if(c && c.diff < -200){ v='Good time to buy'; cls='good'; why.push(`The Malé price just dropped by ${mvr(-c.diff)}.`); }
+  else if(c && c.diff > 300){ v='Prices are rising'; cls='warn'; why.push(`The Malé price went up by ${mvr(c.diff)} recently. It may settle again.`); }
+  else if(age < 0.25){ v='Just launched'; cls='info'; why.push('Prices for new launches often ease after a few months.'); }
+  else { v='Fine time to buy'; cls='good'; why.push('No new model expected soon and no big price swings.'); }
+  if(kind==='phone' && p.upd && p.upd-YEAR <= 1) { why.push(`Software updates end around ${p.upd}, so it won't stay secure for long.`); if(cls==='good'){ v='Buy with care'; cls='warn'; } }
+  return `<div class="note ${cls}" style="margin-top:12px;text-align:left;display:flex;gap:10px;align-items:flex-start">${ic(cls==='good'?'check':cls==='warn'?'clock':'info')}<div><b>${v}</b><div>${why.join(' ')}</div></div></div>`;
+}
+
+/* ---------- cheapest real listings (from the iBay collector) ---------- */
+function listingsBlock(kind, id, q, sub){
+  const i = ib(kind, id), top = i?.top || [];
+  if(!top.length) return '';
+  return `<div class="sechead"><h2>Cheapest listings in Malé</h2><span class="tiny mute">iBay · ${new Date(IBAY.updated).toLocaleDateString()}</span></div>
+  <div class="card list">${top.map(l=>`<a class="item" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="em">${ic(l.used?'refresh':'tag')}</div><div><b>${esc(l.t)}</b><span>${l.used?'Used':'New'}${l.gb?' · '+gbLabel(l.gb):''}</span></div><div style="text-align:right;font-weight:800;white-space:nowrap">${mvr(l.p)}<div class="tiny" style="color:var(--brand3);font-weight:650">Open ↗</div></div></a>`).join('')}</div>
+  <div class="tiny mute" style="margin-top:6px">Listings may have sold since. Copies, "for parts" and accessory ads are filtered out, but always check before paying.</div>`;
+}
+
+/* ---------- storage options ---------- */
+const storOf = (kind, id) => G.stor?.[kind+':'+id] || null;
+function storageBlock(kind, p){
+  if(kind!=='phone') return '';
+  const tiers = storageTiers(p); if(tiers.length<2) return '';
+  const cur = storOf(kind, p.id) || tiers[0].gb, st = ib(kind, p.id)?.st || {};
+  return `<div class="sechead"><h2>Storage</h2><span class="tiny mute">prices update above</span></div>
+  <div class="flt" style="padding-bottom:4px">${tiers.map(t=>`<button class="chip ${cur===t.gb?'on':''}" data-g="stor" data-k="${kind}" data-v="${p.id}" data-gb="${t.gb}">${gbLabel(t.gb)}${t.d?` <span class="tiny" style="opacity:.75">+$${t.d}</span>`:''}${st[t.gb]?` · ${st[t.gb].n} on iBay`:''}</button>`).join('')}</div>
+  <div class="tiny mute">Official price steps are approximate. Malé prices per storage size appear when iBay listings mention the size.</div>`;
+}
+
+/* ---------- what's my device worth? ---------- */
+function viewResale(){
+  const r = G.resale = G.resale || {kind:null, id:null, q:'', cond:'good'};
+  const p = r.id && getItem(r.kind, r.id);
+  if(!p) return `<button class="back" data-g="nav" data-v="home">${ic('chevL')} Home</button>
+    <h1>What's my device worth?</h1><p class="lead">See what your phone, laptop or other device sells for in Malé before you upgrade.</p>
+    <input class="search" id="rsq" placeholder="Search your device, e.g. iPhone 13, S22, MacBook Air M1" value="${esc(r.q)}" autocomplete="off">
+    <div class="card list" id="rsres">${resaleResults(r.q)}</div>`;
+  const i = ib(r.kind, p.id), u = i?.used, est = usedUsd(p, r.kind), estM = est ? est*G.rate : null;
+  const condF = {mint:1.05, good:0.95, fair:0.8, worn:0.6}[r.cond];
+  const base = u?.med || estM, val = base ? base*condF : null;
+  return `<button class="back" data-g="rsclear">${ic('chevL')} Pick another device</button>
+  <div class="card pad row" style="margin:6px 0 14px;gap:14px"><div style="width:64px;height:76px;display:grid;place-items:center;flex:none">${imgTag(p,r.kind)}</div><div style="flex:1"><div class="tiny mute">${esc(p.b)} · ${p.y}</div><b style="font-size:18px">${esc(p.n)}</b></div></div>
+  <h3>Condition</h3>
+  <div class="flt">${[['mint','Like new'],['good','Good'],['fair','Scratches'],['worn','Cracked / worn']].map(([v,t])=>`<button class="chip ${r.cond===v?'on':''}" data-g="rscond" data-v="${v}">${t}</button>`).join('')}</div>
+  <div class="card pad calc" style="margin-top:8px"><div class="res" style="margin-top:0"><div class="small mute">Likely selling price in Malé</div><div class="big">${val?mvr(val):'—'}</div>
+    ${u?`<div class="line"><span>iBay used listings</span><b>${u.n} · median ${mvr(u.med)}</b></div><div class="line"><span>Lowest asking</span><b>${mvr(u.low)}</b></div>`:''}
+    ${estM?`<div class="line"><span>Typical eBay used price</span><b>${mvr(estM)}</b></div>`:''}
+    <span class="tag ${u?'ver':'est'}" style="margin-top:8px">${u?'Based on listed iBay prices':'Estimate (no iBay used listings)'}</span></div></div>
+  <div class="card pad" style="margin-top:12px"><h3>Get a better price</h3><ul class="small" style="margin:6px 0 0;padding-left:18px;line-height:1.7">
+    <li>Include the box, charger and receipt.</li><li>Show battery health in the listing (phones: 85%+ sells faster).</li><li>Sign out of iCloud / Google and factory reset before handing over.</li><li>Asking prices on iBay are usually above what things actually sell for, so expect some bargaining.</li></ul>
+    <div class="wrapflex" style="margin-top:10px"><a class="btn sm ink" target="_blank" rel="noopener" href="${ibay(p.n.replace(/\s*\(.*?\)\s*/g,' ').trim(), r.kind, p.sub)}">See similar on iBay ↗</a>${r.kind==='phone'?`<button class="btn sm" data-g="rsupgrade" data-v="${p.id}">${ic('refresh')} Plan an upgrade</button>`:''}</div></div>`;
+}
+function resaleResults(q){
+  if(!qNorm(q)) return `<div class="empty small">Start typing to find your device.</div>`;
+  return searchAll(q, 12).map(x=>`<div class="item" data-g="rspick" data-k="${x.kind}" data-v="${x.p.id}"><div style="width:40px;height:48px;display:grid;place-items:center;flex:none">${imgTag(x.p,x.kind)}</div><div><b>${esc(x.p.n)}</b><span>${KIND_ONE(x.kind)} · ${x.p.y}</span></div><div class="arr">${ic('chev')}</div></div>`).join('') || `<div class="empty small">No match. Try fewer words.</div>`;
+}
+
+/* ---------- total cost to own ---------- */
+const TCO_ITEMS = {
+  phone: p => [['charger','Charger', p.b==='Apple'||p.b==='Samsung'||p.b==='Google' ? 250 : 0, p.b==='Apple'||p.b==='Samsung'||p.b==='Google' ? 'Not in the box' : 'Usually in the box'], ['case','Case', 150], ['glass','Screen protector', 100], ['repair','Repair fund (screen)', p.usd>900||p.launch>900 ? 2500 : 1200, 'Optional: set aside for accidents']],
+  laptop: p => [['bag','Bag or sleeve', 300], ['mouse','Mouse', 200], ['hub','USB-C hub / adapters', p.os==='mac'?400:0], ['repair','Repair fund', 2000, 'Optional']],
+  tablet: p => [['case','Case / keyboard', 400], ['pen','Pen / pencil', /pen included|S Pen included/i.test(JSON.stringify(p.specs||{}))?0:1200], ['charger','Charger', p.b==='Apple'?250:0]],
+  watch: p => [['band','Extra band', 150], ['charger','Charger brick', 200]],
+  camera: p => [['card','Memory card', 300], ['bat','Spare battery', 600], ['bag','Bag', 400], ['lens','Extra lens', p.sub==='Mirrorless'?3500:0, 'Optional']],
+  audio: p => [['tips','Spare ear tips / case', 100]],
+  console: p => [['game','Two games', 1600], ['pad','Second controller', 1100], ['sub','Online subscription (1 yr)', p.b==='Nintendo'?350:1000]],
+};
+function tcoBlock(kind, p, price){
+  if(!price || !TCO_ITEMS[kind]) return '';
+  G.tco = G.tco || {}; const key = kind+':'+p.id, saved = G.tco[key] || {};
+  const items = TCO_ITEMS[kind](p).filter(x=>x[2]>0 || x[3]);
+  const val = it => saved[it[0]] ?? it[2];
+  const extra = items.reduce((a,it)=>a+(+val(it)||0),0);
+  return `<details class="card pad" style="margin-top:22px"${G.tcoOpen?' open':''}><summary style="cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center">${ic('calc')}<span style="flex:1">Total cost to own</span><b id="tco_tot">${mvr(price+extra)}</b></summary>
+    <div class="tiny mute" style="margin:8px 0 4px">Device ${mvr(price)} plus the extras most people need. Typical amounts; change them to your own quotes.</div>
+    ${items.map(it=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line2)"><div style="flex:1"><div class="small" style="font-weight:600">${it[1]}</div>${it[3]?`<div class="tiny mute">${it[3]}</div>`:''}</div><input class="field" style="width:110px;min-height:38px;padding:7px 10px;text-align:right" type="number" inputmode="numeric" data-tco="${key}" data-item="${it[0]}" data-price="${price}" value="${val(it)}"></div>`).join('')}
+  </details>`;
+}
+function tcoInput(el){
+  const key = el.dataset.tco; G.tco = G.tco||{}; G.tco[key] = G.tco[key]||{}; G.tco[key][el.dataset.item] = Math.max(0, +el.value||0); gsave();
+  const box = el.closest('details'); const sum = [...box.querySelectorAll('[data-tco]')].reduce((a,i)=>a+(+i.value||0),0);
+  box.querySelector('#tco_tot').textContent = mvr(+el.dataset.price + sum);
+}
+
+/* ---------- saving plans (save first, pay in full) ---------- */
+function planFor(kind, id){ return (G.plans||[]).find(x=>x.kind===kind && x.id===id); }
+function planCard(pl, full=false){
+  const p = getItem(pl.kind, pl.id); if(!p) return '';
+  const left = Math.max(0, pl.target - pl.saved), pct = Math.min(100, Math.round(pl.saved/pl.target*100));
+  const months = pl.monthly>0 ? Math.ceil(left/pl.monthly) : null;
+  const when = months!=null ? new Date(NOW.getFullYear(), NOW.getMonth()+months, 1).toLocaleDateString(undefined,{month:'short',year:'numeric'}) : null;
+  return `<div class="card pad" style="margin-bottom:10px">
+    <div class="row" style="gap:12px"${full?'':` data-g="nav" data-v="plans" role="button"`}><div style="width:46px;height:54px;display:grid;place-items:center;flex:none">${imgTag(p,pl.kind)}</div>
+      <div style="flex:1;min-width:0"><b>${esc(p.n)}</b><div class="tiny mute">${mvr(pl.saved)} of ${mvr(pl.target)} saved</div></div><b style="color:var(--brand3)">${pct}%</b></div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <div class="small" style="margin-top:8px">${left<=0?`<b style="color:var(--good)">${ic('check')} You've saved enough. Time to buy in full!</b>`:months!=null?`Saving ${mvr(pl.monthly)} a month, you'll have it by <b>${when}</b> (${months} month${months>1?'s':''}).`:'Set a monthly amount to see when you can buy.'}</div>
+    ${full?`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><input class="field" style="width:130px;min-height:40px" type="number" inputmode="numeric" id="pd_${pl.kind}_${pl.id}" placeholder="Add MVR"><button class="btn sm pri" data-g="plandep" data-k="${pl.kind}" data-v="${pl.id}">${ic('plus')} Add savings</button>
+      <label class="small mute" style="display:flex;gap:6px;align-items:center">Monthly <input class="field" style="width:100px;min-height:40px" type="number" inputmode="numeric" data-planm="${pl.kind}:${pl.id}" value="${pl.monthly||''}"></label>
+      <button class="btn sm link" data-g="plandel" data-k="${pl.kind}" data-v="${pl.id}">Remove</button></div>`:''}
+  </div>`;
+}
+function viewPlans(){
+  const pls = G.plans||[];
+  return `<button class="back" data-g="nav" data-v="home">${ic('chevL')} Home</button>
+  <h1>Saving plans</h1><p class="lead">Save up and pay in full. No interest, no fees, and the device is yours from day one.</p>
+  ${pls.length ? pls.map(pl=>planCard(pl,true)).join('') : `<div class="card empty"><div class="ei">${ic('wallet')}</div><b>No saving plans yet</b><div class="small" style="margin-top:4px">Open any product and tap <b>Save up for this</b>.</div><button class="btn pri" style="margin-top:12px" data-g="nav" data-v="phones">Browse phones</button></div>`}
+  <div class="card pad" style="margin-top:12px"><h3>Saving tips</h3><ul class="small" style="margin:6px 0 0;padding-left:18px;line-height:1.7">
+    <li>Move the monthly amount to a separate account on payday, before you spend.</li><li>Selling your old device adds to the pot. Check <a href="#" data-g="nav" data-v="resale">what it's worth</a>.</li><li>Last year's model or a good used one can cut months off the plan.</li></ul></div>`;
+}
+function planSheet(kind, id, price){
+  const p = getItem(kind, id);
+  const d = sheet(`<h3>Save up for ${esc(p.n)}</h3><p class="small mute" style="margin:4px 0 12px">Set a target and how much you can put aside each month.</p>
+    <label class="f" style="margin-top:0">Target (MVR)</label><input class="field" type="number" inputmode="numeric" id="pl_t" value="${Math.round(price/100)*100}">
+    <label class="f">Already saved (MVR)</label><input class="field" type="number" inputmode="numeric" id="pl_s" value="0">
+    <label class="f">Save each month (MVR)</label><input class="field" type="number" inputmode="numeric" id="pl_m" placeholder="e.g. 2000">
+    <div class="note info" id="pl_out">Enter a monthly amount to see when you can buy.</div>
+    <button class="btn pri big" style="margin-top:14px" id="pl_go">Start saving plan</button>`);
+  const upd = () => { const t=+d.querySelector('#pl_t').value||0, s=+d.querySelector('#pl_s').value||0, m=+d.querySelector('#pl_m').value||0; const left=Math.max(0,t-s); d.querySelector('#pl_out').innerHTML = left<=0 ? 'You already have enough. Buy it in full!' : m>0 ? `About <b>${Math.ceil(left/m)} months</b> to go.` : 'Enter a monthly amount to see when you can buy.'; };
+  d.querySelectorAll('input').forEach(i=>i.oninput=upd);
+  d.querySelector('#pl_go').onclick = () => { const t=+d.querySelector('#pl_t').value||0; if(t<=0) return toast('Enter a target'); G.plans=(G.plans||[]).filter(x=>!(x.kind===kind&&x.id===id)); G.plans.unshift({kind,id,target:t,saved:+d.querySelector('#pl_s').value||0,monthly:+d.querySelector('#pl_m').value||0,start:Date.now()}); gsave(); d.remove(); toast('Saving plan started'); route(); };
+}
+
+/* ---------- share a comparison as an image ---------- */
+async function shareCompare(kind){
+  const items = cmpArr(kind).map(id=>getItem(kind,id)).filter(Boolean); if(items.length<2) return toast('Add at least 2 to compare');
+  const W = 1080, rowsSpec = kind==='phone' ? [['Speed',p=>p.perf],['Camera',p=>p.cam],['Battery',p=>p.bat],['Updates until',p=>p.upd]] : kind==='laptop' ? [['Processor',p=>p.cpu],['Graphics',p=>p.gpu],['RAM',p=>p.ram+'GB'],['Battery',p=>p.hrs+' hrs']] : (CATS[kind]?.keys||[]).slice(0,4).map(([k,l])=>[l,p=>p.sc?.[k]>1?p.sc[k]:'—']);
+  const rows = [['Malé (iBay)',p=>{ const x=prices(p,kind).local; return x?mvr(x.v):'—'; }],['Import, new',p=>{ const x=prices(p,kind).imp; return x?mvr(x.v):'—'; }],['eBay used',p=>{ const x=prices(p,kind).used; return x?mvr(x.v):'—'; }],...rowsSpec];
+  const H = 360 + rows.length*76 + 120, c = document.createElement('canvas'); c.width=W; c.height=H; const x = c.getContext('2d');
+  x.fillStyle='#F5F7FA'; x.fillRect(0,0,W,H); x.fillStyle='#079E96'; x.fillRect(0,0,W,120);
+  x.fillStyle='#fff'; x.font='800 44px Inter, -apple-system, system-ui, sans-serif'; x.fillText("Jazlan's Buying Guide", 48, 76);
+  const colW = (W-300-48)/items.length;
+  x.fillStyle='#172337'; x.font='800 34px Inter, -apple-system, system-ui, sans-serif';
+  items.forEach((p,i)=>{ const cx = 300 + colW*i + colW/2; x.textAlign='center'; wrapText(x, p.n, cx, 200, colW-20, 40); });
+  x.textAlign='left';
+  rows.forEach(([h,f],r)=>{ const y = 330 + r*76; x.fillStyle = r%2?'#FFFFFF':'#EEF5F4'; x.fillRect(32, y-50, W-64, 76);
+    x.fillStyle='#68758B'; x.font='600 30px Inter, -apple-system, system-ui, sans-serif'; x.fillText(h, 52, y);
+    x.fillStyle='#172337'; x.font='800 30px Inter, -apple-system, system-ui, sans-serif'; x.textAlign='center';
+    items.forEach((p,i)=>x.fillText(String(f(p)), 300 + colW*i + colW/2, y)); x.textAlign='left'; });
+  x.fillStyle='#68758B'; x.font='500 24px Inter, -apple-system, system-ui, sans-serif';
+  x.fillText('iBay = listed asking prices · others are estimates incl. shipping & GST · '+new Date().toLocaleDateString(), 48, H-50);
+  const blob = await new Promise(r=>c.toBlob(r,'image/png')), file = new File([blob], 'comparison.png', {type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){ try{ await navigator.share({files:[file], title:'Comparison', text:items.map(p=>p.n).join(' vs ')}); }catch(e){} }
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='comparison.png'; a.click(); toast('Image downloaded'); }
+}
+function wrapText(x, t, cx, y, maxW, lh){ const w = t.split(' '); let line=''; let yy=y; for(const word of w){ const test=line?line+' '+word:word; if(x.measureText(test).width>maxW && line){ x.fillText(line,cx,yy); line=word; yy+=lh; } else line=test; } x.fillText(line,cx,yy); }
+
+/* ---------- price reports from shoppers and shops ---------- */
+const REPO = 'dzazlan/pcbuilder';
+function reportsFor(kind, id){
+  const pub = (REPORTS?.items||[]).filter(r=>r.k===kind+':'+id);
+  const mine = (G.myReports||[]).filter(r=>r.k===kind+':'+id).map(r=>({...r, mine:true}));
+  return [...mine, ...pub].sort((a,b)=>new Date(b.d)-new Date(a.d));
+}
+function reportsBlock(kind, p){
+  const rs = reportsFor(kind, p.id);
+  return `<div class="sechead"><h2>Prices people found</h2><button data-g="report" data-k="${kind}" data-v="${p.id}">${ic('plus')} Report a price</button></div>
+  ${rs.length ? `<div class="card list">${rs.slice(0,6).map(r=>`<div class="item" style="cursor:default"><div class="em">${ic(r.shop?'store':'user')}</div><div><b>${esc(r.where||'—')}</b><span>${r.cond==='used'?'Used':'New'} · ${new Date(r.d).toLocaleDateString()} · ${r.mine?'your note (only on this device)':r.shop?'reported by the shop':'reported by a shopper'}</span></div><b style="white-space:nowrap">${mvr(r.p)}</b></div>`).join('')}</div>`
+    : `<div class="card pad small mute">${ic('msg')} Seen this in a shop? Share the price so others know what it really costs in Malé. Shops can post their own prices too.</div>`}`;
+}
+function reportSheet(kind, id){
+  const p = getItem(kind, id);
+  const d = sheet(`<h3>Report a price</h3><p class="small mute" style="margin:4px 0 12px">${esc(p.n)}</p>
+    <label class="f" style="margin-top:0">Price (MVR)</label><input class="field" type="number" inputmode="numeric" id="rp_p" placeholder="e.g. 15999">
+    <label class="f">Where? (shop name or website)</label><input class="field" id="rp_w" placeholder="e.g. a shop on Majeedhee Magu">
+    <div class="rowf calc" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f">Condition</label><select id="rp_c"><option value="new">New</option><option value="used">Used</option></select></div>
+      <div><label class="f">I am</label><select id="rp_s"><option value="0">A shopper</option><option value="1">The shop / seller</option></select></div></div>
+    <label class="switch" style="border:0"><span>Also share publicly<div class="tiny mute">Opens a short form on GitHub (needs a free account). Reports are checked before they appear for everyone.</div></span><input type="checkbox" id="rp_pub" checked></label>
+    <button class="btn pri big" style="margin-top:10px" id="rp_go">Save report</button>`);
+  d.querySelector('#rp_go').onclick = () => {
+    const price = +d.querySelector('#rp_p').value, where = d.querySelector('#rp_w').value.trim(), cond = d.querySelector('#rp_c').value, shop = d.querySelector('#rp_s').value==='1';
+    if(!(price>0)) return toast('Enter the price'); if(!where) return toast('Say where you saw it');
+    G.myReports = G.myReports||[]; G.myReports.unshift({k:kind+':'+id, p:price, where, cond, shop, d:new Date().toISOString()}); gsave();
+    if(d.querySelector('#rp_pub').checked){
+      const u = `https://github.com/${REPO}/issues/new?` + new URLSearchParams({template:'price-report.yml', title:`Price: ${p.n} MVR ${price}`, product:`${kind}:${id}`, name:p.n, price:String(price), where, condition:cond, reporter: shop?'Shop / seller':'Shopper'});
+      window.open(u, '_blank', 'noopener');
+    }
+    d.remove(); toast('Price saved'); route();
+  };
+}
+
+/* ---------- install + update notice ---------- */
+const BUILD = '20261208062413';
+function checkUpdate(){
+  fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
+    const b = document.createElement('div'); b.className='cmpbar updbar'; b.style.bottom='calc(var(--navh) + 70px + env(safe-area-inset-bottom))';
+    b.innerHTML = `${ic('refresh')} A new version is ready <button>Update</button>`; b.querySelector('button').onclick = ()=>{ navigator.serviceWorker?.getRegistration().then(r=>r?.update()).finally(()=>location.reload()); };
+    document.body.appendChild(b);
+  }).catch(()=>{});
+}
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+setTimeout(checkUpdate, 4000); document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') checkUpdate(); });
+function installSheet(){
+  sheet(`<h3>Install the app</h3><p class="small mute" style="margin:4px 0 12px">Get an icon on your home screen. It opens full screen and keeps working offline with the last prices you saw.</p>
+    <div class="card list"><div class="item" style="cursor:default"><div class="em">${ic('share')}</div><div><b>iPhone / iPad (Safari)</b><span>Tap the Share button, then <b>Add to Home Screen</b>.</span></div></div>
+    <div class="item" style="cursor:default"><div class="em">${ic('more')||ic('plus')}</div><div><b>Android (Chrome)</b><span>Tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>.</span></div></div></div>
+    <p class="tiny mute" style="margin-top:10px">Already installed? Updates arrive automatically; you'll see an "Update" button when a new version is ready.</p>
+    <button class="btn pri big" style="margin-top:12px" data-close>Got it</button>`);
+}
+
+/* ---------- Dhivehi (main screens and menus) ---------- */
+const DV = {
+  'Home':'ހޯމް','Phones':'ފޯނު','Laptops':'ލެޕްޓޮޕް','Cameras':'ކެމެރާ','More':'އިތުރު','Tablets':'ޓެބްލެޓް','Watches':'ގަޑި','Audio':'އޯޑިއޯ','Consoles':'ކޮންސޯލް','Gaming PC':'ގޭމިންގ ޕީސީ','Gaming PCs':'ގޭމިންގ ޕީސީ',
+  'What are you buying?':'ގަންނަން ބޭނުންވަނީ ކޮންއެއްޗެއް؟',
+  'Search iBay Malé listings, official stores and eBay in one place. Know the real cost before you buy.':'އައިބޭ، އޮފިޝަލް ފިހާރަތަކާއި އީބޭގެ އަގުތައް އެއްތަނަކުން. ގަތުމުގެ ކުރިން ހަގީގީ އަގު ބަލާ.',
+  'Search phones, laptops, cameras…':'ފޯނު، ލެޕްޓޮޕް، ކެމެރާ ހޯދާ…',
+  'Not sure what to buy?':'ގަންނާނެ އެއްޗެއް ނޭނގެނީތަ؟','Answer a few questions and find the right device for you.':'ސުވާލުތަކަކަށް ޖަވާބުދީ، ތިބާއަށް ރަނގަޅު އެއްޗެއް ހޯދާ.','Find my device':'ހޯދާ',
+  'Buying tools':'ގަތުމަށް އެހީތެރިވާ ޓޫލްސް','View all':'ހުރިހާ','Recently viewed':'ފަހުން ބެލި','Saved':'ސޭވްކުރި','See all':'ހުރިހާ','Clear':'ފޮހެލާ',
+  'Upgrade my phone':'ފޯނު އަޕްގްރޭޑްކުރުން','Compare local shops':'މާލޭގެ ފިހާރަތައް އަޅާކިޔުން','Import cost calculator':'އިމްޕޯޓް ޚަރަދު ހިސާބުކުރުން','Buying used safely':'ބޭނުންކޮށްފައިވާ އެއްޗެއް ރައްކާތެރިކޮށް ގަތުން',
+  "What's my device worth?":'ތިމާގެ އެއްޗެހީގެ އަގު ކިހާވަރެއް؟','Saving plans':'ފައިސާ ރައްކާކުރުމުގެ ޕްލޭން','Shops & service centres':'ފިހާރަތަކާއި ސަރވިސް ސެންޓަރު',
+  'Find':'ހޯދާ','Upgrade':'އަޕްގްރޭޑް','Search':'ހޯދާ','Compare':'އަޅާކިޔާ','Save':'ސޭވް','In compare':'އަޅާކިޔަމުން','All shops':'ހުރިހާ ފިހާރަ',
+  'Local price':'މާލޭގެ އަގު','Import price':'އިމްޕޯޓް އަގު','Malé shops':'މާލޭގެ ފިހާރަ','Import, new':'އިމްޕޯޓް، އާ','eBay used':'އީބޭ، ބޭނުންކުރި',
+  'Listed':'ލިސްޓްކުރި','Estimate':'އަންދާޒާ','Where to buy':'ގަނެވޭނެ ތަންތަން','How good is it?':'ކިހާ ރަނގަޅު؟','Price history':'އަގުގެ ތާރީޚު',
+  'Categories':'ބައިތައް','You':'ތިބާ','Settings':'ސެޓިންގްސް','About this guide':'މި ގައިޑާ ބެހޭ','Saved products':'ސޭވްކުރި ތަކެތި',
+  'Back':'ފަހަތަށް','All brands':'ހުރިހާ ބްރޭންޑް','Any price':'ކޮންމެ އަގެއް','found':'ފެނުނު','Newest':'އެންމެ އާ',
+  'Which should you pick?':'ކޮބާ ހޮވަންވީ؟','Prices':'އަގުތައް','Storage':'ސްޓޯރޭޖް','Report a price':'އަގެއް ރިޕޯޓްކުރޭ','Prices people found':'މީހުން ފެނުނު އަގުތައް',
+  'New and still on sale':'އާ، އަދިވެސް ވިއްކަމުންދާ','Save up for this':'މިއަށް ފައިސާ ރައްކާކުރޭ','Total cost to own':'ޖުމްލަ ޚަރަދު','Instalment options':'ފުރުސަތު ޕޭމަންޓް',
+};
+function applyLang(root=document.body){
+  const dv = G.lang==='dv';
+  document.documentElement.lang = dv ? 'dv' : 'en'; document.documentElement.dir = dv ? 'rtl' : 'ltr';
+  if(!dv) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode(n){ const t=n.nodeValue.trim(); return t && DV[t] && !n.parentElement.closest('script,style,.keepemoji') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }});
+  const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
+  ns.forEach(n=>{ const t=n.nodeValue.trim(); n.nodeValue = n.nodeValue.replace(t, DV[t]); });
+  root.querySelectorAll?.('input[placeholder]').forEach(i=>{ if(DV[i.placeholder]) i.placeholder = DV[i.placeholder]; });
 }
 
 /* =====================================================================
@@ -2252,13 +2601,17 @@ function viewMore(){
     ${it('upgrade','','refresh','Upgrade my phone',"What you'd gain, and the upgrade cost after selling yours")}
     ${it('nav','shops','store','Compare local shops','iBay Malé prices next to official stores and eBay')}
     ${it('calc','','calc','Import cost calculator','Any currency + shipping + duty + GST, in MVR')}
+    ${it('nav','resale','coins',"What's my device worth?",'Resale value from iBay used listings')}
+    ${it('nav','plans','wallet','Saving plans','Save up and pay in full, with a progress tracker')}
+    ${it('nav','directory','pin','Shops & service centres','Verified shops and official repair centres')}
     ${it('nav','quiz','dice','Buying quiz','Find your phone, laptop or camera in under a minute')}
     ${it('tips','','shield','Buying used safely','Checklist for eBay and Facebook Marketplace')}
   </div>
   <div class="sechead"><h2>You</h2></div>
   <div class="card list">
     ${it('nav','saved','heart','Saved products',`${G.watch.length} saved · note prices, compare saved`)}
-    ${it('settings','','settings','Settings','Appearance, dollar rate, shipping, eBay site')}
+    ${it('settings','','settings','Settings','Language, appearance, dollar rate, shipping')}
+    ${it('install','','phone','Install the app','Home screen icon, works offline')}
     ${it('about','','info','About this guide','Where prices come from, and what\'s an estimate')}
   </div>`;
 }
@@ -2338,7 +2691,9 @@ function catDetail(kind, p){
     <div class="dacts">
       <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${ic('heart')} ${w?'Saved':'Save'}</button>
       <button class="btn sm ${inC?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">${ic('scale')} ${inC?'In compare':'Compare'}</button>
-      <button class="btn sm" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} All shops</button></div>${soonNote(kind,id)}</div>
+      <button class="btn sm" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} All shops</button>
+      <button class="btn sm" data-g="plan" data-k="${kind}" data-v="${id}">${ic('wallet')} ${planFor(kind,id)?'Saving plan':'Save up for this'}</button></div>${goodTime(kind,p)}${soonNote(kind,id)}</div>
+  ${listingsBlock(kind,id)}
   ${finishBlock(p)}
   <h2>Where to buy</h2>
   <div class="sources">
@@ -2353,12 +2708,15 @@ function catDetail(kind, p){
     <div class="card src"><div class="h"><span class="em">🛒</span><b>eBay</b><div class="p">${u?`<small>used ≈ ${usd(u)} · delivered</small>${mvr(landed(u,kind))}`:'<small>too new for used deals</small>New only'}</div></div>
       <div class="acts"><a class="btn sm ink" target="_blank" rel="noopener" href="${ebaySearch('used', u?u*0.6:0, u?u*1.5:0)}">Used on eBay ↗</a><a class="btn sm" target="_blank" rel="noopener" href="${ebaySearch('new')}">New on eBay ↗</a></div></div>
   </div>
-  ${creditSnippet(ib(kind,id)?.new?.med || (p.usd ? landed(p.usd,kind) : landed(u,kind)))}
+  ${historyBlock(kind,id)}
+  ${reportsBlock(kind,p)}
   <h2>How good is it?</h2>
   <div class="card pad"><div class="bars">${c.keys.filter(([k])=>p.sc[k]>1).map(([k,l])=>`<div class="barrow"><span>${l}</span><div class="t"><i style="width:${p.sc[k]}%"></i></div><b>${p.sc[k]}</b></div>`).join('')}</div>
     <dl class="specs" style="margin-top:14px">${Object.entries(p.specs||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="proscons" style="margin-top:14px"><div><b class="up">👍 Good</b><ul>${pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b class="down">👎 Not so good</b><ul>${cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
-    <div class="tiny mute" style="margin-top:10px">Scores are relative ratings out of 100 within ${esc(c.n.toLowerCase())}.</div></div>`;
+    <div class="tiny mute" style="margin-top:10px">Scores are relative ratings out of 100 within ${esc(c.n.toLowerCase())}.</div></div>
+  ${tcoBlock(kind, p, (prices(p,kind).newBest||prices(p,kind).lowest)?.v)}
+  ${creditSnippet((prices(p,kind).newBest||prices(p,kind).lowest)?.v)}`;
 }
 
 /* =====================================================================
@@ -2604,7 +2962,7 @@ const getItem = (kind,id) => kind==='phone' ? findP(id) : kind==='laptop' ? find
 const ageOf = p => NOWY - (p.y + (p.m||6)/12);
 function usedUsd(p, kind='phone'){
   const a = ageOf(p); if(a < 0.2) return null;
-  const f = a<1 ? 0.74 : a<2 ? 0.6 : a<3 ? 0.47 : a<4 ? 0.36 : a<5 ? 0.27 : 0.2;
+  const f = a<1 ? 0.74 : a<2 ? 0.6 : a<3 ? 0.5 : a<4 ? 0.42 : a<5 ? 0.36 : a<7 ? 0.3 : 0.22;
   let bf = 0.8;
   if(kind==='laptop') bf = p.b==='Apple' ? 1.0 : 0.78;
   else if(kind!=='phone') bf = p.b==='Apple' ? 0.92 : kind==='console' ? 0.85 : 0.78;
@@ -2806,7 +3164,7 @@ function whyLaptop(l, use){
 const V = {open:null};
 function route(){
   applyTheme();
-  const navOn = ['home','phones','laptops','camera'].includes(G.tab) ? G.tab : ['saved','credit','shops'].includes(G.tab) ? '' : 'more';
+  const navOn = ['home','phones','laptops','camera'].includes(G.tab) ? G.tab : ['saved','credit','shops','plans','resale'].includes(G.tab) ? '' : 'more';
   $('#savedBtn').querySelector('.dot')?.remove(); if(G.watch.length) $('#savedBtn').insertAdjacentHTML('beforeend','<span class="dot"></span>');
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.nav===navOn));
   if(G.tab==='pc'){ $('#cmpbar').innerHTML=''; render(); return; }
@@ -2820,12 +3178,16 @@ function route(){
   else if(G.tab==='quiz') h = viewQuiz();
   else if(G.tab==='credit') h = viewCredit();
   else if(G.tab==='shops') h = viewShops();
+  else if(G.tab==='plans') h = viewPlans();
+  else if(G.tab==='resale') h = viewResale();
+  else if(G.tab==='directory') h = viewDirectory();
   else if(isCat(G.tab)) h = viewCat(G.tab);
   else h = viewHome();
   app.innerHTML = h;
   app.style.animation='none'; void app.offsetWidth; app.style.animation='';
   if(G.tab!=='quiz') iconize(app);
   renderCmpBar(); iconize($('#cmpbar'));
+  applyLang(app); applyLang($('#nav')); applyLang($('#cmpbar'));
   if(G.tab==='phones' && !G.detail && !G.calc && G.phone.view==='upgrade' && G.phone.upStep===0) renderMyList();
   if(G.tab==='credit' && !G.detail && !G.calc) creditUpdate();
 }
@@ -2852,11 +3214,13 @@ function viewHome(){
   <div class="catgrid">${cats.map(([v,i,t])=>`<button class="cat" data-g="nav" data-v="${v}"><span>${ic(i)}</span>${t}</button>`).join('')}</div>
   <div class="card quizcard" data-g="nav" data-v="quiz" role="button"><div class="qi">${ic('dice')}</div><div style="flex:1;min-width:0"><b>Not sure what to buy?</b><div class="small">Answer a few questions and find the right device for you.</div></div><span class="qb">Find my device ${ic('arrow')}</span></div>
   ${recent.length?`<div class="sechead"><h2>Recently viewed</h2><button data-g="clearrecent">Clear</button></div><div class="hscroll">${recent.map(x=>miniCard(x.p,x.kind)).join('')}</div>`:''}
+  ${(G.plans||[]).length?`<div class="sechead"><h2>Saving plans</h2><button data-g="nav" data-v="plans">See all ${ic('arrow')}</button></div>${planCard(G.plans[0])}`:''}
   <div class="sechead"><h2>Buying tools</h2><button data-g="nav" data-v="more">View all ${ic('arrow')}</button></div>
   <div class="card list">
     ${tool('upgrade','','refresh','Upgrade my phone',"See what you'd gain, and what changes if you switch brand")}
     ${tool('nav','shops','store','Compare local shops','iBay Malé prices next to official stores and eBay')}
     ${tool('calc','','calc','Import cost calculator','eBay or Amazon price + shipping + GST, in MVR')}
+    ${tool('nav','resale','coins',"What's my device worth?",'Resale value from iBay used listings')}
     ${tool('tips','','shield','Buying used safely','Checklist for eBay and Facebook Marketplace')}
   </div>
   ${saved.length?`<div class="sechead"><h2>Saved</h2><button data-g="nav" data-v="saved">See all ${ic('arrow')}</button></div><div class="hscroll">${saved.map(x=>miniCard(x.p,x.kind)).join('')}</div>`:''}
@@ -3092,8 +3456,11 @@ function viewDetail(){
       <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${ic('heart')} ${w?'Saved':'Save'}</button>
       <button class="btn sm ${c?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">${ic('scale')} ${c?'In compare':'Compare'}</button>
       <button class="btn sm" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} All shops</button>
+      <button class="btn sm" data-g="plan" data-k="${kind}" data-v="${id}">${ic('wallet')} ${planFor(kind,id)?'Saving plan':'Save up for this'}</button>
       ${my?`<button class="btn sm" data-g="vsmine" data-v="${id}">${ic('refresh')} vs my ${esc(my.n)}</button>`:''}
-    </div>${soonNote(kind,id)}</div>
+    </div>${goodTime(kind,p)}${soonNote(kind,id)}</div>
+  ${storageBlock(kind,p)}
+  ${listingsBlock(kind,id)}
 
   ${finishBlock(p)}
   <h2>Where to buy</h2>
@@ -3114,12 +3481,18 @@ function viewDetail(){
       ${isP?`<div class="tiny mute" style="margin-top:8px">Tip: look for "Factory unlocked", clean IMEI and battery health 85%+. <a href="#" data-g="tips">Checklist</a></div>`:''}</div>
   </div>
 
-  ${creditSnippet(ib(kind,id)?.new?.med || (p.usd ? landed(p.usd,kind) : landed(u,kind)))}
+  ${historyBlock(kind,id)}
+  ${reportsBlock(kind,p)}
   <h2>How good is it?</h2>
-  <div class="card pad"><div class="bars">${bars.map(([t,v])=>`<div class="barrow"><span>${t}</span><div class="t"><i style="width:${v}%"></i></div><b>${Math.round(v)}</b></div>`).join('')}</div>
+  <div class="card pad">${(()=>{ const s = isP ? specOf(id) : null;
+      if(isP) return `<dl class="specs" style="margin-bottom:14px">${s?`<dt>Chip</dt><dd>${esc(s.chip)}</dd><dt>RAM</dt><dd>${s.ram} GB</dd><dt>Storage from</dt><dd>${gbLabel(s.store)}</dd><dt>Main camera</dt><dd>${s.cam} MP</dd>${s.batt?`<dt>Battery</dt><dd>${s.batt.toLocaleString()} mAh</dd>`:''}`:''}<dt>Screen</dt><dd>${p.scr}" · ${p.hz}Hz</dd><dt>Weight</dt><dd>${p.w} g</dd><dt>Charging</dt><dd>${p.chg}W</dd><dt>Updates until</dt><dd>${p.upd}</dd></dl>${s?'':`<div class="tiny mute" style="margin:-6px 0 12px">Full spec sheet: <a target="_blank" rel="noopener" href="${gsearch('gsmarena '+p.n+' specs')}">GSMArena ↗</a></div>`}`;
+      return `<dl class="specs" style="margin-bottom:14px"><dt>System</dt><dd>${({mac:'macOS',win:'Windows',chrome:'ChromeOS'})[p.os]}</dd><dt>RAM</dt><dd>${p.ram} GB</dd><dt>Storage</dt><dd>${p.ssd>=1000?p.ssd/1000+' TB':p.ssd+' GB'}</dd><dt>Screen</dt><dd>${p.scr}"</dd><dt>Weight</dt><dd>${p.kg} kg</dd><dt>Battery</dt><dd>~${p.hrs} hrs</dd></dl>`; })()}
+    <div class="bars">${bars.map(([t,v])=>`<div class="barrow"><span>${t}</span><div class="t"><i style="width:${v}%"></i></div><b>${Math.round(v)}</b></div>`).join('')}</div>
     <div class="proscons" style="margin-top:14px"><div><b class="up">👍 Good</b><ul>${pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b class="down">👎 Not so good</b><ul>${cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
     <div class="tiny mute" style="margin-top:10px">Scores are relative ratings out of 100 across all models in this guide.</div></div>
-  ${my?`<div id="vsmine"></div>`:''}`;
+  ${my?`<div id="vsmine"></div>`:''}
+  ${tcoBlock(kind, p, (prices(p,kind).newBest||prices(p,kind).lowest)?.v)}
+  ${creditSnippet((prices(p,kind).newBest||prices(p,kind).lowest)?.v)}`;
 }
 function vsMine(id){
   const my = findP(G.phone.my), p = findP(id), el = $('#vsmine'); if(!el) return;
@@ -3177,7 +3550,7 @@ function viewSaved(){
     const p = getItem(w.kind,w.id); if(!p) return '';
     const low = w.notes.length ? Math.min(...w.notes.map(n=>n.price)) : null;
     const pl = priceLabel(p,w.kind);
-    return `<div class="card wl"><div class="h" data-g="open" data-k="${w.kind}" data-v="${p.id}" style="cursor:pointer">${imgTag(p,w.kind)}<div style="flex:1"><b>${esc(p.n)}</b><div class="tiny mute">${(()=>{ const r=prices(p,w.kind), x=r.newBest||r.lowest; return x?`${mvr(x.v)} · ${x.kind==='listed'?'listed in Malé':'estimate'}`:'No price data'; })()}</div>${low?`<div class="small" style="color:var(--good);font-weight:700">Lowest you've seen: ${mvr(low)}</div>`:''}</div><span class="mute">›</span></div>
+    return `<div class="card wl"><div class="h" data-g="open" data-k="${w.kind}" data-v="${p.id}" style="cursor:pointer">${imgTag(p,w.kind)}<div style="flex:1"><b>${esc(p.n)}</b><div class="tiny mute">${(()=>{ const r=prices(p,w.kind), x=r.newBest||r.lowest; return x?`${mvr(x.v)} · ${x.kind==='listed'?'listed in Malé':'estimate'}`:'No price data'; })()}</div>${changeBadge(w.kind,p.id)}${low?`<div class="small" style="color:var(--good);font-weight:700">Lowest you've seen: ${mvr(low)}</div>`:''}</div><span class="mute">›</span></div>
       ${w.notes.length?`<div class="pricelog">${w.notes.slice().reverse().map(n=>`<div><span>${esc(n.where||'—')} <span class="tiny mute">${new Date(n.date).toLocaleDateString()}</span></span><b>${mvr(n.price)}</b></div>`).join('')}</div>`:''}
       ${V.open===i?`<div class="form" style="grid-template-columns:1fr 1fr"><input type="number" inputmode="numeric" id="wn_price" placeholder="Price (MVR)"><input type="text" id="wn_where" placeholder="Where? e.g. shop name, eBay"><div class="formacts"><button class="btn pri sm" data-g="wnsave" data-v="${i}">Save price</button><button class="btn sm link" data-g="wnclose">Cancel</button></div></div>`
         :`<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" data-g="wnopen" data-v="${i}">＋ Note a price</button><button class="btn sm link" data-g="wdel" data-v="${i}">Remove</button></div>`}</div>`;
@@ -3201,6 +3574,9 @@ function openPrefs(){
   const d = sheet(`<h3>Settings</h3>
     <label class="f">Appearance</label>
     <div class="seg" style="position:static;margin:0">${[['auto','Auto'],['light',ic('sun')+' Light'],['dark',ic('moon')+' Dark']].map(([v,t])=>`<button class="${G.theme===v?'on':''}" data-theme-set="${v}">${t}</button>`).join('')}</div>
+    <label class="f">Language</label>
+    <div class="seg" style="position:static;margin:0">${[['en','English'],['dv','ދިވެހި']].map(([v,t])=>`<button class="${(G.lang||'en')===v?'on':''}" data-lang-set="${v}">${t}</button>`).join('')}</div>
+    <div class="tiny mute" style="margin-top:4px">Dhivehi covers the main screens and menus; product details stay in English.</div>
     <label class="f">Dollar rate (MVR per $1)</label>
     <input class="field" type="number" step="0.01" id="p_rate" value="${G.rate}">
     <div class="pills" style="justify-content:flex-start"><button class="pill" data-rate="15.42">Official 15.42</button><button class="pill" data-rate="18.5">Bank card ~18.5</button><button class="pill" data-rate="20">Market ~20</button></div>
@@ -3213,6 +3589,7 @@ function openPrefs(){
     <button class="btn full" style="margin-top:14px" data-about>${ic('info')} About this guide</button>
     <button class="btn pri big" style="margin-top:10px" data-close>Done</button>`);
   d.querySelector('[data-about]').onclick = ()=>{ d.remove(); openAbout(); };
+  d.querySelectorAll('[data-lang-set]').forEach(b=>b.onclick=()=>{ G.lang=b.dataset.langSet; gsave(); d.remove(); route(); });
   d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ G.theme=b.dataset.themeSet; gsave(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x=>x.classList.toggle('on',x===b)); });
   d.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{ d.querySelector('#p_rate').value=b.dataset.rate; G.rate=+b.dataset.rate; gsave(); });
   d.querySelector('#p_rate').onchange = e=>{ G.rate = parseFloat(e.target.value)||15.42; gsave(); };
@@ -3277,6 +3654,19 @@ function onG(el, e){
     case 'fb': stOf(k).fb=v; break;
     case 'open': addRecent(k,v); G.detail={kind:k,id:v}; G.calc=null; gsave(); route(); window.scrollTo({top:0}); return;
     case 'search': openSearch(); return;
+    case 'stor': { G.stor=G.stor||{}; G.stor[k+':'+v]=+el.dataset.gb; break; }
+    case 'plan': { const p=getItem(k,v); const ex=planFor(k,v); if(ex){ nav('plans'); return; } planSheet(k, v, (prices(p,k).newBest||prices(p,k).lowest)?.v || 10000); return; }
+    case 'plandep': { const inp=$('#pd_'+k+'_'+v); const a=+inp?.value; if(!(a>0)) return toast('Enter an amount'); const pl=planFor(k,v); pl.saved+=a; toast(pl.saved>=pl.target?'Goal reached!':'Savings added'); break; }
+    case 'plandel': G.plans=(G.plans||[]).filter(x=>!(x.kind===k&&x.id===v)); break;
+    case 'report': reportSheet(k, v); return;
+    case 'sharecmp': shareCompare(k); return;
+    case 'install': installSheet(); return;
+    case 'dirf': G.dirF=v; break;
+    case 'rspick': G.resale={...(G.resale||{}), kind:k, id:v}; break;
+    case 'rsclear': G.resale.id=null; break;
+    case 'rscond': G.resale.cond=v; break;
+    case 'rsupgrade': G.phone.my=v; G.phone.upStep=1; G.phone.view='upgrade'; G.tab='phones'; break;
+    case 'lang': G.lang=v; break;
     case 'settings': openPrefs(); return;
     case 'about': openAbout(); return;
     case 'clearrecent': G.recent=[]; break;
@@ -3301,7 +3691,7 @@ function onG(el, e){
     default: return;
   }
   gsave(); route();
-  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
+  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','rspick','rsclear','rsupgrade','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
 }
 app.addEventListener('click', e=>{ if(G.tab==='pc') return;
   const f = e.target.closest('[data-focus]'); if(f){ const t=$('#'+f.dataset.focus); if(t){ t.focus(); t.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
@@ -3325,6 +3715,9 @@ app.addEventListener('input', e=>{
     box.querySelector('.hint').textContent = `≈ ${usd(bv/G.rate)} at MVR ${G.rate}/$`; return; }
   if(id==='cr_price' || id==='cr_income'){ G.credit[id==='cr_price'?'price':'income'] = val; gsave(); creditUpdate(); return; }
   if(id==='myq'){ G.phone.myq=val; gsave(); renderMyList(); return; }
+  if(id==='rsq'){ G.resale.q=val; gsave(); const r=$('#rsres'); if(r){ r.innerHTML=resaleResults(val); iconize(r); } return; }
+  if(e.target.dataset.tco){ tcoInput(e.target); return; }
+  if(e.target.dataset.planm){ const [k,v]=e.target.dataset.planm.split(':'); const pl=planFor(k,v); if(pl){ pl.monthly=Math.max(0,+val||0); gsave(); } return; }
   if(id==='shq'){ G.shops.q=val; gsave(); const r=$('#shres'); if(r){ r.innerHTML=shopsResults(val); iconize(r); } return; }
   if(id==='cr_down'){ G.credit.down = val; gsave(); creditUpdate(); return; }
   const cq = id.match(/^cq_(\w+)$/); if(cq){ renderCq(cq[1], val); return; }
@@ -3341,8 +3734,10 @@ app.addEventListener('change', e=>{
 
 /* ---------- boot ---------- */
 if(window.__pcShared) G.tab='pc';
-if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops',...CAT_ORDER].includes(G.tab)) G.tab='home';
+if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory',...CAT_ORDER].includes(G.tab)) G.tab='home';
 gsave(); route(); if(G.calc) calcUpdate();
+fetch('data/history.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.s){ HIST=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
+fetch('data/reports.json?d='+new Date().toISOString().slice(0,13), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.items){ REPORTS=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
 fetch('data/ibay.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.items){ IBAY=j; if(G.tab!=='pc') route(); if(G.calc) calcUpdate(); } }).catch(()=>{});
 </script>
 </body>

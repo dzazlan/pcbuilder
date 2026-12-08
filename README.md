@@ -47,3 +47,12 @@ The original RigScout PC builder: build from eBay parts by budget, by specs, or 
 - Works best on phones; add to Home Screen for an app-like feel.
 
 Prices are estimates. Malé shops don't publish prices online, so the app links to them instead. Product photos are manufacturer press images loaded from GSMArena's image server, with a drawing if one can't load. Everything is stored in your browser only. Not affiliated with any store.
+
+## Price history, real listings and storage prices
+Run the iBay bookmarklet (see above) about once a week and upload the new `data/ibay.json`. The collector now also saves the 3 cheapest real listings per product and prices per storage size. Each upload triggers the **Record iBay price history** workflow, which adds a dated snapshot to `data/history.json` (up to 2 years). The app uses it for price charts, "Down MVR …" badges and the "good time to buy?" verdict.
+
+## Price reports from shoppers and shops
+"Report a price" in the app saves the price on the person's device and (optionally) opens a short GitHub form. To publish a report for everyone, open the issue and add the label **approved** (create it the first time). The **Publish approved price reports** workflow adds it to `data/reports.json` and closes the issue. Ignore or close anything that looks wrong.
+
+## Install / updates
+The app has a manifest and a small service worker, so it installs to the home screen and keeps working offline. Each build writes `version.json`; installed copies show an **Update** button when a newer build is live.

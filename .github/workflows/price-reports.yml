@@ -1,0 +1,25 @@
+name: Publish approved price reports
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  publish:
+    if: github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/price-report.mjs
+      - run: |
+          git config user.name "price-report-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/reports.json
+          git diff --cached --quiet || (git commit -m "Add price report #${{ github.event.issue.number }}" && git push)
+      - run: gh issue close ${{ github.event.issue.number }} --comment "Thanks! This price is now shown in the app." || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
