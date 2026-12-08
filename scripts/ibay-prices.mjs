@@ -27,7 +27,8 @@ const products = [
 // ---- helpers ----
 const norm = s => ' ' + String(s).toLowerCase().replace(/&amp;/g, '&').replace(/pro\s*\+/g, ' pro plus ').replace(/[^a-z0-9]+/g, ' ')
   .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').replace(/(pro|max|plus|ultra|mini)/g, ' $1 ').replace(/\s+/g, ' ').trim() + ' ';
-const queryOf = p => p.n.replace(/\s*\(.*?\)\s*/g, ' ').replace(/"/g, '').trim();
+const QOVR = {ipad11:'iPad A16', ps5:'PS5', ps5pro:'PS5 Pro', np3:'Nothing Phone 3', ear3:'Nothing Ear 3', ipse3:'iPhone SE 2022', 'ip-duo':'iPhone Duo'};
+const queryOf = (p, k) => QOVR[p.id] || (k==='laptop' ? p.n.replace(/[()"]/g,' ').replace(/\b1[345]\.?\d?\b(?= )/,'').replace(/\s+/g,' ').trim() : p.n.replace(/\s*\(.*?\)\s*/g, ' ').replace(/"/g, '').trim());
 const FILLER = new Set(['apple', 'samsung', 'google', 'galaxy', 'the', 'with', 'and', 'drone', 'kit', 'lens']);
 const VARIANTS = ['pro', 'max', 'plus', 'ultra', 'mini', 'fe', 'lite', 'air', 'neo', 'edge', 'fold', 'flip', 'se', 'oled', 'digital', 'slim', 'nc'];
 const JUNK = {
@@ -38,13 +39,13 @@ const JUNK = {
   camera: ['battery grip', 'tripod', 'bag', 'filter', 'mount', 'cage', 'strap', 'lens cap'],
   tablet: ['keyboard case', 'pencil only', 'pen only', 'stylus'],
   audio: ['ear tips', 'eartips', 'case only', 'replacement'],
-  console: ['controller only', 'game only', 'cd only', 'disc only', 'skin', 'cooling fan', 'headset'],
+  console: ['controller only', 'wireless controller', 'controller for', 'dualsense', 'charging station', 'stand for', 'game only', 'cd only', 'disc only', 'skin', 'cooling fan', 'headset'],
 };
 function matches(title, p, kind) {
   const t = norm(title), tc = t.replace(/ /g, '');
-  const qTokens = norm(queryOf(p)).trim().split(' ').filter(w => w && !FILLER.has(w));
+  const qTokens = norm(queryOf(p, kind)).trim().split(' ').filter(w => w && !FILLER.has(w));
   for (const w of qTokens) if (!t.includes(' ' + w + ' ') && !tc.includes(w)) return false;
-  const q = norm(queryOf(p));
+  const q = norm(queryOf(p, kind));
   for (const v of VARIANTS) if (t.includes(' ' + v + ' ') && !q.includes(' ' + v + ' ')) return false;
   // phones: reject a different model number, e.g. "iPhone 17" when looking for "iPhone 16"
   if (kind === 'phone') {
@@ -84,7 +85,7 @@ let prev = { items: {} };
 try { prev = JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch {}
 const items = {}; let ok = 0, failed = 0;
 for (const [i, { kind, p }] of products.entries()) {
-  const key = `${kind}:${p.id}`, q = queryOf(p);
+  const key = `${kind}:${p.id}`, q = queryOf(p, kind);
   const cid = p.sub === 'Drone' ? 468 : CID[kind] || 0;
   const url = 'https://ibay.com.mv/index.php?' + new URLSearchParams({ page: 'search', s_res: 'GO', quick: '1', q, stype: 'all', cid });
   try {
@@ -94,8 +95,8 @@ for (const [i, { kind, p }] of products.entries()) {
     if (!page.includes('latest-list-item') && !/0 listings|No listings|no results/i.test(page)) throw new Error('unexpected page');
     let rows = parse(page).filter(r => matches(r.title, p, kind));
     // sanity check against the official / launch price so a "MVR 1,400 Ultra" never counts
-    const ref = (p.usd || p.launch || 0) * RATE;
-    if (ref) rows = rows.filter(r => r.price >= ref * (r.used ? 0.12 : 0.35) && r.price <= ref * 3);
+    const ref = (p.usd || (p.launch || 0) * 0.6) * RATE;
+    if (ref) rows = rows.filter(r => r.price >= ref * (r.used ? 0.15 : 0.45) && r.price <= ref * (r.used ? 1.6 : 2.2));
     const n = stats(rows.filter(r => !r.used)), u = stats(rows.filter(r => r.used));
     items[key] = { q, url, new: n, used: u };
     ok++;
