@@ -1695,10 +1695,12 @@ function openSearch(initial=''){
       return;
     }
     const found = searchAll(q, 40); last = found;
+    const disc = (DISC||[]).map((x,i)=>({x,i})).filter(o=>qNorm(q).split(' ').every(w=>qNorm(o.x.t).replace(/ /g,'').includes(w)));
     const tools = TOOLS.filter(t=>qNorm(q).split(' ').every(w=>(t.t+' '+t.w).toLowerCase().includes(w)));
     const groups = {}; found.forEach(x=>(groups[x.kind]=groups[x.kind]||[]).push(x));
     res.innerHTML = (tools.length?`<div class="grp">Tools</div>${tools.map(toolRow).join('')}`:'') +
-      (found.length ? Object.entries(groups).map(([k,arr])=>`<div class="grp">${KIND_NAME(k)} · ${arr.length}</div>${arr.slice(0,8).map(x=>row(x,q)).join('')}`).join('')
+      (disc.length?`<div class="grp">Just announced · not in guide yet</div>${disc.slice(0,5).map(o=>`<div class="it" data-disc="${o.i}"><div class="im">${o.x.img?`<img src="${esc(o.x.img)}" alt="" referrerpolicy="no-referrer">`:ic(CAT_IC[o.x.kind])}</div><div class="w"><b>${esc(o.x.t)}</b><span>${KIND_ONE(o.x.kind)} · ${o.x.y}</span></div>${ic('chev')}</div>`).join('')}`:'') +
+      (found.length || disc.length ? Object.entries(groups).map(([k,arr])=>`<div class="grp">${KIND_NAME(k)} · ${arr.length}</div>${arr.slice(0,8).map(x=>row(x,q)).join('')}`).join('')
         : `<div class="empty"><div class="ei">${ic('search')}</div><b>No products match "${esc(q)}"</b><div class="small" style="margin-top:4px">Try fewer words, e.g. "s24", "16 pro" or "airpods".</div></div>`);
     res.querySelector('.it[data-k]')?.classList.add('on');
   };
@@ -1719,6 +1721,7 @@ function openSearch(initial=''){
     if(e.target.closest('[data-x]')) return close();
     const rq = e.target.closest('[data-rq]'); if(rq){ inp.value = rq.dataset.rq; draw(); inp.focus(); return; }
     const it = e.target.closest('.it'); if(!it) return;
+    if(it.dataset.disc){ remember(); close(); openDisc(+it.dataset.disc); return; }
     if(it.dataset.k) return openItem(it.dataset.k, it.dataset.v);
     if(it.dataset.nav){ close(); nav(it.dataset.nav); return; }
     if(it.dataset.tool){ remember(); const t = TOOLS.find(x=>x.k===it.dataset.tool); close(); const fake = document.createElement('div'); fake.dataset.g = t.g; if(t.v) fake.dataset.v = t.v; onG(fake); }
@@ -2088,7 +2091,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261208062413';
+const BUILD = '20261208063112';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2133,6 +2136,55 @@ function applyLang(root=document.body){
   const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
   ns.forEach(n=>{ const t=n.nodeValue.trim(); n.nodeValue = n.nodeValue.replace(t, DV[t]); });
   root.querySelectorAll?.('input[placeholder]').forEach(i=>{ if(DV[i.placeholder]) i.placeholder = DV[i.placeholder]; });
+}
+
+/* ---------- newly announced products, discovered by the app itself (Wikipedia, checked daily) ---------- */
+const DISC_CATS = [['phone','Mobile phones introduced in'],['tablet','Tablet computers introduced in'],['camera','Cameras introduced in']];
+const DISC_BRANDS = /^(apple|iphone|ipad|samsung|galaxy|google|pixel|xiaomi|redmi|poco|oneplus|nothing|cmf|oppo|vivo|honor|realme|huawei|motorola|moto|sony|xperia|canon|nikon|fujifilm|dji|gopro|insta360|lenovo|asus|rog|panasonic|lumix|om system|leica)\b/i;
+let DISC = null;
+function inCatalog(title){
+  const t = qNorm(title).replace(/^(apple|samsung|google|xiaomi)\s+/,'').replace(/ /g,'');
+  return allProducts().some(x=>{ const n = qNorm(x.p.n).replace(/ /g,''); return n && (t===n || t.startsWith(n) && t.length-n.length<=4 || n.startsWith(t)); });
+}
+async function discoverNew(force=false){
+  try{ const c = JSON.parse(localStorage.getItem('jbg.disc')||'null'); if(!force && c && Date.now()-c.t < 864e5){ DISC = c.items; return; } }catch(e){}
+  const out = [];
+  for(const [kind, cat] of DISC_CATS) for(const y of [YEAR, YEAR-1]){
+    try{
+      const u = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({action:'query', generator:'categorymembers', gcmtitle:`Category:${cat} ${y}`, gcmlimit:'200', gcmtype:'page', prop:'pageimages|description|info', piprop:'thumbnail', pithumbsize:'320', format:'json', origin:'*'});
+      const j = await (await fetch(u)).json();
+      Object.values(j.query?.pages||{}).forEach(pg=>{ if(DISC_BRANDS.test(pg.title) && !/^list of/i.test(pg.title)) out.push({kind, y, t:pg.title, d:pg.description||'', img:pg.thumbnail?.source||'', touched:pg.touched}); });
+    }catch(e){}
+  }
+  if(!out.length) return;
+  const seen = new Set(), items = out.filter(x=>!inCatalog(x.t) && !seen.has(x.t) && seen.add(x.t)).sort((a,b)=>b.y-a.y || String(b.touched).localeCompare(String(a.touched))).slice(0,30);
+  DISC = items; try{ localStorage.setItem('jbg.disc', JSON.stringify({t:Date.now(), items})); }catch(e){}
+  if(['home','phones','tablet','camera'].includes(G.tab) && !G.detail) route();
+}
+function discCard(x, i){
+  return `<div class="mini" data-g="discopen" data-v="${i}"><div class="im">${x.img?`<img src="${esc(x.img)}" alt="${esc(x.t)}" loading="lazy" referrerpolicy="no-referrer">`:ic(CAT_IC[x.kind])}</div><b>${esc(x.t)}</b><div class="p" style="font-weight:600"><small>${x.y} · ${KIND_ONE(x.kind)} · not in guide yet</small></div></div>`;
+}
+function discStrip(kind){
+  const list = (DISC||[]).map((x,i)=>({x,i})).filter(o=>!kind || o.x.kind===kind);
+  if(!list.length) return '';
+  return `<div class="sechead"><h2>Just announced</h2><span class="tiny mute">from Wikipedia</span></div><div class="hscroll">${list.slice(0,12).map(o=>discCard(o.x,o.i)).join('')}</div>`;
+}
+async function openDisc(i){
+  const x = DISC?.[i]; if(!x) return;
+  const q = x.t.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  const d = sheet(`<div style="text-align:center">${x.img?`<img src="${esc(x.img)}" alt="" style="max-height:160px;object-fit:contain" referrerpolicy="no-referrer">`:''}</div>
+    <h3 style="margin-top:10px">${esc(x.t)}</h3><div class="tiny mute">${KIND_ONE(x.kind)} · announced ${x.y}${x.d?' · '+esc(x.d):''}</div>
+    <p class="small" id="disc_sum" style="margin:10px 0">Loading summary…</p>
+    <div class="note info">${ic('info')} This is new and not in the guide yet, so there are no scores or price estimates. Live searches below show current prices.</div>
+    <div class="card list" style="margin-top:12px">
+      <a class="item" target="_blank" rel="noopener" href="${ibay(q, x.kind)}" style="text-decoration:none;color:inherit"><div class="em">${ic('store')}</div><div><b>iBay Malé</b><span>Live listings</span></div><div class="arr">${ic('ext')}</div></a>
+      <a class="item" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?${new URLSearchParams({_nkw:q})}" style="text-decoration:none;color:inherit"><div class="em">${ic('cart')}</div><div><b>eBay</b><span>New and used</span></div><div class="arr">${ic('ext')}</div></a>
+      <a class="item" target="_blank" rel="noopener" href="${gsearch(q+' official price')}" style="text-decoration:none;color:inherit"><div class="em">${ic('globe')}</div><div><b>Official price</b><span>Search the maker's site</span></div><div class="arr">${ic('ext')}</div></a>
+      <a class="item" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.t.replace(/ /g,'_'))}" style="text-decoration:none;color:inherit"><div class="em">${ic('book')}</div><div><b>Wikipedia</b><span>Specs and details</span></div><div class="arr">${ic('ext')}</div></a>
+    </div>
+    <a class="btn full" style="margin-top:12px" target="_blank" rel="noopener" href="https://github.com/${REPO}/issues/new?${new URLSearchParams({title:'Add to guide: '+x.t, body:`Please add **${x.t}** (${KIND_ONE(x.kind)}) to the guide.\n\nhttps://en.wikipedia.org/wiki/${encodeURIComponent(x.t.replace(/ /g,'_'))}`, labels:'add-product'})}">${ic('plus')} Ask for it to be added to the guide</a>
+    <button class="btn pri big" style="margin-top:10px" data-close>Close</button>`);
+  try{ const j = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(x.t.replace(/ /g,'_')))).json(); const el = d.querySelector('#disc_sum'); if(el) el.textContent = (j.extract||'').slice(0,420) + ((j.extract||'').length>420?'…':''); }catch(e){ const el=d.querySelector('#disc_sum'); if(el) el.textContent=''; }
 }
 
 /* =====================================================================
@@ -2629,7 +2681,7 @@ function viewCat(kind){
       <div class="note info">Prices include ~$${c.ship} shipping and 8% GST at MVR ${G.rate}/$. Tap any result to see Malé shop links and monthly payment options.</div>`;
   }
   return back + seg + `<h1>Find ${/^[aeiou]/i.test(c.one)?'an':'a'} ${c.one}</h1><p class="lead">Pick what it's for and your budget.</p>
-    ${comingSoonStrip(kind)}
+    ${comingSoonStrip(kind)}${discStrip(kind)}
     <h3>1 · What's it for?</h3>
     <div class="tiles">${c.uses.map(u=>`<button class="tile ${st.use===u.id?'on':''}" data-g="cuse" data-k="${kind}" data-v="${u.id}"><span class="em">${u.em}</span><b>${u.n}</b></button>`).join('')}</div>
     ${kind==='watch'?`<h2 style="font-size:17px">Your phone</h2><div class="chips" style="flex-wrap:wrap">${[['any','Show all'],['ios','I have an iPhone'],['android','I have Android']].map(([v,t])=>`<button class="chip ${st.pos===v?'on':''}" data-g="cpos" data-k="${kind}" data-v="${v}">${t}</button>`).join('')}</div>`:''}
@@ -3213,6 +3265,7 @@ function viewHome(){
     <button class="hsearch" data-g="search" aria-label="Search all products">${ic('search')}<span>Search phones, laptops, cameras…</span><b>${ic('arrow')}</b></button></section>
   <div class="catgrid">${cats.map(([v,i,t])=>`<button class="cat" data-g="nav" data-v="${v}"><span>${ic(i)}</span>${t}</button>`).join('')}</div>
   <div class="card quizcard" data-g="nav" data-v="quiz" role="button"><div class="qi">${ic('dice')}</div><div style="flex:1;min-width:0"><b>Not sure what to buy?</b><div class="small">Answer a few questions and find the right device for you.</div></div><span class="qb">Find my device ${ic('arrow')}</span></div>
+  ${discStrip()}
   ${recent.length?`<div class="sechead"><h2>Recently viewed</h2><button data-g="clearrecent">Clear</button></div><div class="hscroll">${recent.map(x=>miniCard(x.p,x.kind)).join('')}</div>`:''}
   ${(G.plans||[]).length?`<div class="sechead"><h2>Saving plans</h2><button data-g="nav" data-v="plans">See all ${ic('arrow')}</button></div>${planCard(G.plans[0])}`:''}
   <div class="sechead"><h2>Buying tools</h2><button data-g="nav" data-v="more">View all ${ic('arrow')}</button></div>
@@ -3250,6 +3303,7 @@ function viewPhones(){
   if(ph.results) return seg + viewPhoneResults();
   return seg + `
     <h1>Find your next phone</h1><p class="lead">Three quick questions.</p>
+    ${discStrip('phone')}
     ${comingSoonStrip('phone')}
     <h3>1 · Your budget</h3>
     ${budgetBox('phone', ph.budget, [3000,5000,8000,12000,18000,25000,35000], 2000, 40000)}
@@ -3654,6 +3708,7 @@ function onG(el, e){
     case 'fb': stOf(k).fb=v; break;
     case 'open': addRecent(k,v); G.detail={kind:k,id:v}; G.calc=null; gsave(); route(); window.scrollTo({top:0}); return;
     case 'search': openSearch(); return;
+    case 'discopen': openDisc(+v); return;
     case 'stor': { G.stor=G.stor||{}; G.stor[k+':'+v]=+el.dataset.gb; break; }
     case 'plan': { const p=getItem(k,v); const ex=planFor(k,v); if(ex){ nav('plans'); return; } planSheet(k, v, (prices(p,k).newBest||prices(p,k).lowest)?.v || 10000); return; }
     case 'plandep': { const inp=$('#pd_'+k+'_'+v); const a=+inp?.value; if(!(a>0)) return toast('Enter an amount'); const pl=planFor(k,v); pl.saved+=a; toast(pl.saved>=pl.target?'Goal reached!':'Savings added'); break; }
@@ -3736,6 +3791,7 @@ app.addEventListener('change', e=>{
 if(window.__pcShared) G.tab='pc';
 if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory',...CAT_ORDER].includes(G.tab)) G.tab='home';
 gsave(); route(); if(G.calc) calcUpdate();
+setTimeout(()=>discoverNew(), 1500);
 fetch('data/history.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.s){ HIST=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
 fetch('data/reports.json?d='+new Date().toISOString().slice(0,13), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.items){ REPORTS=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
 fetch('data/ibay.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.items){ IBAY=j; if(G.tab!=='pc') route(); if(G.calc) calcUpdate(); } }).catch(()=>{});
