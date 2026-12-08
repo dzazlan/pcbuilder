@@ -1131,7 +1131,7 @@ function soonWhen(u){
 function soonNote(kind, id){
   const u = soonFor(kind, id); if(!u) return '';
   const w = soonWhen(u);
-  return `<div class="note warn" style="margin-top:12px">⏳ <b>Thinking of waiting?</b> ${esc(u.n)} is expected in ${w.range} (${w.dates}). ${esc(u.note)} Older models usually drop in price once the new one is out.</div>`;
+  return `<div class="note warn" style="margin-top:12px">⏳ <b>Thinking of waiting?</b> ${esc(u.n)}: expected in ${w.range} (${w.dates}). ${esc(u.note)} Older models usually drop in price once the new one is out.</div>`;
 }
 function comingSoonStrip(kind){
   const now = Date.now();
