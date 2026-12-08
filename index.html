@@ -3,91 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RigScout — eBay PC Builder</title>
-<meta name="theme-color" content="#f5f7fb">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='10' y='4' width='40' height='56' rx='8' fill='%234f46e5'/><circle cx='30' cy='40' r='9' fill='none' stroke='white' stroke-width='4'/><rect x='20' y='12' width='20' height='6' rx='3' fill='white'/></svg>">
+<title>Bazaaru — Maldives tech buying guide</title>
+<meta name="description" content="Phone, laptop and PC buying guide for the Maldives: compare official, eBay and Malé shop options.">
+<meta name="theme-color" content="#f5f7fb" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bazaaru">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230e9f8e'/><path d='M16 26h32l-3 22H19z' fill='white'/><path d='M24 26a8 8 0 0 1 16 0' fill='none' stroke='white' stroke-width='4'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230e9f8e'/><path d='M16 26h32l-3 22H19z' fill='white'/><path d='M24 26a8 8 0 0 1 16 0' fill='none' stroke='white' stroke-width='4'/></svg>">
 <style>
 :root{
-  --bg:#f5f7fb; --card:#fff; --line:#e6e9f0; --text:#151a2d; --mute:#6b7389; --soft:#eef0fb;
-  --brand:#4f46e5; --brand2:#6366f1; --good:#16a34a; --goodbg:#e8f7ee; --warn:#d97706; --warnbg:#fff4e0; --bad:#dc2626; --badbg:#fdecec;
-  --r:18px; --shadow:0 1px 2px #1118270d,0 6px 20px #11182710;
+  --bg:#f4f6fa; --card:#ffffff; --card2:#f8f9fc; --line:#e4e8ef; --text:#121826; --mute:#667085; --soft:#e7f6f3; --softtext:#0b7b6e;
+  --brand:#0e9f8e; --brand2:#14b8a6; --brandink:#ffffff; --hover:#bfe9e2; --track:#e6e9f0; --seg:#e8ecf3; --chip:#f1f3f7;
+  --good:#15803d; --goodbg:#e7f6ec; --warn:#b45309; --warnbg:#fff4e0; --bad:#dc2626; --badbg:#fdecec; --info:#1d4ed8; --infobg:#eaf1ff;
+  --ink:#111827; --inktext:#fff; --r:18px; --shadow:0 1px 2px #1118270a,0 8px 24px #1118270f; --navh:66px;
 }
-*{box-sizing:border-box}
+[data-theme=dark]{
+  --bg:#0b0f17; --card:#141a25; --card2:#101620; --line:#232c3b; --text:#e8edf5; --mute:#8d99ad; --soft:#0f2e2a; --softtext:#5eead4;
+  --brand:#14b8a6; --brand2:#2dd4bf; --brandink:#04211d; --hover:#1e4d47; --track:#1f2837; --seg:#1a2230; --chip:#1a2230;
+  --good:#4ade80; --goodbg:#0f2a1a; --warn:#fbbf24; --warnbg:#2b2210; --bad:#f87171; --badbg:#2d1414; --info:#93c5fd; --infobg:#132241;
+  --ink:#e8edf5; --inktext:#0b0f17; --shadow:0 1px 2px #0006,0 8px 24px #0005;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-button,select,input{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
 a{color:var(--brand)}
-.wrap{max-width:780px;margin:0 auto;padding:18px 16px 80px}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:18px;min-height:44px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;cursor:pointer;user-select:none}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+img{max-width:100%}
+.wrap{max-width:820px;margin:0 auto;padding:12px 16px calc(var(--navh) + 40px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:14px;min-height:48px;position:sticky;top:0;z-index:10;background:var(--bg);padding-top:env(safe-area-inset-top)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;cursor:pointer;user-select:none;letter-spacing:-.3px}
+.logo i{width:32px;height:32px;border-radius:10px;background:var(--brand);display:grid;place-items:center;font-style:normal}
+.logo small{font-weight:600;color:var(--mute);font-size:12px;display:block;line-height:1;margin-top:2px}
 .grow{flex:1}
 .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;font-size:18px}
-.back{border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer;padding:8px 0;display:inline-flex;gap:6px;align-items:center}
-h1{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.5px}
-h2{font-size:21px;margin:26px 0 12px;letter-spacing:-.2px}
-.lead{color:var(--mute);margin:0 0 22px;font-size:17px}
+.back{border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
+h1{font-size:28px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.5px}
+h2{font-size:20px;margin:24px 0 10px;letter-spacing:-.2px}
+h3{font-size:17px;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px;font-size:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.pad{padding:18px}
+.pad{padding:16px}
 .hidden{display:none!important}
-.mute{color:var(--mute)} .small{font-size:14px}
+.mute{color:var(--mute)} .small{font-size:14px} .tiny{font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center}
+.wrapflex{display:flex;gap:8px;flex-wrap:wrap}
 
-/* start screen */
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav .in{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--navh)}
+.nav button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nav button span{font-size:21px;line-height:1;filter:grayscale(1);opacity:.75}
+.nav button.on{color:var(--brand)}
+.nav button.on span{filter:none;opacity:1}
+.nav .badge-n{position:absolute;margin:-26px 0 0 26px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;min-width:16px}
+
+/* home */
+.hero-h{background:linear-gradient(135deg,var(--brand),#0b6fa4);color:#fff;border-radius:22px;padding:22px 20px;position:relative;overflow:hidden}
+.hero-h h1{color:#fff;margin:0 0 4px}
+.hero-h p{margin:0;opacity:.9}
+.hero-h .wave{position:absolute;right:-30px;bottom:-40px;font-size:140px;opacity:.12}
+.bigcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media (max-width:520px){.bigcards{grid-template-columns:1fr 1fr 1fr}}
+.bigcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:.15s}
+.bigcard:hover{transform:translateY(-2px);border-color:var(--hover)}
+.bigcard .em{font-size:34px;display:block}
+.bigcard b{display:block;margin-top:4px}
+.bigcard span{font-size:12.5px;color:var(--mute)}
+.list .item{display:flex;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;border-top:1px solid var(--line)}
+.list .item:first-child{border-top:0}
+.list .item .em{font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none}
+.list .item b{display:block}
+.list .item span{color:var(--mute);font-size:14px}
+.list .item .arr{margin-left:auto;color:var(--mute);font-size:20px}
+
+/* segmented + tabs */
+.seg{display:flex;background:var(--seg);border-radius:14px;padding:4px;gap:2px;margin:6px 0 16px;overflow-x:auto;scrollbar-width:none;position:sticky;top:54px;z-index:9}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:11px;font-weight:600;cursor:pointer;color:var(--mute);font-size:14px;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+
+/* tiles / pills (shared with PC builder) */
 .choices{display:grid;gap:12px}
-.choice{display:flex;gap:16px;align-items:center;padding:20px;cursor:pointer;text-align:left;border:2px solid transparent;transition:.15s;width:100%;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
-.choice:hover{border-color:var(--brand2);transform:translateY(-1px)}
-.choice .em{font-size:34px;width:60px;height:60px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none}
-.choice b{display:block;font-size:18px}
-.choice span{color:var(--mute);font-size:15px}
+.choice{display:flex;gap:16px;align-items:center;padding:18px;cursor:pointer;text-align:left;border:2px solid transparent;transition:.15s;width:100%;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.choice:hover{border-color:var(--brand2)}
+.choice .em{font-size:32px;width:58px;height:58px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none}
+.choice b{display:block;font-size:17px}
+.choice span{color:var(--mute);font-size:14.5px}
 .choice .arr{margin-left:auto;color:var(--mute);font-size:22px}
-
-/* ask screens */
-.bigmoney{display:flex;align-items:center;justify-content:center;gap:4px;font-size:46px;font-weight:800;letter-spacing:-1px;margin:4px 0 6px}
-.bigmoney input{width:220px;border:0;background:none;font-weight:800;text-align:left;outline:none;padding:0}
+.bigmoney{display:flex;align-items:center;justify-content:center;gap:6px;font-size:42px;font-weight:800;letter-spacing:-1px;margin:4px 0 6px}
+.bigmoney input{width:210px;border:0;background:none;font-weight:800;text-align:left;outline:none;padding:0}
+.bigmoney .u{font-size:22px;color:var(--mute);font-weight:700}
 input[type=range]{width:100%;accent-color:var(--brand);height:28px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
-.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.hint{text-align:center;color:var(--mute);margin-top:12px;font-size:15px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:14px}
+.pill.on{background:var(--brand);border-color:var(--brand);color:var(--brandink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:var(--inktext);border-color:var(--ink)}
+.hint{text-align:center;color:var(--mute);margin-top:10px;font-size:14.5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tiles.three{grid-template-columns:repeat(3,1fr)}
+.tiles.two{grid-template-columns:repeat(2,1fr)}
 @media (max-width:560px){.tiles.three{grid-template-columns:1fr}}
-.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;position:relative;transition:.12s;width:100%}
-.tile:hover{border-color:#c7cbf5}
-.tile.on{border-color:var(--brand);background:#f3f2ff}
-.tile.on::after{content:"✓";position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:800}
-.tile .em{font-size:26px;display:block;margin-bottom:4px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:13px;cursor:pointer;text-align:left;position:relative;transition:.12s;width:100%}
+.tile:hover{border-color:var(--hover)}
+.tile.on{border-color:var(--brand);background:var(--soft)}
+.tile.on::after{content:"✓";position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brandink);font-size:13px;display:grid;place-items:center;font-weight:800}
+.tile .em{font-size:24px;display:block;margin-bottom:3px}
 .tile b{display:block;font-size:15px;line-height:1.25}
 .tile span{color:var(--mute);font-size:13px}
 .search{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);margin-bottom:12px;outline:none}
-.search:focus,select:focus,input:focus{border-color:var(--brand)}
+.search:focus,select:focus,input:focus,textarea:focus{border-color:var(--brand)}
 select,.field{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);outline:none}
-label.f{display:block;font-weight:600;margin:16px 0 6px}
-details.more{margin-top:18px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+details.more{margin-top:16px}
 details.more summary{cursor:pointer;color:var(--brand);font-weight:600;list-style:none}
 details.more summary::-webkit-details-marker{display:none}
 details.more summary::before{content:"＋ "}
 details.more[open] summary::before{content:"－ "}
-.go{position:sticky;bottom:14px;margin-top:26px;z-index:3}
+.go{position:sticky;bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom));margin-top:24px;z-index:3}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text);white-space:nowrap}
-.btn:hover{border-color:#c7cbf5}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.pri:hover{background:#4338ca}
-.btn.big{width:100%;padding:16px;font-size:17px;border-radius:16px;box-shadow:0 8px 24px #4f46e540}
+.btn:hover{border-color:var(--hover)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brandink)}
+.btn.big{width:100%;padding:15px;font-size:17px;border-radius:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--brand) 35%,transparent)}
 .btn.sm{padding:8px 12px;font-size:14px;border-radius:12px}
 .btn.link{border:0;background:none;color:var(--brand);padding:8px 4px}
-.btn.ebay{background:#111827;border-color:#111827;color:#fff}
-.btn.ebay:hover{background:#000}
+.btn.ebay,.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--inktext)}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.5;pointer-events:none}
 
-/* result */
+/* product cards */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;position:relative;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.pc .im{height:140px;display:grid;place-items:center;background:var(--card2);border-radius:13px;margin-bottom:10px;overflow:hidden}
+.pc .im img{max-height:128px;max-width:90%;object-fit:contain}
+.pc .bn{font-size:12px;color:var(--mute);font-weight:600}
+.pc b{font-size:15px;line-height:1.25;display:block}
+.pc .pr{margin-top:auto;padding-top:8px;font-weight:800;font-size:16px}
+.pc .pr small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.pc .match{position:absolute;top:10px;left:10px;background:var(--brand);color:var(--brandink);font-weight:800;font-size:12px;border-radius:999px;padding:3px 9px}
+.pc .cmpbtn{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:15px;cursor:pointer}
+.pc .cmpbtn.on{background:var(--brand);border-color:var(--brand);color:var(--brandink)}
+.rec{display:flex;gap:14px;padding:14px;cursor:pointer;margin-bottom:10px;align-items:flex-start}
+.rec .im{width:92px;height:110px;flex:none;display:grid;place-items:center;background:var(--card2);border-radius:14px;overflow:hidden}
+.rec .im img{max-height:100px;max-width:84px;object-fit:contain}
+.rec .body{flex:1;min-width:0}
+.rec .top2{display:flex;gap:8px;align-items:baseline}
+.rec .top2 b{flex:1;font-size:16px}
+.rec .why{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--mute)}
+.rec .why li::before{content:"✓ ";color:var(--good);font-weight:800}
+.rec .why li.neg::before{content:"– ";color:var(--warn)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--softtext);margin:6px 6px 0 0}
+.tag.good{background:var(--goodbg);color:var(--good)} .tag.warn{background:var(--warnbg);color:var(--warn)} .tag.info{background:var(--infobg);color:var(--info)}
+
+/* detail */
+.dhero{text-align:center;padding:18px}
+.dhero .im{height:240px;display:grid;place-items:center}
+.dhero .im img{max-height:230px;max-width:80%;object-fit:contain}
+.dhero h1{font-size:26px;margin:10px 0 2px}
+.sources{display:grid;gap:10px}
+.src{padding:14px 16px}
+.src .h{display:flex;gap:10px;align-items:center}
+.src .h .em{font-size:22px}
+.src .h b{flex:1;font-size:16px}
+.src .h .p{font-weight:800;font-size:19px;text-align:right}
+.src .h .p small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.src .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:92px 1fr 38px;gap:10px;align-items:center;font-size:14px}
+.barrow .t{height:9px;border-radius:9px;background:var(--track);overflow:hidden}
+.barrow .t i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--brand2),var(--brand))}
+.barrow b{text-align:right}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:14.5px;margin:0}
+.specs dt{color:var(--mute)} .specs dd{margin:0;font-weight:600}
+.proscons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.proscons{grid-template-columns:1fr}}
+.proscons ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.note.bad{background:var(--badbg);color:var(--bad)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.info{background:var(--infobg);color:var(--info)}
+.note.good{background:var(--goodbg);color:var(--good)}
+
+/* compare table */
+.cmpwrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:440px;font-size:14px}
+table.cmp th,table.cmp td{padding:10px 8px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;color:var(--mute);font-weight:600;position:sticky;left:0;background:var(--card);width:96px}
+table.cmp thead td{border-top:0;vertical-align:top}
+table.cmp thead img{height:90px;object-fit:contain}
+table.cmp .win{color:var(--good);font-weight:800}
+
+/* upgrade diff */
+.diff{display:grid;gap:6px;margin-top:10px}
+.diff div{display:flex;gap:8px;font-size:14px;align-items:flex-start}
+.diff .i{flex:none;width:22px;text-align:center}
+.up{color:var(--good)} .down{color:var(--warn)}
+
+/* calculator */
+.calc .rowf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc .res{margin-top:14px;padding:16px;border-radius:16px;background:var(--soft)}
+.calc .res .big{font-size:34px;font-weight:800;letter-spacing:-1px}
+.calc .line{display:flex;justify-content:space-between;font-size:14.5px;padding:3px 0}
+
+/* watchlist */
+.wl{padding:14px;margin-bottom:10px}
+.wl .h{display:flex;gap:12px;align-items:center}
+.wl .h img{width:52px;height:60px;object-fit:contain}
+.wl .h b{flex:1}
+.pricelog{margin-top:10px;font-size:14px}
+.pricelog div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line)}
+
+/* PC builder bits */
 .hero{padding:22px;text-align:center}
 .hero .k{color:var(--mute);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
-.hero .price{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:6px 0}
+.hero .price{font-size:48px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:6px 0}
 .hero .verdict{font-size:17px;margin:6px auto 0;max-width:520px}
 .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.badge{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--brand)}
-.badge.good{background:var(--goodbg);color:var(--good)}
-.badge.warn{background:var(--warnbg);color:var(--warn)}
-.badge.bad{background:var(--badbg);color:var(--bad)}
+.badge{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--softtext)}
+.badge.good{background:var(--goodbg);color:var(--good)} .badge.warn{background:var(--warnbg);color:var(--warn)} .badge.bad{background:var(--badbg);color:var(--bad)}
 .heroacts{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .plays{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:14px -2px 0;scrollbar-width:none}
 .play{flex:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:140px}
@@ -95,8 +228,8 @@ details.more[open] summary::before{content:"－ "}
 .play .f{font-size:22px;font-weight:800}
 .play .f small{font-size:13px;font-weight:600;color:var(--mute)}
 .play.good .f{color:var(--good)} .play.warn .f{color:var(--warn)} .play.bad .f{color:var(--bad)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#e9ecf4;border-radius:14px;padding:4px;margin:22px 0 14px;position:sticky;top:8px;z-index:4}
-.tabs button{border:0;background:none;padding:10px 4px;border-radius:11px;font-weight:600;cursor:pointer;color:var(--mute);font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--seg);border-radius:14px;padding:4px;margin:22px 0 14px;position:sticky;top:54px;z-index:4}
+.tabs button{border:0;background:none;padding:10px 4px;border-radius:11px;font-weight:600;cursor:pointer;color:var(--mute);font-size:14.5px}
 .tabs button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
 .part{padding:16px;margin-bottom:10px}
 .part .row1{display:flex;gap:14px;align-items:center}
@@ -116,10 +249,6 @@ details.more[open] summary::before{content:"－ "}
 .form .full{grid-column:1/-1}
 .form input,.form select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);outline:none;width:100%}
 .formacts{grid-column:1/-1;display:flex;gap:8px}
-.note{border-radius:12px;padding:9px 12px;font-size:14px;margin-top:10px}
-.note.bad{background:var(--badbg);color:var(--bad)}
-.note.warn{background:var(--warnbg);color:#a15c00}
-.note.info{background:var(--soft);color:#3730a3}
 .totalbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;margin-top:6px}
 .totalbar b{font-size:24px}
 .searches{display:grid;gap:8px;margin:14px 0}
@@ -137,34 +266,45 @@ details.more[open] summary::before{content:"－ "}
 .vscard .h .p{font-weight:800;font-size:20px}
 .vscard.win{border:2px solid var(--good)}
 .crown{font-size:12px;font-weight:700;color:var(--good);background:var(--goodbg);border-radius:999px;padding:3px 10px}
-.specs{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px}
-.specs dt{color:var(--mute)} .specs dd{margin:0;font-weight:600}
-.meter{height:8px;border-radius:8px;background:#eceef5;overflow:hidden;margin-top:10px}
+.meter{height:8px;border-radius:8px;background:var(--track);overflow:hidden;margin-top:10px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--good));border-radius:8px}
 .saved{margin-top:30px}
 .sv{display:flex;gap:10px;align-items:center;padding:12px 14px;margin-bottom:8px}
 .sv b{flex:1}
-.sheet{position:fixed;inset:0;background:#0f172a66;display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet .in{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 28px;max-height:90vh;overflow:auto}
-@media (min-width:600px){.sheet{align-items:center}.sheet .in{border-radius:22px}}
+
+/* sheet + toast */
+.sheet{position:fixed;inset:0;background:#0f172a80;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet .in{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media (min-width:640px){.sheet{align-items:center}.sheet .in{border-radius:22px}}
 .sheet h3{margin:0 0 4px;font-size:20px}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
 .switch input{width:22px;height:22px;accent-color:var(--brand)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(var(--navh) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--inktext);padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:40;font-weight:600;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.foot{color:var(--mute);font-size:13px;margin-top:34px;text-align:center;line-height:1.6}
+.foot{color:var(--mute);font-size:12.5px;margin-top:30px;text-align:center;line-height:1.6}
+.cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom));z-index:14;background:var(--ink);color:var(--inktext);border-radius:16px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);font-weight:600;font-size:14px}
+.cmpbar button{border:0;border-radius:11px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--brand);color:var(--brandink)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo" id="home"><i>⚙︎</i> RigScout</div>
+    <div class="logo" id="home"><i>🛍️</i><div>Bazaaru<small>Maldives tech buying guide</small></div></div>
     <div class="grow"></div>
-    <button class="iconbtn" id="settingsBtn" title="eBay settings">⚙️</button>
+    <button class="iconbtn" id="themeBtn" title="Light / dark">🌙</button>
+    <button class="iconbtn" id="settingsBtn" title="Settings">⚙️</button>
   </div>
   <div id="app"></div>
-  <div class="foot">Prices are typical eBay prices and FPS numbers are rough guides. Always check the real listing.<br>Not affiliated with eBay · Saved only on this device</div>
+  <div class="foot">Prices are estimates: official US prices converted to MVR, and typical eBay prices. Malé shop prices: use the shop links.<br>Product images: manufacturer press photos. Not affiliated with any store · Saved only on this device</div>
 </div>
+<div id="cmpbar"></div>
+<nav class="nav"><div class="in" id="nav">
+  <button data-nav="home"><span>🏠</span>Home</button>
+  <button data-nav="phones"><span>📱</span>Phones</button>
+  <button data-nav="laptops"><span>💻</span>Laptops</button>
+  <button data-nav="pc"><span>🖥️</span>Gaming PC</button>
+  <button data-nav="saved"><span>⭐</span>Saved</button>
+</div></nav>
 <div class="toast" id="toast"></div>
 <script>
 /* =====================================================================
@@ -536,6 +676,135 @@ const ebayItemId = url => { const m = String(url).match(/\/itm\/(?:[^\/]+\/)?(\d
 
 
 /* =====================================================================
+   BAZAARU DATA — phones & laptops
+   usd    = current official US price (null = no longer sold new)
+   launch = launch US price (used for resale estimates)
+   perf/cam/bat = 0-100 scores (my estimates, relative)
+   upd    = last year of software updates
+   img    = GSMArena press-image slug (falls back to a drawing)
+   ap     = price is approximate (brand not sold officially in the US)
+   ===================================================================== */
+const PHONES = [
+  // ---------- Apple ----------
+  {id:'ip-duo',   b:'Apple', n:'iPhone Duo (foldable)', y:2026, m:9, usd:1999, launch:1999, os:'ios', perf:99, cam:93, bat:84, scr:7.8, w:240, hz:120, upd:2033, chg:30, fold:true, img:'apple-iphone-duo', ap:true},
+  {id:'ip18pm',   b:'Apple', n:'iPhone 18 Pro Max', y:2026, m:9, usd:1299, launch:1299, os:'ios', perf:100,cam:98, bat:97, scr:6.9, w:233, hz:120, upd:2033, chg:40, img:'apple-iphone-18-pro-max'},
+  {id:'ip18p',    b:'Apple', n:'iPhone 18 Pro',     y:2026, m:9, usd:1199, launch:1199, os:'ios', perf:100,cam:97, bat:88, scr:6.3, w:206, hz:120, upd:2033, chg:40, img:'apple-iphone-18-pro'},
+  {id:'ipair',    b:'Apple', n:'iPhone Air',        y:2025, m:9, usd:1099, launch:999,  os:'ios', perf:94, cam:80, bat:70, scr:6.5, w:165, hz:120, upd:2032, chg:20, img:'apple-iphone-air'},
+  {id:'ip17',     b:'Apple', n:'iPhone 17',         y:2025, m:9, usd:899,  launch:799,  os:'ios', perf:90, cam:86, bat:82, scr:6.3, w:177, hz:120, upd:2032, chg:40, img:'apple-iphone-17'},
+  {id:'ip17e',    b:'Apple', n:'iPhone 17e',        y:2026, m:3, usd:699,  launch:599,  os:'ios', perf:86, cam:74, bat:80, scr:6.1, w:167, hz:60,  upd:2033, chg:20, img:'apple-iphone-17e'},
+  {id:'ip17pm',   b:'Apple', n:'iPhone 17 Pro Max', y:2025, m:9, usd:null, launch:1199, os:'ios', perf:96, cam:96, bat:96, scr:6.9, w:231, hz:120, upd:2032, chg:40, img:'apple-iphone-17-pro-max'},
+  {id:'ip17p',    b:'Apple', n:'iPhone 17 Pro',     y:2025, m:9, usd:null, launch:1099, os:'ios', perf:96, cam:95, bat:86, scr:6.3, w:204, hz:120, upd:2032, chg:40, img:'apple-iphone-17-pro'},
+  {id:'ip16',     b:'Apple', n:'iPhone 16',         y:2024, m:9, usd:799,  launch:799,  os:'ios', perf:84, cam:82, bat:76, scr:6.1, w:170, hz:60,  upd:2031, chg:25, img:'apple-iphone-16'},
+  {id:'ip16pm',   b:'Apple', n:'iPhone 16 Pro Max', y:2024, m:9, usd:null, launch:1199, os:'ios', perf:90, cam:93, bat:92, scr:6.9, w:227, hz:120, upd:2031, chg:30, img:'apple-iphone-16-pro-max'},
+  {id:'ip16p',    b:'Apple', n:'iPhone 16 Pro',     y:2024, m:9, usd:null, launch:999,  os:'ios', perf:90, cam:92, bat:80, scr:6.3, w:199, hz:120, upd:2031, chg:30, img:'apple-iphone-16-pro'},
+  {id:'ip15pm',   b:'Apple', n:'iPhone 15 Pro Max', y:2023, m:9, usd:null, launch:1199, os:'ios', perf:84, cam:90, bat:82, scr:6.7, w:221, hz:120, upd:2030, chg:27, img:'apple-iphone-15-pro-max'},
+  {id:'ip15p',    b:'Apple', n:'iPhone 15 Pro',     y:2023, m:9, usd:null, launch:999,  os:'ios', perf:84, cam:88, bat:70, scr:6.1, w:187, hz:120, upd:2030, chg:27, img:'apple-iphone-15-pro'},
+  {id:'ip15',     b:'Apple', n:'iPhone 15',         y:2023, m:9, usd:null, launch:799,  os:'ios', perf:76, cam:80, bat:72, scr:6.1, w:171, hz:60,  upd:2030, chg:20, img:'apple-iphone-15'},
+  {id:'ip14pm',   b:'Apple', n:'iPhone 14 Pro Max', y:2022, m:9, usd:null, launch:1099, os:'ios', perf:76, cam:85, bat:78, scr:6.7, w:240, hz:120, upd:2029, chg:27, img:'apple-iphone-14-pro-max'},
+  {id:'ip14',     b:'Apple', n:'iPhone 14',         y:2022, m:9, usd:null, launch:799,  os:'ios', perf:70, cam:75, bat:66, scr:6.1, w:172, hz:60,  upd:2029, chg:20, img:'apple-iphone-14'},
+  {id:'ip13',     b:'Apple', n:'iPhone 13',         y:2021, m:9, usd:null, launch:799,  os:'ios', perf:68, cam:72, bat:64, scr:6.1, w:174, hz:60,  upd:2028, chg:20, img:'apple-iphone-13'},
+  {id:'ip13mini', b:'Apple', n:'iPhone 13 mini',    y:2021, m:9, usd:null, launch:699,  os:'ios', perf:68, cam:72, bat:48, scr:5.4, w:141, hz:60,  upd:2028, chg:20, img:'apple-iphone-13-mini'},
+  {id:'ip12',     b:'Apple', n:'iPhone 12',         y:2020, m:10,usd:null, launch:799,  os:'ios', perf:60, cam:66, bat:54, scr:6.1, w:164, hz:60,  upd:2026, chg:20, img:'apple-iphone-12'},
+  {id:'ip11',     b:'Apple', n:'iPhone 11',         y:2019, m:9, usd:null, launch:699,  os:'ios', perf:52, cam:58, bat:58, scr:6.1, w:194, hz:60,  upd:2025, chg:18, img:'apple-iphone-11'},
+  {id:'ipse3',    b:'Apple', n:'iPhone SE (2022)',  y:2022, m:3, usd:null, launch:429,  os:'ios', perf:66, cam:52, bat:40, scr:4.7, w:144, hz:60,  upd:2028, chg:18, img:'apple-iphone-se-2022'},
+  // ---------- Samsung ----------
+  {id:'s26u',  b:'Samsung', n:'Galaxy S26 Ultra', y:2026, m:2, usd:1399, launch:1299, os:'android', perf:98, cam:96, bat:90, scr:6.9, w:214, hz:120, upd:2033, chg:60, pen:true, img:'samsung-galaxy-s26-ultra'},
+  {id:'s26p',  b:'Samsung', n:'Galaxy S26+',      y:2026, m:2, usd:1199, launch:1099, os:'android', perf:96, cam:88, bat:88, scr:6.7, w:190, hz:120, upd:2033, chg:45, img:'samsung-galaxy-s26-plus'},
+  {id:'s26',   b:'Samsung', n:'Galaxy S26',       y:2026, m:2, usd:999,  launch:899,  os:'android', perf:95, cam:86, bat:80, scr:6.3, w:167, hz:120, upd:2033, chg:25, img:'samsung-galaxy-s26'},
+  {id:'zfold8',b:'Samsung', n:'Galaxy Z Fold8',   y:2026, m:7, usd:1899, launch:1899, os:'android', perf:97, cam:88, bat:80, scr:7.6, w:220, hz:120, upd:2033, chg:25, fold:true, img:'samsung-galaxy-z-fold8'},
+  {id:'zflip8',b:'Samsung', n:'Galaxy Z Flip8',   y:2026, m:7, usd:1199, launch:1199, os:'android', perf:90, cam:78, bat:66, scr:6.9, w:188, hz:120, upd:2033, chg:25, fold:true, img:'samsung-galaxy-z-flip8'},
+  {id:'a57',   b:'Samsung', n:'Galaxy A57',       y:2026, m:3, usd:549,  launch:549,  os:'android', perf:66, cam:70, bat:88, scr:6.7, w:182, hz:120, upd:2032, chg:45, img:'samsung-galaxy-a57'},
+  {id:'a37',   b:'Samsung', n:'Galaxy A37',       y:2026, m:3, usd:449,  launch:449,  os:'android', perf:56, cam:64, bat:88, scr:6.7, w:195, hz:120, upd:2032, chg:45, img:'samsung-galaxy-a37'},
+  {id:'a17',   b:'Samsung', n:'Galaxy A17 5G',    y:2025, m:8, usd:199,  launch:199,  os:'android', perf:34, cam:50, bat:84, scr:6.7, w:192, hz:90,  upd:2031, chg:25, img:'samsung-galaxy-a17-5g', ap:true},
+  {id:'s25u',  b:'Samsung', n:'Galaxy S25 Ultra', y:2025, m:2, usd:null, launch:1299, os:'android', perf:94, cam:94, bat:88, scr:6.9, w:218, hz:120, upd:2032, chg:45, pen:true, img:'samsung-galaxy-s25-ultra'},
+  {id:'s25',   b:'Samsung', n:'Galaxy S25',       y:2025, m:2, usd:null, launch:799,  os:'android', perf:92, cam:84, bat:76, scr:6.2, w:162, hz:120, upd:2032, chg:25, img:'samsung-galaxy-s25'},
+  {id:'s24u',  b:'Samsung', n:'Galaxy S24 Ultra', y:2024, m:1, usd:null, launch:1299, os:'android', perf:86, cam:91, bat:86, scr:6.8, w:232, hz:120, upd:2031, chg:45, pen:true, img:'samsung-galaxy-s24-ultra'},
+  {id:'s24',   b:'Samsung', n:'Galaxy S24',       y:2024, m:1, usd:null, launch:799,  os:'android', perf:80, cam:80, bat:70, scr:6.2, w:167, hz:120, upd:2031, chg:25, img:'samsung-galaxy-s24'},
+  {id:'s23u',  b:'Samsung', n:'Galaxy S23 Ultra', y:2023, m:2, usd:null, launch:1199, os:'android', perf:82, cam:88, bat:84, scr:6.8, w:234, hz:120, upd:2028, chg:45, pen:true, img:'samsung-galaxy-s23-ultra'},
+  {id:'s23',   b:'Samsung', n:'Galaxy S23',       y:2023, m:2, usd:null, launch:799,  os:'android', perf:80, cam:78, bat:66, scr:6.1, w:168, hz:120, upd:2028, chg:25, img:'samsung-galaxy-s23'},
+  {id:'s22',   b:'Samsung', n:'Galaxy S22',       y:2022, m:2, usd:null, launch:799,  os:'android', perf:66, cam:74, bat:52, scr:6.1, w:167, hz:120, upd:2027, chg:25, img:'samsung-galaxy-s22-5g'},
+  {id:'s21',   b:'Samsung', n:'Galaxy S21',       y:2021, m:1, usd:null, launch:799,  os:'android', perf:58, cam:70, bat:56, scr:6.2, w:169, hz:120, upd:2025, chg:25, img:'samsung-galaxy-s21-5g'},
+  {id:'a56',   b:'Samsung', n:'Galaxy A56',       y:2025, m:3, usd:null, launch:499,  os:'android', perf:60, cam:66, bat:86, scr:6.7, w:198, hz:120, upd:2031, chg:45, img:'samsung-galaxy-a56'},
+  {id:'a55',   b:'Samsung', n:'Galaxy A55',       y:2024, m:3, usd:null, launch:449,  os:'android', perf:54, cam:62, bat:84, scr:6.6, w:213, hz:120, upd:2028, chg:25, img:'samsung-galaxy-a55'},
+  {id:'a54',   b:'Samsung', n:'Galaxy A54',       y:2023, m:3, usd:null, launch:449,  os:'android', perf:48, cam:60, bat:80, scr:6.4, w:202, hz:120, upd:2027, chg:25, img:'samsung-galaxy-a54'},
+  {id:'a35',   b:'Samsung', n:'Galaxy A35',       y:2024, m:3, usd:null, launch:399,  os:'android', perf:46, cam:58, bat:82, scr:6.6, w:209, hz:120, upd:2028, chg:25, img:'samsung-galaxy-a35'},
+  {id:'a15',   b:'Samsung', n:'Galaxy A15',       y:2023, m:12,usd:null, launch:199,  os:'android', perf:30, cam:46, bat:80, scr:6.5, w:200, hz:90,  upd:2028, chg:25, img:'samsung-galaxy-a15'},
+  // ---------- Google ----------
+  {id:'px11pxl',b:'Google', n:'Pixel 11 Pro XL', y:2026, m:8, usd:1299, launch:1299, os:'android', perf:88, cam:97, bat:88, scr:6.8, w:232, hz:120, upd:2033, chg:45, img:'google-pixel-11-pro-xl'},
+  {id:'px11p', b:'Google', n:'Pixel 11 Pro',     y:2026, m:8, usd:1099, launch:1099, os:'android', perf:88, cam:96, bat:80, scr:6.3, w:207, hz:120, upd:2033, chg:30, img:'google-pixel-11-pro'},
+  {id:'px11',  b:'Google', n:'Pixel 11',         y:2026, m:8, usd:899,  launch:899,  os:'android', perf:86, cam:90, bat:80, scr:6.3, w:204, hz:120, upd:2033, chg:30, img:'google-pixel-11'},
+  {id:'px10a', b:'Google', n:'Pixel 10a',        y:2026, m:3, usd:499,  launch:499,  os:'android', perf:64, cam:82, bat:86, scr:6.3, w:183, hz:120, upd:2033, chg:45, img:'google-pixel-10a'},
+  {id:'px10p', b:'Google', n:'Pixel 10 Pro',     y:2025, m:8, usd:null, launch:999,  os:'android', perf:82, cam:94, bat:80, scr:6.3, w:207, hz:120, upd:2032, chg:30, img:'google-pixel-10-pro'},
+  {id:'px10',  b:'Google', n:'Pixel 10',         y:2025, m:8, usd:null, launch:799,  os:'android', perf:80, cam:88, bat:78, scr:6.3, w:204, hz:120, upd:2032, chg:30, img:'google-pixel-10'},
+  {id:'px9',   b:'Google', n:'Pixel 9',          y:2024, m:8, usd:null, launch:799,  os:'android', perf:72, cam:86, bat:76, scr:6.3, w:198, hz:120, upd:2031, chg:27, img:'google-pixel-9'},
+  {id:'px9a',  b:'Google', n:'Pixel 9a',         y:2025, m:4, usd:null, launch:499,  os:'android', perf:64, cam:80, bat:86, scr:6.3, w:186, hz:120, upd:2032, chg:23, img:'google-pixel-9a'},
+  {id:'px8',   b:'Google', n:'Pixel 8',          y:2023, m:10,usd:null, launch:699,  os:'android', perf:64, cam:82, bat:68, scr:6.2, w:187, hz:120, upd:2030, chg:27, img:'google-pixel-8'},
+  {id:'px7',   b:'Google', n:'Pixel 7',          y:2022, m:10,usd:null, launch:599,  os:'android', perf:56, cam:78, bat:64, scr:6.3, w:197, hz:90,  upd:2027, chg:20, img:'google-pixel-7'},
+  // ---------- Xiaomi / Redmi ----------
+  {id:'x17u',  b:'Xiaomi', n:'Xiaomi 17 Ultra',      y:2026, m:3, usd:1399, launch:1399, os:'android', perf:97, cam:97, bat:90, scr:6.7, w:229, hz:120, upd:2032, chg:90, img:'xiaomi-17-ultra', ap:true},
+  {id:'x15tp', b:'Xiaomi', n:'Xiaomi 15T Pro',       y:2025, m:9, usd:799,  launch:799,  os:'android', perf:90, cam:86, bat:88, scr:6.8, w:210, hz:144, upd:2031, chg:90, img:'xiaomi-15t-pro', ap:true},
+  {id:'rn15pp',b:'Xiaomi', n:'Redmi Note 15 Pro+',   y:2026, m:1, usd:449,  launch:449,  os:'android', perf:62, cam:72, bat:94, scr:6.8, w:205, hz:120, upd:2030, chg:100,img:'xiaomi-redmi-note-15-pro-plus', ap:true},
+  {id:'rn15p', b:'Xiaomi', n:'Redmi Note 15 Pro',    y:2026, m:1, usd:349,  launch:349,  os:'android', perf:52, cam:66, bat:94, scr:6.8, w:200, hz:120, upd:2030, chg:45, img:'xiaomi-redmi-note-15-pro', ap:true},
+  {id:'rn15',  b:'Xiaomi', n:'Redmi Note 15',        y:2026, m:1, usd:249,  launch:249,  os:'android', perf:42, cam:56, bat:90, scr:6.7, w:190, hz:120, upd:2029, chg:33, img:'xiaomi-redmi-note-15', ap:true},
+  {id:'r15',   b:'Xiaomi', n:'Redmi 15 5G',          y:2025, m:8, usd:179,  launch:179,  os:'android', perf:32, cam:44, bat:96, scr:6.9, w:217, hz:144, upd:2029, chg:33, img:'xiaomi-redmi-15-5g', ap:true},
+  {id:'rn14p', b:'Xiaomi', n:'Redmi Note 14 Pro',    y:2025, m:1, usd:null, launch:329,  os:'android', perf:48, cam:64, bat:86, scr:6.7, w:190, hz:120, upd:2029, chg:45, img:'xiaomi-redmi-note-14-pro', ap:true},
+  {id:'rn13',  b:'Xiaomi', n:'Redmi Note 13',        y:2024, m:1, usd:null, launch:199,  os:'android', perf:34, cam:52, bat:80, scr:6.67,w:188, hz:120, upd:2027, chg:33, img:'xiaomi-redmi-note-13', ap:true},
+  {id:'rn12',  b:'Xiaomi', n:'Redmi Note 12',        y:2023, m:3, usd:null, launch:199,  os:'android', perf:30, cam:46, bat:78, scr:6.67,w:183, hz:120, upd:2025, chg:33, img:'xiaomi-redmi-note-12-4g', ap:true},
+  // ---------- Others ----------
+  {id:'op15',  b:'OnePlus', n:'OnePlus 15',          y:2025, m:11,usd:899,  launch:899,  os:'android', perf:97, cam:84, bat:96, scr:6.8, w:211, hz:165, upd:2031, chg:80, img:'oneplus-15', ap:true},
+  {id:'np3',   b:'Nothing', n:'Nothing Phone (3)',   y:2025, m:7, usd:799,  launch:799,  os:'android', perf:84, cam:80, bat:84, scr:6.67,w:218, hz:120, upd:2032, chg:65, img:'nothing-phone-3'},
+  {id:'fx9p',  b:'Oppo',    n:'Oppo Find X9 Pro',    y:2025, m:10,usd:1199, launch:1199, os:'android', perf:96, cam:96, bat:98, scr:6.78,w:224, hz:120, upd:2030, chg:80, img:'oppo-find-x9-pro', ap:true},
+  {id:'reno14',b:'Oppo',    n:'Oppo Reno14',         y:2025, m:7, usd:499,  launch:499,  os:'android', perf:58, cam:72, bat:88, scr:6.59,w:187, hz:120, upd:2030, chg:80, img:'oppo-reno14', ap:true},
+  {id:'x300p', b:'vivo',    n:'vivo X300 Pro',       y:2025, m:10,usd:1299, launch:1299, os:'android', perf:96, cam:98, bat:94, scr:6.78,w:226, hz:120, upd:2030, chg:90, img:'vivo-x300-pro', ap:true},
+  {id:'hon400',b:'Honor',   n:'Honor 400',           y:2025, m:5, usd:499,  launch:499,  os:'android', perf:56, cam:76, bat:88, scr:6.55,w:184, hz:120, upd:2031, chg:66, img:'honor-400', ap:true},
+  {id:'gt7',   b:'Realme',  n:'Realme GT 7',         y:2025, m:5, usd:649,  launch:649,  os:'android', perf:86, cam:68, bat:98, scr:6.78,w:206, hz:120, upd:2029, chg:120,img:'realme-gt-7', ap:true},
+];
+
+const LAPTOPS = [
+  {id:'mba13m5', b:'Apple', n:'MacBook Air 13" (M5)', y:2026, usd:1299, launch:1099, os:'mac', cpu:88, gpu:40, ram:16, ssd:512, scr:13.6, kg:1.24, hrs:18, tags:['school','office','creative','code','travel'], col:'#c9d3dd'},
+  {id:'mba15m5', b:'Apple', n:'MacBook Air 15" (M5)', y:2026, usd:1499, launch:1299, os:'mac', cpu:88, gpu:40, ram:16, ssd:512, scr:15.3, kg:1.51, hrs:18, tags:['school','office','creative','code'], col:'#2f3a4a'},
+  {id:'mbp14m5', b:'Apple', n:'MacBook Pro 14" (M5)', y:2025, usd:1699, launch:1599, os:'mac', cpu:92, gpu:48, ram:16, ssd:1000,scr:14.2, kg:1.55, hrs:22, tags:['creative','code','office'], col:'#3a3a3c'},
+  {id:'mba13m4', b:'Apple', n:'MacBook Air 13" (M4)', y:2025, usd:null, launch:999,  os:'mac', cpu:82, gpu:36, ram:16, ssd:256, scr:13.6, kg:1.24, hrs:18, tags:['school','office','code','travel'], col:'#a7c6e8'},
+  {id:'mbam2',   b:'Apple', n:'MacBook Air 13" (M2)', y:2022, usd:null, launch:1199, os:'mac', cpu:62, gpu:26, ram:8,  ssd:256, scr:13.6, kg:1.24, hrs:18, tags:['school','office'], col:'#1f2a44'},
+  {id:'mbp14m4p',b:'Apple', n:'MacBook Pro 14" (M4 Pro)', y:2024, usd:null, launch:1999, os:'mac', cpu:96, gpu:60, ram:24, ssd:512, scr:14.2, kg:1.6, hrs:20, tags:['creative','code'], col:'#2b2b2d'},
+  {id:'surf7',   b:'Microsoft', n:'Surface Laptop 7 (13.8")', y:2024, usd:999, launch:999, os:'win', cpu:80, gpu:30, ram:16, ssd:256, scr:13.8, kg:1.34, hrs:16, tags:['office','school','travel'], col:'#9fb3c8', ap:true},
+  {id:'zen14',   b:'ASUS',  n:'Zenbook 14 OLED',      y:2025, usd:999,  launch:999,  os:'win', cpu:78, gpu:30, ram:16, ssd:1000,scr:14,   kg:1.2,  hrs:14, tags:['office','school','travel','code'], col:'#3b4b6b', ap:true},
+  {id:'yoga7x',  b:'Lenovo',n:'Yoga Slim 7x',         y:2024, usd:1099, launch:1199, os:'win', cpu:80, gpu:28, ram:16, ssd:512, scr:14.5, kg:1.28, hrs:16, tags:['office','travel','code'], col:'#55606e', ap:true},
+  {id:'ideasl5', b:'Lenovo',n:'IdeaPad Slim 5 (14")', y:2025, usd:749,  launch:749,  os:'win', cpu:66, gpu:22, ram:16, ssd:512, scr:14,   kg:1.46, hrs:12, tags:['school','office','code'], col:'#6f7a86', ap:true},
+  {id:'tpe14',   b:'Lenovo',n:'ThinkPad E14 Gen 6',   y:2024, usd:899,  launch:899,  os:'win', cpu:66, gpu:20, ram:16, ssd:512, scr:14,   kg:1.44, hrs:10, tags:['office','code'], col:'#1d1d1f', ap:true},
+  {id:'pav15',   b:'HP',    n:'HP Pavilion 15',       y:2024, usd:649,  launch:649,  os:'win', cpu:56, gpu:16, ram:16, ssd:512, scr:15.6, kg:1.75, hrs:8,  tags:['school','office'], col:'#b8bec6', ap:true},
+  {id:'insp15',  b:'Dell',  n:'Dell Inspiron 15',     y:2024, usd:549,  launch:549,  os:'win', cpu:48, gpu:12, ram:8,  ssd:512, scr:15.6, kg:1.65, hrs:7,  tags:['school','office'], col:'#2a2f36', ap:true},
+  {id:'vivo15',  b:'ASUS',  n:'Vivobook 15',          y:2024, usd:499,  launch:499,  os:'win', cpu:44, gpu:12, ram:8,  ssd:512, scr:15.6, kg:1.7,  hrs:7,  tags:['school','office'], col:'#8a96a3', ap:true},
+  {id:'aspgo',   b:'Acer',  n:'Aspire Go 15',         y:2024, usd:349,  launch:349,  os:'win', cpu:26, gpu:8,  ram:8,  ssd:256, scr:15.6, kg:1.8,  hrs:8,  tags:['school'], col:'#4b5563', ap:true},
+  {id:'cbplus',  b:'Acer',  n:'Chromebook Plus 514',  y:2024, usd:399,  launch:399,  os:'chrome', cpu:40, gpu:10, ram:8, ssd:128, scr:14, kg:1.45, hrs:11, tags:['school'], col:'#9ca3af', ap:true},
+  {id:'nitrov',  b:'Acer',  n:'Nitro V 15 (RTX 4050)',y:2024, usd:799,  launch:799,  os:'win', cpu:62, gpu:55, ram:16, ssd:512, scr:15.6, kg:2.1,  hrs:5,  tags:['gaming','creative'], col:'#111827', ap:true},
+  {id:'victus15',b:'HP',    n:'Victus 15 (RTX 4050)', y:2024, usd:849,  launch:849,  os:'win', cpu:62, gpu:55, ram:16, ssd:512, scr:15.6, kg:2.3,  hrs:6,  tags:['gaming','creative'], col:'#1f2937', ap:true},
+  {id:'loq15',   b:'Lenovo',n:'LOQ 15 (RTX 4060)',    y:2024, usd:899,  launch:899,  os:'win', cpu:66, gpu:65, ram:16, ssd:512, scr:15.6, kg:2.4,  hrs:5,  tags:['gaming','creative'], col:'#374151', ap:true},
+  {id:'tufa15',  b:'ASUS',  n:'TUF Gaming A15 (RTX 4060)', y:2024, usd:999, launch:999, os:'win', cpu:70, gpu:66, ram:16, ssd:512, scr:15.6, kg:2.2, hrs:7, tags:['gaming','creative','code'], col:'#4b5563', ap:true},
+  {id:'legion5', b:'Lenovo',n:'Legion 5 (RTX 5060)',  y:2025, usd:1399, launch:1399, os:'win', cpu:82, gpu:76, ram:32, ssd:1000,scr:15.1, kg:1.95, hrs:7,  tags:['gaming','creative','code'], col:'#1f2a37', ap:true},
+  {id:'g14',     b:'ASUS',  n:'ROG Zephyrus G14 (RTX 5070 Ti)', y:2025, usd:2199, launch:2199, os:'win', cpu:86, gpu:88, ram:32, ssd:1000, scr:14, kg:1.57, hrs:9, tags:['gaming','creative','travel'], col:'#d1d5db', ap:true},
+];
+
+/* official stores */
+const OFFICIAL = {
+  Apple:'https://www.apple.com/shop/buy-iphone', Samsung:'https://www.samsung.com/us/smartphones/all-smartphones/', Google:'https://store.google.com/category/phones',
+  Xiaomi:'https://www.mi.com/global/', OnePlus:'https://www.oneplus.com/global', Nothing:'https://nothing.tech/', Oppo:'https://www.oppo.com/en/smartphones/',
+  vivo:'https://www.vivo.com/en/products', Honor:'https://www.honor.com/global/phones/', Realme:'https://www.realme.com/global/',
+};
+const OFFICIAL_LAPTOP = {
+  Apple:'https://www.apple.com/mac/', Microsoft:'https://www.microsoft.com/surface', ASUS:'https://www.asus.com/laptops/', Lenovo:'https://www.lenovo.com/us/en/laptops/',
+  HP:'https://www.hp.com/us-en/shop/cat/laptops', Dell:'https://www.dell.com/en-us/shop/laptops/ar/8605/', Acer:'https://store.acer.com/en-us/laptops',
+};
+const BRAND_COL = {Apple:'#1d1d1f', Samsung:'#1428a0', Google:'#4285f4', Xiaomi:'#ff6900', OnePlus:'#eb0029', Nothing:'#111111', Oppo:'#1a8f5a', vivo:'#415fff', Honor:'#0c1f3f', Realme:'#f5c400'};
+/* service & warranty notes for the Maldives (general guidance) */
+const SERVICE = {
+  Samsung:'Official Samsung service centre in Malé (Samsung Smart Plaza, Majeedhee Magu). Phones bought from Dhiraagu/Ooredoo or local dealers get local warranty.',
+  Apple:'No Apple Store in the Maldives. Repairs go through local shops/resellers; Apple warranty from abroad usually means shipping the phone out.',
+  Google:'Pixel is not officially sold in the Maldives. Warranty claims usually need shipping abroad, and spare parts are harder to find.',
+  default:'Check whether a local dealer offers warranty. Imported phones usually carry the warranty of the country they were bought in.',
+};
+
+/* =====================================================================
    UI (step-by-step)
    ===================================================================== */
 const EMOJI = {fortnite:'🪂',valorant:'🎯',cs2:'🔫',mc:'⛏️',roblox:'🧱',lol:'🧙',apex:'🦾',cod:'💥',gtav:'🚗',rdr2:'🤠',cp2077:'🌃',elden:'🗡️',bg3:'🎲',
@@ -664,8 +933,7 @@ function viewResult(){
   const rt = realTotal(b,S.listings), cnt = countable(b), eff = effScore(p.cpu,p.gpu);
   const bad = issues.filter(i=>i.t==='bad').length;
   const budgetUsd = S.mode==='budget' ? toUsd(S.budget) : S.mode==='games' && S.gBudget>0 ? toUsd(S.gBudget) : 0;
-  const games = S.mode==='games' && r.games.length ? r.games : ['fortnite','cod','cp2077','msfs'].map(id=>byId(GAMES,id));
-  if(S.mode!=='games') r.apps = [];
+  const games = r.games.length ? r.games : ['fortnite','cod','cp2077','msfs'].map(id=>byId(GAMES,id));
   const target = S.mode==='games' ? +S.fps : 60, res = S.mode==='games' ? S.res : '1080';
   const fails = meets(p.cpu,p.gpu,p.ram,p.ssd,r);
   const badges = [];
@@ -843,9 +1111,8 @@ function swapPart(k, val){
 }
 
 /* ---------- events ---------- */
-$('#home').onclick = ()=> go('start');
-$('#settingsBtn').onclick = openSettings;
 app.addEventListener('click', e=>{
+  if(G.tab!=='pc') return;
   const el = e.target.closest('[data-act]'); if(!el || el.disabled) return;
   const a = el.dataset.act, v = el.dataset.v;
   switch(a){
@@ -895,6 +1162,7 @@ function refreshGo(){
   b.disabled = none; b.style.opacity = none?.5:1; b.textContent = none ? 'Pick at least one game' : 'Show my PC →';
 }
 app.addEventListener('input', e=>{
+  if(G.tab!=='pc') return;
   const id = e.target.id;
   if(id==='budgetRange'){ S.budget=+e.target.value; $('#budget').value=S.budget; $('#budgetHint').textContent=budgetHint();
     document.querySelectorAll('[data-act=preset]').forEach(p=>p.classList.toggle('on', +p.dataset.v===S.budget)); save(); }
@@ -904,6 +1172,7 @@ app.addEventListener('input', e=>{
   if(id==='gBudget'){ S.gBudget=Math.max(0,+e.target.value||0); save(); }
 });
 app.addEventListener('change', e=>{
+  if(G.tab!=='pc') return;
   const id = e.target.id;
   if(id==='budget' && S.budget<200){ S.budget=200; render(); }
   if(id==='headroom'){ S.headroom=e.target.checked; save(); }
@@ -915,13 +1184,689 @@ app.addEventListener('change', e=>{
 (function(){
   const m = location.hash.match(/#b=(.+)/);
   if(m){ try{ const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-      if(d.b && byId(CPUS,d.b.cpu)){ S.build=d.b; S.listings=d.l||{}; if(SITES[d.s]) S.site=d.s; if(d.c) S.cond=d.c; S.step='result'; S.tab='parts'; setTimeout(()=>toast('Shared build opened'),300); }
+      if(d.b && byId(CPUS,d.b.cpu)){ S.build=d.b; S.listings=d.l||{}; if(SITES[d.s]) S.site=d.s; if(d.c) S.cond=d.c; S.step='result'; S.tab='parts'; window.__pcShared=true; setTimeout(()=>toast('Shared build opened'),300); }
     }catch(e){}
     history.replaceState(null,'',location.pathname+location.search); }
   if(S.build && !byId(CPUS,S.build.cpu)) S.build=null;
   if(!['start','ask','result'].includes(S.step)) S.step='start';
-  save(); render();
+  save();
 })();
+
+/* =====================================================================
+   BAZAARU — router, phones, laptops, calculator, watchlist
+   ===================================================================== */
+const GKEY = 'bazaaru.v1';
+const GDEF = {
+  tab:'home', theme:'auto', rate:15.42, shipPhone:30, shipLaptop:60, duty:0,
+  phone:{view:'find', budget:8000, src:'any', prio:['camera','battery'], brand:'any', results:false,
+         my:null, pains:[], stay:'open', upBudget:10000, upSrc:'any', upStep:0, q:'', fb:'All', sort:'new', myq:''},
+  laptop:{view:'find', budget:15000, src:'any', use:'school', size:'any', os:'any', results:false, q:'', fb:'All', sort:'new'},
+  cmp:{phone:[], laptop:[]}, watch:[], detail:null, calc:null, savedView:'watch'
+};
+let G = (()=>{ let s={}; try{ s = JSON.parse(localStorage.getItem(GKEY))||{}; }catch(e){}
+  const g = Object.assign(structuredClone(GDEF), s);
+  g.phone = Object.assign(structuredClone(GDEF.phone), s.phone||{});
+  g.laptop = Object.assign(structuredClone(GDEF.laptop), s.laptop||{});
+  g.cmp = Object.assign({phone:[],laptop:[]}, s.cmp||{});
+  return g; })();
+function gsave(){ try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+const NOW = new Date(); const NOWY = NOW.getFullYear() + NOW.getMonth()/12; const YEAR = NOW.getFullYear();
+const clamp = (v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const mvr = n => n==null ? '—' : 'MVR ' + (Math.round(n/10)*10).toLocaleString();
+const usd = n => '$' + Math.round(n).toLocaleString();
+const findP = id => PHONES.find(p=>p.id===id);
+const findL = id => LAPTOPS.find(p=>p.id===id);
+const getItem = (kind,id) => kind==='phone' ? findP(id) : findL(id);
+const ageOf = p => NOWY - (p.y + (p.m||6)/12);
+function usedUsd(p, kind='phone'){
+  const a = ageOf(p); if(a < 0.2) return null;
+  const f = a<1 ? 0.74 : a<2 ? 0.6 : a<3 ? 0.47 : a<4 ? 0.36 : a<5 ? 0.27 : 0.2;
+  let bf = 0.8;
+  if(kind==='laptop') bf = p.b==='Apple' ? 1.0 : 0.78;
+  else if(p.b==='Apple') bf = 1.08; else if(p.b==='Samsung') bf = /Galaxy (S|Z)/.test(p.n) ? 0.9 : 0.82; else if(p.b==='Google') bf = 0.82;
+  return Math.max(40, Math.round(p.launch * Math.min(0.88, f*bf)));
+}
+const ship = kind => kind==='phone' ? G.shipPhone : G.shipLaptop;
+const landed = (u, kind) => u==null ? null : (u + ship(kind)) * G.rate * (1 + G.duty/100) * 1.08;
+function priceFor(p, src, kind){
+  const off = p.usd ? landed(p.usd, kind) : null, used = landed(usedUsd(p,kind), kind);
+  if(src==='official' || src==='local') return off;
+  if(src==='used') return used;
+  if(off==null) return used; if(used==null) return off; return Math.min(off, used);
+}
+function priceLabel(p, kind){
+  if(p.usd) return {v:landed(p.usd,kind), s:'new, delivered'};
+  const u = usedUsd(p,kind); return u ? {v:landed(u,kind), s:'used on eBay'} : {v:null, s:''};
+}
+const G_SVG = (inner,w=120,h=160) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${inner}</svg>`);
+function phoneSvg(p){
+  const c = BRAND_COL[p.b] || '#334155';
+  return G_SVG(`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+    <rect x="22" y="6" width="76" height="148" rx="14" fill="url(#g)"/><rect x="27" y="11" width="66" height="138" rx="10" fill="#0b1220" opacity=".55"/>
+    <rect x="31" y="16" width="26" height="30" rx="8" fill="#111" opacity=".8"/><circle cx="39" cy="25" r="5" fill="#334"/><circle cx="49" cy="37" r="5" fill="#334"/>
+    <text x="60" y="118" font-family="system-ui,Arial" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${esc(p.b)}</text>`);
+}
+function laptopSvg(l){
+  const c = l.col || '#9ca3af';
+  return G_SVG(`<defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5a0"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+    <rect x="22" y="14" width="156" height="98" rx="8" fill="${c}"/><rect x="28" y="20" width="144" height="86" rx="4" fill="url(#s)"/>
+    <path d="M8 116h184l-10 14H18z" fill="${c}"/><rect x="84" y="116" width="32" height="4" rx="2" fill="#000" opacity=".25"/>
+    <text x="100" y="68" font-family="system-ui,Arial" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${esc(l.b)}</text>`, 200, 140);
+}
+function imgTag(p, kind){
+  if(kind==='laptop') return `<img src="${laptopSvg(p)}" alt="${esc(p.n)}">`;
+  return `<img src="https://fdn2.gsmarena.com/vv/bigpic/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${phoneSvg(p)}'">`;
+}
+function ebayLink(q, cond, kind, loU, hiU){
+  const st = SITES[S.site] || SITES.com, p = new URLSearchParams({_nkw:q, _sop:'15'});
+  const cat = {com:{phone:'9355',laptop:'177'}, couk:{phone:'9355',laptop:'177'}}[S.site];
+  p.set('_sacat', cat ? cat[kind] : '0');
+  p.set('LH_ItemCondition', cond==='new' ? '1000' : '3000');
+  if(S.bin) p.set('LH_BIN','1'); if(S.world) p.set('LH_PrefLoc','2');
+  if(loU) p.set('_udlo', Math.round(loU*st.rate)); if(hiU) p.set('_udhi', Math.round(hiU*st.rate));
+  return `https://www.ebay.${st.dom}/sch/i.html?${p}`;
+}
+const gsearch = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+const fbm = q => 'https://www.facebook.com/marketplace/search/?query=' + encodeURIComponent(q);
+
+/* ---------- phone scoring ---------- */
+const PRIOS = [
+  {id:'camera',  em:'📸', n:'Camera'},
+  {id:'battery', em:'🔋', n:'Battery life'},
+  {id:'speed',   em:'🎮', n:'Speed & gaming'},
+  {id:'small',   em:'🤏', n:'Small & light'},
+  {id:'big',     em:'📺', n:'Big screen'},
+  {id:'updates', em:'🛡️', n:'Long updates'},
+  {id:'value',   em:'💸', n:'Best value'},
+];
+function pMetric(p, k){
+  switch(k){
+    case 'camera': return p.cam; case 'battery': return p.bat; case 'speed': return p.perf;
+    case 'small': return clamp(100 - (p.scr-5.8)*45 - (p.w-150)*0.45);
+    case 'big': return clamp((p.scr-6.0)*95);
+    case 'updates': return clamp((p.upd-YEAR)*14);
+  } return 0;
+}
+const avg3 = p => (p.perf+p.cam+p.bat)/3;
+function rankPhones({budget, src, prio, brand, exclude, mustDiffBrand, sameBrand}){
+  const out = [];
+  for(const p of PHONES){
+    if(exclude && p.id===exclude) continue;
+    if(p.upd < YEAR) continue;
+    if(brand==='apple' && p.b!=='Apple') continue;
+    if(brand==='android' && p.os!=='android') continue;
+    if(!['any','apple','android'].includes(brand) && p.b!==brand) continue;
+    if(mustDiffBrand && p.b===mustDiffBrand) continue;
+    if(sameBrand && p.b!==sameBrand) continue;
+    const price = priceFor(p, src, 'phone'); if(price==null || price > budget*1.03) continue;
+    const ms = prio.filter(k=>k!=='value').map(k=>pMetric(p,k));
+    let q = ms.length ? 0.4*avg3(p) + 0.6*(ms.reduce((a,b)=>a+b,0)/ms.length) : avg3(p);
+    if(prio.includes('value')) q = q*0.7 + clamp(avg3(p)*Math.min(1.6, budget/price)*0.62)*0.3;
+    q += 4*(price/budget);
+    out.push({p, price, q, used: !p.usd || (src!=='official' && src!=='local' && landed(usedUsd(p),'phone') <= (p.usd?landed(p.usd,'phone'):1e9))});
+  }
+  out.sort((a,b)=>b.q-a.q);
+  const top = out[0]?.q || 1;
+  out.forEach(r=> r.match = Math.round(clamp(r.q/top*96, 40, 99)));
+  return out;
+}
+function whyPhone(p, prio){
+  const w = [], n = [];
+  const T = {camera:[90,'Excellent camera',75,'Good camera','Camera is only average'], battery:[88,'Battery easily lasts all day',75,'Good battery life','Battery is average'],
+    speed:[90,'Top speed for gaming',72,'Fast enough for most games','Not great for heavy games'], small:[70,`Compact and light (${p.w} g)`,55,'Easy to hold','Big and heavy'],
+    big:[70,`Big ${p.scr}" screen`,45,`${p.scr}" screen`,'Smaller screen'], updates:[84,`Updates until ${p.upd}`,56,`Updates until ${p.upd}`,`Updates end in ${p.upd}`]};
+  prio.forEach(k=>{ if(!T[k]) return; const m=pMetric(p,k), t=T[k]; if(m>=t[0]) w.push(t[1]); else if(m>=t[2]) w.push(t[3]); else n.push(t[4]); });
+  if(prio.includes('value')) w.push('Strong value for the price');
+  if(p.fold) w.push('Foldable'); if(p.pen) w.push('Built-in S Pen');
+  if(p.b==='Google') n.push('Not sold officially in Maldives');
+  return {w:w.slice(0,3), n:n.slice(0,2)};
+}
+
+/* ---------- switching notes ---------- */
+function switchNotes(a, b){
+  const N = [];
+  if(a.b===b.b){ N.push(['🤝', `Same brand: everything feels familiar, and your ${a.b==='Apple'?'Apple Watch, AirPods and iCloud':'account, watch and accessories'} keep working.`]); return N; }
+  if(a.os==='ios' && b.os==='android'){
+    N.push(['💬','iMessage and FaceTime won\'t work. Viber and WhatsApp (what most people here use) move over fine.']);
+    N.push(['⌚','An Apple Watch won\'t pair with Android. AirPods still work, minus some extras.']);
+    N.push(['📲','Move photos and contacts with the "Switch to Android" app. WhatsApp chats can be transferred.']);
+    N.push(['💰','Paid iPhone apps don\'t carry over.']);
+    N.push(['⚡','You usually get faster charging and more ways to customise.']);
+  } else if(a.os==='android' && b.os==='ios'){
+    N.push(['📲','Use Apple\'s "Move to iOS" app. WhatsApp chats can be moved too.']);
+    N.push(['⌚','Galaxy / Wear OS watches won\'t work with iPhone.']);
+    N.push(['🎨','Less customisation (home screen, default apps, file handling).']);
+    N.push(['💵','iPhones keep resale value better, so you get more back when you sell.']);
+  } else {
+    N.push(['🔁','Your Google account, apps, photos and WhatsApp move over easily.']);
+    if(a.b==='Samsung') N.push(['✏️','Samsung extras like DeX, Good Lock, Samsung Health and S Pen (Ultra) won\'t be there.']);
+    if(a.b==='Samsung' && b.b==='Google') N.push(['🧼','Pixel has cleaner software with no duplicate apps.']);
+  }
+  if(b.b==='Samsung') N.push(['🛠️','Samsung has an official service centre in Malé.']);
+  if(b.b==='Google') N.push(['⚠️','Pixel isn\'t officially sold here: warranty repairs usually mean shipping it abroad.']);
+  if(['Xiaomi','Oppo','vivo','Realme','Honor'].includes(b.b)) N.push(['📢','The software comes with extra apps and some ads you may want to turn off. Very fast charging.']);
+  return N;
+}
+function diffLines(a, b){
+  const L = [], pct = Math.round((b.perf/a.perf-1)*100);
+  if(pct>=8) L.push(['up','⚡',`About ${pct}% faster`]); else if(pct<=-8) L.push(['down','⚡',`About ${-pct}% slower`]); else L.push(['','⚡','Similar speed']);
+  const dc = b.cam-a.cam; L.push(dc>=10?['up','📸','Much better camera']:dc>=4?['up','📸','Better camera']:dc<=-6?['down','📸','Weaker camera']:['','📸','Similar camera']);
+  const db = b.bat-a.bat; L.push(db>=12?['up','🔋','Much longer battery life']:db>=5?['up','🔋','Longer battery life']:db<=-6?['down','🔋','Shorter battery life']:['','🔋','Similar battery life']);
+  const ds = +(b.scr-a.scr).toFixed(1); if(Math.abs(ds)>=0.2) L.push([ds>0?'':'', '📱', `${Math.abs(ds)}" ${ds>0?'bigger':'smaller'} screen (${b.scr}")`]);
+  const dw = b.w-a.w; if(Math.abs(dw)>=12) L.push([dw<0?'up':'down','⚖️', `${Math.abs(dw)} g ${dw>0?'heavier':'lighter'}`]);
+  if(b.upd>a.upd) L.push(['up','🛡️', `Updates until ${b.upd}${a.upd<YEAR?` (yours have ended)`:` (yours: ${a.upd})`}`]);
+  if(b.hz>a.hz) L.push(['up','🌀', `Smoother ${b.hz}Hz screen (yours: ${a.hz}Hz)`]);
+  if(b.chg>=a.chg*1.6) L.push(['up','🔌', `Faster charging (${b.chg}W vs ${a.chg}W)`]);
+  return L;
+}
+
+/* ---------- laptops scoring ---------- */
+const LUSES = [
+  {id:'school',  em:'🎒', n:'School & browsing'},
+  {id:'office',  em:'💼', n:'Office work'},
+  {id:'creative',em:'🎨', n:'Photo & video editing'},
+  {id:'gaming',  em:'🎮', n:'Gaming'},
+  {id:'code',    em:'👨‍💻', n:'Programming'},
+];
+function lMetric(l,k){ return {cpu:l.cpu, gpu:l.gpu, ram:clamp(l.ram/32*100), hrs:clamp(l.hrs/20*100), kg:clamp((2.5-l.kg)/1.3*100), ssd:clamp(l.ssd/1000*100)}[k]; }
+const LW = {school:{cpu:.25,hrs:.4,kg:.25,ssd:.1}, office:{cpu:.35,hrs:.3,kg:.2,ram:.15}, creative:{cpu:.35,gpu:.25,ram:.25,ssd:.15}, gaming:{gpu:.65,cpu:.25,ram:.1}, code:{cpu:.45,ram:.3,hrs:.15,ssd:.1}};
+function rankLaptops({budget, src, use, size, os}){
+  const out = [];
+  for(const l of LAPTOPS){
+    if(os!=='any' && l.os!==os) continue;
+    const price = priceFor(l, src, 'laptop'); if(price==null || price > budget*1.03) continue;
+    let q = Object.entries(LW[use]).reduce((a,[k,w])=>a+lMetric(l,k)*w, 0);
+    if(use==='gaming' && l.gpu<50) q -= 30;
+    if(size==='light') q = q*0.75 + lMetric(l,'kg')*0.25;
+    if(size==='big') q = q*0.8 + (l.scr>=15?100:30)*0.2;
+    q += 4*(price/budget);
+    out.push({p:l, price, q});
+  }
+  out.sort((a,b)=>b.q-a.q); const top = out[0]?.q||1;
+  out.forEach(r=>r.match = Math.round(clamp(r.q/top*96,40,99)));
+  return out;
+}
+function whyLaptop(l, use){
+  const w=[], n=[];
+  if(l.cpu>=85) w.push('Very fast processor'); else if(l.cpu>=65) w.push('Quick for everyday work');
+  if(l.gpu>=70) w.push('Strong graphics for games'); else if(use==='gaming' && l.gpu>=50) w.push('Plays most games at 1080p');
+  if(l.hrs>=15) w.push(`Battery up to ${l.hrs} hrs`); else if(l.hrs<=6) n.push(`Short battery (~${l.hrs} hrs)`);
+  if(l.kg<=1.35) w.push(`Light (${l.kg} kg)`); else if(l.kg>=2.1) n.push(`Heavy (${l.kg} kg)`);
+  if(l.ram<=8) n.push('Only 8GB RAM');
+  if(use==='gaming' && l.os==='mac') n.push('Many PC games don\'t run on Mac');
+  return {w:w.slice(0,3), n:n.slice(0,2)};
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const V = {open:null};
+function route(){
+  applyTheme();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.nav===G.tab));
+  if(G.tab==='pc'){ $('#cmpbar').innerHTML=''; render(); return; }
+  let h;
+  if(G.calc) h = viewCalc();
+  else if(G.detail) h = viewDetail();
+  else if(G.tab==='phones') h = viewPhones();
+  else if(G.tab==='laptops') h = viewLaptops();
+  else if(G.tab==='saved') h = viewSaved();
+  else h = viewHome();
+  app.innerHTML = h;
+  renderCmpBar();
+  if(G.tab==='phones' && !G.detail && !G.calc && G.phone.view==='upgrade' && G.phone.upStep===0) renderMyList();
+}
+function nav(tab){ G.tab=tab; G.detail=null; G.calc=null; gsave(); route(); window.scrollTo({top:0}); }
+function renderCmpBar(){
+  const kind = G.tab==='phones' ? 'phone' : G.tab==='laptops' ? 'laptop' : null;
+  const n = kind ? G.cmp[kind].length : 0;
+  const inCmp = kind && !G.detail && !G.calc && G[kind].view==='compare';
+  $('#cmpbar').innerHTML = n && !inCmp ? `<div class="cmpbar">⚖️ ${n} ${kind}${n>1?'s':''} to compare <button data-g="gocmp" data-k="${kind}">Compare</button></div>` : '';
+}
+
+/* ---------- home ---------- */
+function viewHome(){
+  const fresh = PHONES.filter(p=>p.y>=YEAR && p.usd).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m)).slice(0,8);
+  return `
+  <div class="hero-h"><div class="wave">🌊</div><h1>What are you buying?</h1><p>Compare Malé shops, official stores and eBay, and find the right one for your budget.</p></div>
+  <div class="bigcards">
+    <div class="bigcard" data-g="nav" data-v="phones"><span class="em">📱</span><b>Phone</b><span>Find or upgrade</span></div>
+    <div class="bigcard" data-g="nav" data-v="laptops"><span class="em">💻</span><b>Laptop</b><span>For school, work, games</span></div>
+    <div class="bigcard" data-g="nav" data-v="pc"><span class="em">🖥️</span><b>Gaming PC</b><span>Build from eBay parts</span></div>
+  </div>
+  <div class="card list" style="margin-top:14px">
+    <div class="item" data-g="upgrade"><div class="em">📲</div><div><b>Upgrade from my phone</b><span>See what you'd gain, and what changes if you switch brand</span></div><div class="arr">›</div></div>
+    <div class="item" data-g="calc"><div class="em">🧮</div><div><b>Import cost calculator</b><span>eBay or Amazon price + shipping + GST, in MVR</span></div><div class="arr">›</div></div>
+    <div class="item" data-g="tips"><div class="em">🛡️</div><div><b>Buying used safely</b><span>Checklist for eBay and Facebook Marketplace</span></div><div class="arr">›</div></div>
+    <div class="item" data-g="nav" data-v="saved"><div class="em">⭐</div><div><b>My watchlist</b><span>${G.watch.length ? G.watch.length+' saved' : 'Save products and track the prices you see'}</span></div><div class="arr">›</div></div>
+  </div>
+  <h2>New this year</h2>
+  <div class="chips" style="gap:10px;padding-bottom:12px">${fresh.map(p=>`<div class="pc" style="width:160px;flex:none" data-g="open" data-k="phone" data-v="${p.id}">
+    <div class="im">${imgTag(p,'phone')}</div><div class="bn">${esc(p.b)}</div><b>${esc(p.n)}</b><div class="pr">${mvr(landed(p.usd,'phone'))}<small>official, delivered</small></div></div>`).join('')}</div>`;
+}
+function openTips(){
+  sheet(`<h3>🛡️ Buying used safely</h3><p class="small mute" style="margin:0 0 10px">A few minutes of checking saves a lot of trouble.</p>
+  <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
+    <li><b>Seller feedback</b>: on eBay pick 98%+ positive with many sales. Use <b>eBay Money Back Guarantee</b> items.</li>
+    <li><b>Check it ships to the Maldives</b>, or use a forwarder. Add shipping and 8% GST: use the calculator.</li>
+    <li><b>Battery health</b>: ask for a screenshot (iPhone: Settings → Battery). 85%+ is good.</li>
+    <li><b>Not locked</b>: listing should say "Unlocked" and "Clean IMEI". Avoid "iCloud locked", "FRP locked" or "blacklisted".</li>
+    <li><b>US carrier phones</b>: some are locked to AT&T/Verizon. Choose "Factory unlocked".</li>
+    <li><b>Grade</b>: "Excellent / Very good refurbished" from big sellers is often better than private sellers.</li>
+    <li><b>In Malé (Facebook Marketplace)</b>: meet in public, test calls, camera, Face ID/fingerprint, charging port and both SIMs before paying.</li>
+    <li><b>eSIM-only US iPhones</b> (iPhone 14 and newer) have no SIM tray. Check that Dhiraagu/Ooredoo eSIM suits you.</li>
+  </ol><button class="btn pri big" style="margin-top:16px" data-close>Got it</button>`);
+}
+
+/* ---------- phones ---------- */
+function viewPhones(){
+  const ph = G.phone, n = G.cmp.phone.length;
+  const seg = `<div class="seg">${[['find','✨ Find'],['upgrade','📲 Upgrade'],['browse','📚 Browse'],['compare',`⚖️ Compare${n?` (${n})`:''}`]].map(([v,t])=>`<button class="${ph.view===v?'on':''}" data-g="pview" data-v="${v}">${t}</button>`).join('')}</div>`;
+  if(ph.view==='upgrade') return seg + viewUpgrade();
+  if(ph.view==='browse') return seg + viewBrowse('phone');
+  if(ph.view==='compare') return seg + viewCompare('phone');
+  if(ph.results) return seg + viewPhoneResults();
+  return seg + `
+    <h1>Find your next phone</h1><p class="lead">Three quick questions.</p>
+    <h3>1 · Your budget</h3>
+    ${budgetBox('phone', ph.budget, [3000,5000,8000,12000,18000,25000,35000], 2000, 40000)}
+    <h2 style="font-size:17px">2 · Where do you want to buy?</h2>
+    ${srcTiles(ph.src,'psrc')}
+    <h2 style="font-size:17px">3 · What matters most? <span class="mute small">(pick up to 3)</span></h2>
+    <div class="tiles">${PRIOS.map(x=>`<button class="tile ${ph.prio.includes(x.id)?'on':''}" data-g="prio" data-v="${x.id}"><span class="em">${x.em}</span><b>${x.n}</b></button>`).join('')}</div>
+    <details class="more" ${ph.brand!=='any'?'open':''}><summary>Brand preference</summary>
+      <div class="chips" style="margin-top:10px;flex-wrap:wrap">${[['any','Any brand'],['apple','iPhone'],['android','Any Android'],['Samsung','Samsung'],['Google','Pixel'],['Xiaomi','Xiaomi / Redmi'],['OnePlus','OnePlus']].map(([v,t])=>`<button class="chip ${ph.brand===v?'on':''}" data-g="pbrand" data-v="${v}">${t}</button>`).join('')}</div>
+    </details>
+    <div class="go"><button class="btn pri big" data-g="pfind">Show my matches →</button></div>`;
+}
+function budgetBox(kind, val, presets, min, max){
+  return `<div class="card pad">
+    <div class="bigmoney"><span class="u">MVR</span><input type="number" inputmode="numeric" id="bud_${kind}" value="${val}" step="500"></div>
+    <input type="range" id="budr_${kind}" min="${min}" max="${max}" step="500" value="${Math.min(max,val)}">
+    <div class="pills">${presets.map(v=>`<button class="pill ${val==v?'on':''}" data-g="bpreset" data-k="${kind}" data-v="${v}">${(v/1000)}k</button>`).join('')}</div>
+    <div class="hint">≈ ${usd(val/G.rate)} at MVR ${G.rate}/$</div></div>`;
+}
+function srcTiles(cur, act){
+  return `<div class="tiles two">${[['any','🔎','Best price anywhere','New or used'],['local','🏬','Malé shop / official','New with warranty'],['official','🌐','Order from abroad','Official store, shipped'],['used','🛒','Used on eBay','Cheapest, some risk']]
+    .map(([v,e,t,d])=>`<button class="tile ${cur===v?'on':''}" data-g="${act}" data-v="${v}"><span class="em">${e}</span><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+}
+function recCard(r, kind, extra=''){
+  const p = r.p, w = kind==='phone' ? whyPhone(p, G.phone.prio) : whyLaptop(p, G.laptop.use);
+  const isUsed = kind==='phone' ? (G.phone.src==='used' || (!p.usd) || (G.phone.src==='any' && r.used)) : (G.laptop.src==='used' || !p.usd || (G.laptop.src==='any' && landed(usedUsd(p,'laptop'),'laptop') < (p.usd?landed(p.usd,'laptop'):1e9)));
+  return `<div class="card rec" data-g="open" data-k="${kind}" data-v="${p.id}">
+    <div class="im">${imgTag(p,kind)}</div>
+    <div class="body"><div class="top2"><b>${esc(p.n)}</b><span class="tag good" style="margin:0">${r.match}%</span></div>
+      <div style="font-weight:800;margin-top:2px">${mvr(r.price)} <span class="tiny mute" style="font-weight:600">${isUsed?'used on eBay, delivered':'new, delivered'}</span></div>
+      <ul class="why">${w.w.map(x=>`<li>${esc(x)}</li>`).join('')}${w.n.map(x=>`<li class="neg">${esc(x)}</li>`).join('')}</ul>${extra}</div></div>`;
+}
+function viewPhoneResults(){
+  const ph = G.phone, R = rankPhones({budget:ph.budget, src:ph.src, prio:ph.prio, brand:ph.brand});
+  return `<button class="back" data-g="pback">‹ Change answers</button>
+    <h1>Your top matches</h1><p class="lead">Up to ${mvr(ph.budget)} · ${({any:'new or used',local:'new',official:'ordered from abroad',used:'used on eBay'})[ph.src]} · ${ph.prio.map(k=>PRIOS.find(x=>x.id===k).n.toLowerCase()).join(', ')||'all-round'}</p>
+    ${R.length ? R.slice(0,8).map(r=>recCard(r,'phone')).join('') : `<div class="card empty">Nothing fits that budget. Try raising it, or choose "Used on eBay".</div>`}
+    <div class="note info">Prices include shipping (~$${G.shipPhone}) and 8% GST at MVR ${G.rate}/$. Malé shop prices are often higher; tap a phone to check the shops.</div>`;
+}
+
+/* upgrade flow */
+function viewUpgrade(){
+  const ph = G.phone, my = ph.my && findP(ph.my);
+  if(ph.upStep===0 || !my) return `<h1>Which phone do you have now?</h1><p class="lead">We'll show what you gain by upgrading.</p>
+    <input class="search" id="myq" placeholder="🔍  Search, e.g. iPhone 13, A54, Redmi Note" value="${esc(ph.myq)}"><div class="card list" id="mylist"></div>`;
+  if(ph.upStep===1) return `<button class="back" data-g="upstep" data-v="0">‹ Change phone</button>
+    <div class="card pad row" style="margin:8px 0 6px"><div style="width:52px">${imgTag(my,'phone')}</div><div><div class="tiny mute">Your phone</div><b>${esc(my.n)}</b><div class="tiny mute">${my.y} · updates ${my.upd<YEAR?'<span style="color:var(--bad)">ended '+my.upd+'</span>':'until '+my.upd}</div></div></div>
+    <h2>What do you want to be better?</h2>
+    <div class="tiles">${[['battery','🔋','Battery dies too fast'],['speed','🐢','It feels slow'],['camera','📸','Better photos'],['updates','🛡️','Updates / security'],['big','📺','Bigger screen'],['small','🤏','Smaller & lighter']].map(([v,e,t])=>`<button class="tile ${ph.pains.includes(v)?'on':''}" data-g="pain" data-v="${v}"><span class="em">${e}</span><b>${t}</b></button>`).join('')}</div>
+    <h2>Brand</h2>
+    <div class="tiles three">${[['stay','🤝',`Stay with ${my.b}`],['open','🔀','Open to anything'],['switch','🆕','Try a different brand']].map(([v,e,t])=>`<button class="tile ${ph.stay===v?'on':''}" data-g="ustay" data-v="${v}"><span class="em">${e}</span><b>${t}</b></button>`).join('')}</div>
+    <h2>Budget</h2>${budgetBox('up', ph.upBudget, [4000,7000,10000,15000,20000,30000], 2000, 40000)}
+    <div style="margin-top:12px">${srcTiles(ph.upSrc,'usrc')}</div>
+    <div class="go"><button class="btn pri big" data-g="upstep" data-v="2">Show my upgrades →</button></div>`;
+  // results
+  const prio = ph.pains.length ? ph.pains : ['speed','camera','battery'];
+  const base = {budget:ph.upBudget, src:ph.upSrc, prio, brand:'any', exclude:my.id};
+  const better = r => avg3(r.p) >= avg3(my)+4 || prio.some(k=>pMetric(r.p,k) >= pMetric(my,k)+8);
+  const same = rankPhones({...base, sameBrand:my.b}).filter(better);
+  const diff = rankPhones({...base, mustDiffBrand:my.b}).filter(better);
+  const used = rankPhones({...base, src:'used'}).filter(better);
+  const picks = [];
+  const add = (r, label) => { if(r && !picks.some(x=>x.r.p.id===r.p.id)) picks.push({r,label}); };
+  if(ph.stay!=='switch') add(same[0], `Best ${my.b} upgrade`);
+  if(ph.stay!=='stay') add(diff[0], 'Best if you switch brand');
+  add((ph.stay==='stay'?used.filter(r=>r.p.b===my.b):ph.stay==='switch'?used.filter(r=>r.p.b!==my.b):used)[0], 'Best value (used)');
+  const rest = (ph.stay==='stay'?same:ph.stay==='switch'?diff:[...same,...diff].sort((a,b)=>b.q-a.q)).filter(r=>!picks.some(x=>x.r.p.id===r.p.id)).slice(0,3);
+  const card = (r,label) => {
+    const d = diffLines(my, r.p), sw = switchNotes(my, r.p);
+    return `<div class="card pad" style="margin-bottom:12px">
+      ${label?`<span class="tag info" style="margin:0 0 8px">${label}</span>`:''}
+      <div class="row" data-g="open" data-k="phone" data-v="${r.p.id}" style="cursor:pointer"><div style="width:70px;height:84px;display:grid;place-items:center">${imgTag(r.p,'phone')}</div>
+        <div style="flex:1"><b style="font-size:17px">${esc(r.p.n)}</b><div style="font-weight:800">${mvr(r.price)}</div><div class="tiny mute">${!r.p.usd||ph.upSrc==='used'||(ph.upSrc==='any'&&r.used)?'used on eBay, delivered':'new, delivered'}</div></div><div class="mute">›</div></div>
+      <div class="diff">${d.map(([c,i,t])=>`<div class="${c}"><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div>
+      <details class="more" style="margin-top:10px"><summary>What changes if you switch${my.b===r.p.b?'':` from ${esc(my.b)}`}</summary>
+        <div class="diff">${sw.map(([i,t])=>`<div><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div></details>
+    </div>`;
+  };
+  return `<button class="back" data-g="upstep" data-v="1">‹ Change answers</button>
+    <h1>Upgrades from your ${esc(my.n)}</h1>
+    <p class="lead">Your phone sells for about <b>${mvr((usedUsd(my)||40)*G.rate)}</b> used, which you could put towards the new one.</p>
+    ${picks.length ? picks.map(x=>card(x.r,x.label)).join('') : `<div class="card empty">No clear upgrade in this budget. Try a higher budget or "Used on eBay".</div>`}
+    ${rest.length ? `<h2>Also worth a look</h2>${rest.map(r=>card(r,'')).join('')}` : ''}`;
+}
+function renderMyList(){
+  const el = $('#mylist'); if(!el) return;
+  const q = (G.phone.myq||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const list = PHONES.filter(p=>!q || (p.b+' '+p.n).toLowerCase().includes(q)).sort((a,b)=>a.b.localeCompare(b.b) || (b.y*12+b.m)-(a.y*12+a.m));
+  el.innerHTML = list.slice(0,60).map(p=>`<div class="item" data-g="pickmy" data-v="${p.id}"><div style="width:40px;height:48px;display:grid;place-items:center;flex:none">${imgTag(p,'phone')}</div><div><b>${esc(p.n)}</b><span>${esc(p.b)} · ${p.y}</span></div><div class="arr">›</div></div>`).join('')
+    || '<div class="empty">Not in the list yet. Pick the closest model.</div>';
+}
+
+/* browse (phones & laptops) */
+function viewBrowse(kind){
+  const st = G[kind], list0 = kind==='phone' ? PHONES : LAPTOPS;
+  const brands = ['All', ...new Set(list0.map(p=>p.b))];
+  const q = (st.q||'').toLowerCase();
+  let list = list0.filter(p=>(st.fb==='All'||p.b===st.fb) && (!q || (p.b+' '+p.n).toLowerCase().includes(q)));
+  const pr = p => priceLabel(p,kind).v ?? 1e9;
+  const sorts = kind==='phone' ? {new:(a,b)=>(b.y*12+(b.m||6))-(a.y*12+(a.m||6)), low:(a,b)=>pr(a)-pr(b), high:(a,b)=>pr(b)-pr(a), cam:(a,b)=>b.cam-a.cam, bat:(a,b)=>b.bat-a.bat, perf:(a,b)=>b.perf-a.perf}
+    : {new:(a,b)=>b.y-a.y, low:(a,b)=>pr(a)-pr(b), high:(a,b)=>pr(b)-pr(a), perf:(a,b)=>b.cpu-a.cpu, gpu:(a,b)=>b.gpu-a.gpu, bat:(a,b)=>b.hrs-a.hrs};
+  list.sort(sorts[st.sort] || sorts.new);
+  const opts = kind==='phone' ? [['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['cam','Best camera'],['bat','Best battery'],['perf','Fastest']]
+    : [['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['perf','Fastest'],['gpu','Best for gaming'],['bat','Longest battery']];
+  return `<input class="search" id="bq_${kind}" placeholder="🔍  Search ${kind==='phone'?'phones':'laptops'}" value="${esc(st.q)}">
+    <div class="chips">${brands.map(b=>`<button class="chip ${st.fb===b?'on':''}" data-g="fb" data-k="${kind}" data-v="${esc(b)}">${esc(b)}</button>`).join('')}</div>
+    <div class="row" style="margin:4px 0 12px"><span class="small mute grow">${list.length} ${kind}s</span><select id="sort_${kind}" style="width:auto;padding:8px 12px">${opts.map(([v,t])=>`<option value="${v}" ${st.sort===v?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="pgrid">${list.map(p=>gridCard(p,kind)).join('')}</div>`;
+}
+function gridCard(p, kind){
+  const pl = priceLabel(p,kind), on = G.cmp[kind].includes(p.id);
+  return `<div class="pc" data-g="open" data-k="${kind}" data-v="${p.id}">
+    <button class="cmpbtn ${on?'on':''}" data-g="tcmp" data-k="${kind}" data-v="${p.id}" title="Compare">⚖️</button>
+    <div class="im">${imgTag(p,kind)}</div><div class="bn">${esc(p.b)} · ${p.y}</div><b>${esc(p.n)}</b>
+    <div class="pr">${pl.v?mvr(pl.v):'—'}<small>${pl.s}</small></div></div>`;
+}
+
+/* compare */
+function viewCompare(kind){
+  const ids = G.cmp[kind], items = ids.map(id=>getItem(kind,id)).filter(Boolean);
+  if(!items.length) return `<div class="card empty">Nothing to compare yet.<br><br>Tap ⚖️ on any ${kind} while browsing (up to 3).<br><br><button class="btn pri" data-g="${kind==='phone'?'pview':'lview'}" data-v="browse">Browse ${kind}s</button></div>`;
+  const rows = kind==='phone' ? [
+    ['Official', p=>p.usd?mvr(landed(p.usd,'phone')):'Not sold new', p=>p.usd?-landed(p.usd,'phone'):null],
+    ['Used (eBay)', p=>{ const u=usedUsd(p); return u?mvr(landed(u,'phone')):'—'; }, p=>{ const u=usedUsd(p); return u?-u:null; }],
+    ['Released', p=>p.y, null], ['Screen', p=>p.scr+'"', null], ['Weight', p=>p.w+' g', p=>-p.w],
+    ['Speed', p=>p.perf, p=>p.perf], ['Camera', p=>p.cam, p=>p.cam], ['Battery', p=>p.bat, p=>p.bat],
+    ['Charging', p=>p.chg+'W', p=>p.chg], ['Refresh', p=>p.hz+'Hz', p=>p.hz], ['Updates until', p=>p.upd, p=>p.upd],
+    ['Extras', p=>[p.fold&&'Foldable',p.pen&&'S Pen'].filter(Boolean).join(', ')||'—', null],
+  ] : [
+    ['Official', p=>p.usd?mvr(landed(p.usd,'laptop')):'Not sold new', p=>p.usd?-landed(p.usd,'laptop'):null],
+    ['Used (eBay)', p=>{ const u=usedUsd(p,'laptop'); return u?mvr(landed(u,'laptop')):'—'; }, p=>{ const u=usedUsd(p,'laptop'); return u?-u:null; }],
+    ['System', p=>({mac:'macOS',win:'Windows',chrome:'ChromeOS'})[p.os], null], ['Screen', p=>p.scr+'"', null], ['Weight', p=>p.kg+' kg', p=>-p.kg],
+    ['Processor', p=>p.cpu, p=>p.cpu], ['Graphics', p=>p.gpu, p=>p.gpu], ['RAM', p=>p.ram+'GB', p=>p.ram], ['Storage', p=>p.ssd>=1000?p.ssd/1000+'TB':p.ssd+'GB', p=>p.ssd], ['Battery', p=>'~'+p.hrs+' hrs', p=>p.hrs],
+  ];
+  return `<div class="card pad"><div class="cmpwrap"><table class="cmp">
+    <thead><tr><td></td>${items.map(p=>`<td><div data-g="open" data-k="${kind}" data-v="${p.id}" style="cursor:pointer">${imgTag(p,kind).replace('<img','<img style="height:90px"')}<div style="font-weight:700;margin-top:6px">${esc(p.n)}</div></div><button class="btn sm link" data-g="tcmp" data-k="${kind}" data-v="${p.id}">Remove</button></td>`).join('')}</tr></thead>
+    <tbody>${rows.map(([h,f,sc])=>{ const vals = sc?items.map(sc):[]; const best = sc? Math.max(...vals.filter(v=>v!=null)) : null;
+      return `<tr><th>${h}</th>${items.map((p,i)=>`<td class="${sc && items.length>1 && vals[i]===best?'win':''}">${f(p)}</td>`).join('')}</tr>`; }).join('')}</tbody>
+  </table></div></div>
+  ${kind==='phone'&&items.length>=2 ? `<div class="card pad" style="margin-top:12px"><h3>Switching between these</h3><div class="diff">${switchNotes(items[0],items[1]).map(([i,t])=>`<div><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div></div>`:''}
+  ${items.length<3?`<button class="btn full" style="margin-top:12px" data-g="${kind==='phone'?'pview':'lview'}" data-v="browse">＋ Add another</button>`:''}`;
+}
+
+/* ---------- laptops ---------- */
+function viewLaptops(){
+  const lp = G.laptop, n = G.cmp.laptop.length;
+  const seg = `<div class="seg">${[['find','✨ Find'],['browse','📚 Browse'],['compare',`⚖️ Compare${n?` (${n})`:''}`]].map(([v,t])=>`<button class="${lp.view===v?'on':''}" data-g="lview" data-v="${v}">${t}</button>`).join('')}</div>`;
+  if(lp.view==='browse') return seg + viewBrowse('laptop');
+  if(lp.view==='compare') return seg + viewCompare('laptop');
+  if(lp.results){
+    const R = rankLaptops(lp);
+    return seg + `<button class="back" data-g="lback">‹ Change answers</button><h1>Your top matches</h1>
+      <p class="lead">Up to ${mvr(lp.budget)} · ${LUSES.find(u=>u.id===lp.use).n.toLowerCase()}</p>
+      ${R.length ? R.slice(0,8).map(r=>recCard(r,'laptop')).join('') : `<div class="card empty">Nothing fits. Try a higher budget or "Used on eBay".</div>`}
+      <div class="note info">Laptop prices vary a lot by configuration. Shown: base model, incl. ~$${G.shipLaptop} shipping and 8% GST.</div>`;
+  }
+  return seg + `<h1>Find your laptop</h1><p class="lead">Tell us how you'll use it.</p>
+    <h3>1 · What's it for?</h3>
+    <div class="tiles">${LUSES.map(u=>`<button class="tile ${lp.use===u.id?'on':''}" data-g="luse" data-v="${u.id}"><span class="em">${u.em}</span><b>${u.n}</b></button>`).join('')}</div>
+    <h2 style="font-size:17px">2 · Budget</h2>${budgetBox('laptop', lp.budget, [6000,9000,12000,16000,20000,28000,40000], 4000, 50000)}
+    <h2 style="font-size:17px">3 · Where to buy</h2>${srcTiles(lp.src,'lsrc')}
+    <details class="more" ${lp.size!=='any'||lp.os!=='any'?'open':''}><summary>Size and system</summary>
+      <label class="f">Size</label><div class="chips" style="flex-wrap:wrap">${[['any','No preference'],['light','Light & thin'],['big','Big screen']].map(([v,t])=>`<button class="chip ${lp.size===v?'on':''}" data-g="lsize" data-v="${v}">${t}</button>`).join('')}</div>
+      <label class="f">System</label><div class="chips" style="flex-wrap:wrap">${[['any','Any'],['mac','Mac'],['win','Windows'],['chrome','Chromebook']].map(([v,t])=>`<button class="chip ${lp.os===v?'on':''}" data-g="los" data-v="${v}">${t}</button>`).join('')}</div>
+    </details>
+    <div class="go"><button class="btn pri big" data-g="lfind">Show my matches →</button></div>`;
+}
+
+/* ---------- detail ---------- */
+function viewDetail(){
+  const {kind, id} = G.detail, p = getItem(kind,id); if(!p){ G.detail=null; return viewHome(); }
+  const isP = kind==='phone', u = usedUsd(p,kind), w = G.watch.some(x=>x.kind===kind && x.id===id), c = G.cmp[kind].includes(id);
+  const q = p.n.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  const my = isP && G.phone.my && G.phone.my!==id ? findP(G.phone.my) : null;
+  const off = OFFICIAL[p.b] && isP ? OFFICIAL[p.b] : OFFICIAL_LAPTOP[p.b] || gsearch(p.b+' official store');
+  const tags = isP ? [p.fold&&'Foldable', p.pen&&'S Pen', p.hz>=120&&`${p.hz}Hz screen`, `${p.scr}"`, `${p.chg}W charging`, p.upd-YEAR>=6&&`Updates to ${p.upd}`].filter(Boolean)
+    : [({mac:'macOS',win:'Windows',chrome:'ChromeOS'})[p.os], `${p.scr}"`, `${p.kg} kg`, `${p.ram}GB RAM`, `~${p.hrs} hrs battery`];
+  const pros = [], cons = [];
+  if(isP){
+    if(p.perf>=90) pros.push('Top-tier speed'); if(p.cam>=90) pros.push('Excellent camera'); if(p.bat>=88) pros.push('Great battery life');
+    if(p.upd-YEAR>=6) pros.push('Long software support'); if(p.chg>=60) pros.push('Very fast charging'); if(p.w<=175) pros.push('Light in the hand'); if(p.pen) pros.push('Built-in S Pen'); if(p.fold) pros.push('Folds out to a big screen');
+    if(p.hz<=60) cons.push('60Hz screen (less smooth)'); if(p.bat<65) cons.push('Weak battery'); if(p.chg<=20) cons.push('Slow charging'); if(p.w>=225) cons.push('Heavy');
+    if(p.upd<=YEAR+1) cons.push(p.upd<YEAR?'No more updates':'Updates end soon'); if(p.cam<60) cons.push('Basic camera'); if(p.b==='Google') cons.push('No official sales/service in Maldives');
+  } else {
+    if(p.cpu>=85) pros.push('Very fast'); if(p.gpu>=70) pros.push('Handles modern games'); if(p.hrs>=15) pros.push('All-day battery'); if(p.kg<=1.35) pros.push('Light to carry'); if(p.ram>=32) pros.push('Lots of RAM');
+    if(p.ram<=8) cons.push('Only 8GB RAM'); if(p.hrs<=6) cons.push('Short battery life'); if(p.kg>=2.1) cons.push('Heavy'); if(p.os==='mac') cons.push('Limited PC game support'); if(p.ssd<=256) cons.push('Small storage');
+  }
+  if(!pros.length) pros.push('Solid all-rounder for the price'); if(!cons.length) cons.push('Nothing major');
+  const bars = isP ? [['Speed',p.perf],['Camera',p.cam],['Battery',p.bat]] : [['Processor',p.cpu],['Graphics',p.gpu],['Battery',lMetric(p,'hrs')],['Portability',lMetric(p,'kg')]];
+  return `<button class="back" data-g="close">‹ Back</button>
+  <div class="card dhero"><div class="im">${imgTag(p,kind)}</div>
+    <div class="mute small" style="margin-top:8px">${esc(p.b)} · ${p.y}</div><h1>${esc(p.n)}</h1>
+    <div>${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:14px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${w?'★ Watching':'☆ Watch'}</button>
+      <button class="btn sm ${c?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">⚖️ ${c?'In compare':'Compare'}</button>
+      ${my?`<button class="btn sm" data-g="vsmine" data-v="${id}">📲 vs my ${esc(my.n)}</button>`:''}
+    </div></div>
+
+  <h2>Where to buy</h2>
+  <div class="sources">
+    <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p"><small>prices vary</small>Check</div></div>
+      <div class="small mute" style="margin-top:6px">Shops don't publish prices online. These open each shop's page or a search.</div>
+      <div class="acts">${isP?`<a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:dhiraagu.com.mv '+q)}">Dhiraagu</a><a class="btn sm" target="_blank" rel="noopener" href="${gsearch('site:ooredoo.mv '+q)}">Ooredoo</a>`:''}
+        <a class="btn sm" target="_blank" rel="noopener" href="${gsearch(q+' price Maldives MVR')}">Malé shops</a>
+        <a class="btn sm" target="_blank" rel="noopener" href="${fbm(q)}">Facebook Marketplace</a></div>
+      ${isP && SERVICE[p.b] ? `<div class="note info">🛠️ ${esc(SERVICE[p.b])}</div>` : isP ? `<div class="note info">🛠️ ${esc(SERVICE.default)}</div>` : ''}
+    </div>
+    <div class="card src"><div class="h"><span class="em">🌐</span><b>Official store</b><div class="p">${p.usd?`<small>${usd(p.usd)}${p.ap?' approx':''} · delivered</small>${mvr(landed(p.usd,kind))}`:'<small>no longer sold new</small>—'}</div></div>
+      ${p.usd?`<div class="small mute" style="margin-top:6px">${usd(p.usd)} = ${mvr(p.usd*G.rate)}, plus ~$${ship(kind)} shipping and 8% GST.${p.ap?' This brand isn\'t sold officially in the US, so the price is approximate.':''}</div>`:''}
+      <div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="${off}">Official site ↗</a>${p.usd?`<button class="btn sm" data-g="calc" data-u="${p.usd}" data-k="${kind}">🧮 Exact import cost</button>`:''}</div></div>
+    <div class="card src"><div class="h"><span class="em">🛒</span><b>eBay</b><div class="p">${u?`<small>used ≈ ${usd(u)} · delivered</small>${mvr(landed(u,kind))}`:'<small>too new for used deals</small>New only'}</div></div>
+      <div class="acts"><a class="btn sm ink" target="_blank" rel="noopener" href="${ebayLink(q+(isP?' unlocked':''),'used',kind, u?u*0.6:0, u?u*1.5:0)}">Used on eBay ↗</a>
+        <a class="btn sm" target="_blank" rel="noopener" href="${ebayLink(q+(isP?' unlocked':''),'new',kind)}">New on eBay ↗</a>${u?`<button class="btn sm" data-g="calc" data-u="${u}" data-k="${kind}">🧮 Import cost</button>`:''}</div>
+      ${isP?`<div class="tiny mute" style="margin-top:8px">Tip: look for "Factory unlocked", clean IMEI and battery health 85%+. <a href="#" data-g="tips">Checklist</a></div>`:''}</div>
+  </div>
+
+  <h2>How good is it?</h2>
+  <div class="card pad"><div class="bars">${bars.map(([t,v])=>`<div class="barrow"><span>${t}</span><div class="t"><i style="width:${v}%"></i></div><b>${Math.round(v)}</b></div>`).join('')}</div>
+    <div class="proscons" style="margin-top:14px"><div><b class="up">👍 Good</b><ul>${pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b class="down">👎 Not so good</b><ul>${cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="tiny mute" style="margin-top:10px">Scores are relative ratings out of 100 across all models in Bazaaru.</div></div>
+  ${my?`<div id="vsmine"></div>`:''}`;
+}
+function vsMine(id){
+  const my = findP(G.phone.my), p = findP(id), el = $('#vsmine'); if(!el) return;
+  el.innerHTML = `<h2>Compared with your ${esc(my.n)}</h2><div class="card pad"><div class="diff">${diffLines(my,p).map(([c,i,t])=>`<div class="${c}"><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div>
+    <h3 style="margin-top:14px">If you switch</h3><div class="diff">${switchNotes(my,p).map(([i,t])=>`<div><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div></div>`;
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- calculator ---------- */
+function viewCalc(){
+  const c = G.calc;
+  return `<button class="back" data-g="closecalc">‹ Back</button>
+  <h1>Import cost calculator</h1><p class="lead">What it really costs to bring something into the Maldives.</p>
+  <div class="card pad calc">
+    <div class="rowf"><div><label class="f" style="margin-top:0">Item price (USD)</label><input class="field" type="number" inputmode="decimal" id="c_price" value="${c.price||''}" placeholder="e.g. 699"></div>
+      <div><label class="f" style="margin-top:0">Shipping / forwarder (USD)</label><input class="field" type="number" inputmode="decimal" id="c_ship" value="${c.ship??''}"></div></div>
+    <div class="rowf"><div><label class="f">Exchange rate (MVR per $)</label><input class="field" type="number" step="0.01" id="c_rate" value="${c.rate}"></div>
+      <div><label class="f">Customs duty %</label><input class="field" type="number" step="1" id="c_duty" value="${c.duty}"></div></div>
+    <label class="switch" style="border:0;padding-bottom:0"><span>Add 8% GST</span><input type="checkbox" id="c_gst" ${c.gst?'checked':''}></label>
+    <label class="f">Malé shop price, to compare (MVR, optional)</label><input class="field" type="number" inputmode="numeric" id="c_local" value="${c.local||''}" placeholder="e.g. 15999">
+    <div class="res" id="c_res"></div>
+    <div class="tiny mute" style="margin-top:10px">Customs works on CIF (item + shipping + insurance), then GST on top. Phones and laptops are often 0% duty; other electronics can be 5 to 10%. Small personal parcels may clear without tax. Check with Maldives Customs for big purchases. Rate: official is about 15.42, but many people pay more when buying dollars.</div>
+  </div>`;
+}
+function calcUpdate(){
+  const c = G.calc; if(!c) return;
+  const v = id => parseFloat($('#'+id)?.value);
+  c.price = v('c_price')||0; c.ship = isNaN(v('c_ship'))?0:v('c_ship'); c.rate = v('c_rate')||G.rate; c.duty = isNaN(v('c_duty'))?0:v('c_duty'); c.gst = $('#c_gst').checked; c.local = v('c_local')||0;
+  gsave();
+  const cif = (c.price + c.ship) * c.rate, duty = cif*c.duty/100, gst = c.gst ? (cif+duty)*0.08 : 0, tot = cif+duty+gst;
+  const line = (a,b)=>`<div class="line"><span>${a}</span><b>${b}</b></div>`;
+  let cmp = '';
+  if(c.local && c.price){ const d = c.local - tot; cmp = `<div class="note ${d>0?'good':'warn'}" style="margin-top:12px">${d>0?`Importing saves about <b>${mvr(d)}</b> (${Math.round(d/c.local*100)}%) vs the Malé shop, before any warranty difference.`:`The Malé shop is cheaper by about <b>${mvr(-d)}</b>, and comes with local warranty.`}</div>`; }
+  $('#c_res').innerHTML = c.price ? `<div class="small mute">Total landed cost</div><div class="big">${mvr(tot)}</div>
+    ${line('Item', mvr(c.price*c.rate))}${line('Shipping', mvr(c.ship*c.rate))}${line(`Duty (${c.duty}%)`, mvr(duty))}${line('GST (8%)', mvr(gst))}${cmp}` : '<div class="small mute">Enter a price to see the total.</div>';
+}
+
+/* ---------- saved ---------- */
+function viewSaved(){
+  const sv = G.savedView;
+  const seg = `<div class="seg">${[['watch',`⭐ Watchlist (${G.watch.length})`],['pcs',`🖥️ PC builds (${S.saved.length})`]].map(([v,t])=>`<button class="${sv===v?'on':''}" data-g="sview" data-v="${v}">${t}</button>`).join('')}</div>`;
+  if(sv==='pcs') return seg + (S.saved.length ? S.saved.map((s,i)=>{ const q=partsOf(s.build); return `<div class="card sv"><b>${esc(s.name)}<div class="small mute">${q.cpu?esc(shortCpu(q.cpu)):''} · ${q.gpu?esc(shortGpu(q.gpu)):''}</div></b><button class="btn sm" data-g="openpc" data-v="${i}">Open</button></div>`; }).join('') : `<div class="card empty">No saved PC builds yet.<br><br><button class="btn pri" data-g="nav" data-v="pc">Build a PC</button></div>`);
+  if(!G.watch.length) return seg + `<div class="card empty">Your watchlist is empty.<br><br>Tap <b>☆ Watch</b> on any phone or laptop to keep it here, and note the prices you see in shops or online.<br><br><button class="btn pri" data-g="nav" data-v="phones">Browse phones</button></div>`;
+  return seg + G.watch.map((w,i)=>{
+    const p = getItem(w.kind,w.id); if(!p) return '';
+    const low = w.notes.length ? Math.min(...w.notes.map(n=>n.price)) : null;
+    const pl = priceLabel(p,w.kind);
+    return `<div class="card wl"><div class="h" data-g="open" data-k="${w.kind}" data-v="${p.id}" style="cursor:pointer">${imgTag(p,w.kind)}<div style="flex:1"><b>${esc(p.n)}</b><div class="tiny mute">Estimate ${pl.v?mvr(pl.v):'—'} ${pl.s}</div>${low?`<div class="small" style="color:var(--good);font-weight:700">Lowest you've seen: ${mvr(low)}</div>`:''}</div><span class="mute">›</span></div>
+      ${w.notes.length?`<div class="pricelog">${w.notes.slice().reverse().map(n=>`<div><span>${esc(n.where||'—')} <span class="tiny mute">${new Date(n.date).toLocaleDateString()}</span></span><b>${mvr(n.price)}</b></div>`).join('')}</div>`:''}
+      ${V.open===i?`<div class="form" style="grid-template-columns:1fr 1fr"><input type="number" inputmode="numeric" id="wn_price" placeholder="Price (MVR)"><input type="text" id="wn_where" placeholder="Where? e.g. shop name, eBay"><div class="formacts"><button class="btn pri sm" data-g="wnsave" data-v="${i}">Save price</button><button class="btn sm link" data-g="wnclose">Cancel</button></div></div>`
+        :`<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" data-g="wnopen" data-v="${i}">＋ Note a price</button><button class="btn sm link" data-g="wdel" data-v="${i}">Remove</button></div>`}</div>`;
+  }).join('');
+}
+
+/* ---------- settings / theme / sheet ---------- */
+function sheet(html){
+  const d = document.createElement('div'); d.className='sheet'; d.innerHTML = `<div class="in">${html}</div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
+  d.addEventListener('click', e=>{ const t=e.target.closest('[data-g]'); if(t){ d.remove(); onG(t,e); } });
+  return d;
+}
+function resolvedTheme(){ return G.theme==='auto' ? (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : G.theme; }
+function applyTheme(){
+  const t = resolvedTheme(); document.documentElement.dataset.theme = t;
+  $('#themeColor').setAttribute('content', t==='dark'?'#0b0f17':'#f4f6fa'); $('#themeBtn').textContent = t==='dark'?'☀️':'🌙';
+}
+function openPrefs(){
+  const d = sheet(`<h3>Settings</h3>
+    <label class="f">Appearance</label>
+    <div class="seg" style="position:static;margin:0">${[['auto','Auto'],['light','☀️ Light'],['dark','🌙 Dark']].map(([v,t])=>`<button class="${G.theme===v?'on':''}" data-theme-set="${v}">${t}</button>`).join('')}</div>
+    <label class="f">Dollar rate (MVR per $1)</label>
+    <input class="field" type="number" step="0.01" id="p_rate" value="${G.rate}">
+    <div class="pills" style="justify-content:flex-start"><button class="pill" data-rate="15.42">Official 15.42</button><button class="pill" data-rate="18.5">Bank card ~18.5</button><button class="pill" data-rate="20">Market ~20</button></div>
+    <div class="row" style="margin-top:4px"><div class="grow"><label class="f">Phone shipping ($)</label><input class="field" type="number" id="p_sp" value="${G.shipPhone}"></div><div class="grow"><label class="f">Laptop shipping ($)</label><input class="field" type="number" id="p_sl" value="${G.shipLaptop}"></div></div>
+    <label class="f">eBay site</label>
+    <select id="p_site">${Object.entries(SITES).map(([k,v])=>`<option value="${k}" ${S.site===k?'selected':''}>${v.n}</option>`).join('')}</select>
+    <div style="height:8px"></div>
+    <label class="switch"><span>Buy It Now only<div class="tiny mute">Hide eBay auctions</div></span><input type="checkbox" id="p_bin" ${S.bin?'checked':''}></label>
+    <label class="switch"><span>Sellers worldwide<div class="tiny mute">Include items from other countries</div></span><input type="checkbox" id="p_world" ${S.world?'checked':''}></label>
+    <button class="btn pri big" style="margin-top:14px" data-close>Done</button>`);
+  d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ G.theme=b.dataset.themeSet; gsave(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x=>x.classList.toggle('on',x===b)); });
+  d.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{ d.querySelector('#p_rate').value=b.dataset.rate; G.rate=+b.dataset.rate; gsave(); });
+  d.querySelector('#p_rate').onchange = e=>{ G.rate = parseFloat(e.target.value)||15.42; gsave(); };
+  d.querySelector('#p_sp').onchange = e=>{ G.shipPhone = Math.max(0,+e.target.value||0); gsave(); };
+  d.querySelector('#p_sl').onchange = e=>{ G.shipLaptop = Math.max(0,+e.target.value||0); gsave(); };
+  d.querySelector('#p_site').onchange = e=>{ S.site=e.target.value; save(); };
+  d.querySelector('#p_bin').onchange = e=>{ S.bin=e.target.checked; save(); };
+  d.querySelector('#p_world').onchange = e=>{ S.world=e.target.checked; save(); };
+  const obs = new MutationObserver(()=>{ if(!document.body.contains(d)){ obs.disconnect(); if(G.tab==='pc' && S.build) rebuild(); route(); } });
+  obs.observe(document.body,{childList:true});
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+function toggle(arr, v, max){ const i = arr.indexOf(v); if(i>=0) arr.splice(i,1); else { arr.push(v); if(max && arr.length>max) arr.shift(); } }
+function onG(el, e){
+  const a = el.dataset.g, v = el.dataset.v, k = el.dataset.k;
+  if(el.tagName==='A' && a!=='tips') return;
+  if(e && el.tagName==='A') e.preventDefault();
+  const ph = G.phone, lp = G.laptop;
+  switch(a){
+    case 'nav': nav(v); return;
+    case 'upgrade': G.tab='phones'; ph.view='upgrade'; ph.upStep = ph.my?1:0; G.detail=null; break;
+    case 'calc': G.calc = {price:el.dataset.u?Math.round(+el.dataset.u):'', ship:el.dataset.k?ship(el.dataset.k):30, rate:G.rate, duty:G.duty, gst:true, local:''}; gsave(); route(); calcUpdate(); window.scrollTo({top:0}); return;
+    case 'closecalc': G.calc=null; break;
+    case 'tips': openTips(); return;
+    case 'pview': ph.view=v; if(v==='upgrade' && ph.my && ph.upStep===0) ph.upStep=1; G.detail=null; break;
+    case 'lview': lp.view=v; G.detail=null; break;
+    case 'psrc': ph.src=v; gsave(); document.querySelectorAll('[data-g=psrc]').forEach(t=>t.classList.toggle('on',t===el)); return;
+    case 'usrc': ph.upSrc=v; gsave(); document.querySelectorAll('[data-g=usrc]').forEach(t=>t.classList.toggle('on',t===el)); return;
+    case 'lsrc': lp.src=v; gsave(); document.querySelectorAll('[data-g=lsrc]').forEach(t=>t.classList.toggle('on',t===el)); return;
+    case 'prio': toggle(ph.prio, v, 3); gsave(); document.querySelectorAll('[data-g=prio]').forEach(t=>t.classList.toggle('on', ph.prio.includes(t.dataset.v))); return;
+    case 'pbrand': ph.brand=v; break;
+    case 'bpreset': { const key = k==='phone'?['phone','budget']:k==='up'?['phone','upBudget']:['laptop','budget']; G[key[0]][key[1]]=+v; break; }
+    case 'pfind': ph.results=true; break;
+    case 'pback': ph.results=false; break;
+    case 'pickmy': ph.my=v; ph.upStep=1; break;
+    case 'upstep': ph.upStep=+v; break;
+    case 'pain': toggle(ph.pains, v); gsave(); el.classList.toggle('on'); return;
+    case 'ustay': ph.stay=v; gsave(); document.querySelectorAll('[data-g=ustay]').forEach(t=>t.classList.toggle('on',t===el)); return;
+    case 'luse': lp.use=v; gsave(); document.querySelectorAll('[data-g=luse]').forEach(t=>t.classList.toggle('on',t===el)); return;
+    case 'lsize': lp.size=v; break;
+    case 'los': lp.os=v; break;
+    case 'lfind': lp.results=true; break;
+    case 'lback': lp.results=false; break;
+    case 'fb': G[k].fb=v; break;
+    case 'open': G.detail={kind:k,id:v}; G.calc=null; gsave(); route(); window.scrollTo({top:0}); return;
+    case 'close': G.detail=null; break;
+    case 'tcmp': { e&&e.stopPropagation(); const arr=G.cmp[k]; if(arr.includes(v)) arr.splice(arr.indexOf(v),1); else { if(arr.length>=3){ toast('Compare up to 3 at a time'); return; } arr.push(v); toast('Added to compare'); } break; }
+    case 'gocmp': G[k].view='compare'; G.detail=null; break;
+    case 'twatch': { const i=G.watch.findIndex(x=>x.kind===k&&x.id===v); if(i>=0){ G.watch.splice(i,1); toast('Removed from watchlist'); } else { G.watch.unshift({kind:k,id:v,notes:[],added:Date.now()}); toast('Added to watchlist ★'); } break; }
+    case 'vsmine': vsMine(v); return;
+    case 'sview': G.savedView=v; break;
+    case 'wnopen': V.open=+v; break;
+    case 'wnclose': V.open=null; break;
+    case 'wnsave': { const price=parseFloat($('#wn_price').value); if(!(price>0)) return toast('Enter the price'); G.watch[+v].notes.push({price, where:$('#wn_where').value.trim(), date:Date.now()}); V.open=null; toast('Price noted'); break; }
+    case 'wdel': G.watch.splice(+v,1); break;
+    case 'openpc': { const s=S.saved[+v]; S.build=structuredClone(s.build); S.listings=structuredClone(s.listings||{}); S.step='result'; S.tab='parts'; save(); nav('pc'); return; }
+    default: return;
+  }
+  gsave(); route();
+  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc'].includes(a)) window.scrollTo({top:0});
+}
+app.addEventListener('click', e=>{ if(G.tab==='pc') return; const el = e.target.closest('[data-g]'); if(el) onG(el,e); });
+$('#cmpbar').addEventListener('click', e=>{ const el=e.target.closest('[data-g]'); if(el) onG(el,e); });
+$('#nav').addEventListener('click', e=>{ const b=e.target.closest('[data-nav]'); if(b) nav(b.dataset.nav); });
+$('#home').onclick = ()=> nav('home');
+$('#settingsBtn').onclick = openPrefs;
+$('#themeBtn').onclick = ()=>{ G.theme = resolvedTheme()==='dark' ? 'light' : 'dark'; gsave(); applyTheme(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>{ if(G.theme==='auto') applyTheme(); });
+app.addEventListener('input', e=>{
+  if(G.tab==='pc') return;
+  const id = e.target.id, val = e.target.value;
+  const bud = id.match(/^bud(r?)_(phone|up|laptop)$/);
+  if(bud){ const key = bud[2]==='phone'?['phone','budget']:bud[2]==='up'?['phone','upBudget']:['laptop','budget'];
+    G[key[0]][key[1]] = Math.max(0, +val||0); gsave();
+    const other = bud[1] ? $('#bud_'+bud[2]) : $('#budr_'+bud[2]); if(other) other.value = G[key[0]][key[1]];
+    const box = e.target.closest('.card'); box.querySelectorAll('.pill').forEach(p=>p.classList.toggle('on', +p.dataset.v===G[key[0]][key[1]]));
+    box.querySelector('.hint').textContent = `≈ ${usd(G[key[0]][key[1]]/G.rate)} at MVR ${G.rate}/$`; return; }
+  if(id==='myq'){ G.phone.myq=val; gsave(); renderMyList(); return; }
+  const bq = id.match(/^bq_(phone|laptop)$/);
+  if(bq){ G[bq[1]].q = val; gsave(); const pos=e.target.selectionStart; route(); const s=$('#'+id); s.focus(); s.setSelectionRange(pos,pos); return; }
+  if(id.startsWith('c_')) calcUpdate();
+});
+app.addEventListener('change', e=>{
+  if(G.tab==='pc') return;
+  const so = e.target.id.match(/^sort_(phone|laptop)$/); if(so){ G[so[1]].sort = e.target.value; gsave(); route(); }
+  if(e.target.id==='c_gst') calcUpdate();
+});
+
+/* ---------- boot ---------- */
+if(window.__pcShared) G.tab='pc';
+if(!['home','phones','laptops','pc','saved'].includes(G.tab)) G.tab='home';
+gsave(); route(); if(G.calc) calcUpdate();
 </script>
 </body>
 </html>
