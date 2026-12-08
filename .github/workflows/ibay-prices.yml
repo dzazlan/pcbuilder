@@ -1,13 +1,10 @@
 name: Update iBay prices
 
+# iBay blocks requests from GitHub's servers (HTTP 403), so this no longer runs on a schedule.
+# Prices are collected from a normal browser instead: see tools/ibay-collect.js.
+# Kept for manual use in case iBay allows it later.
 on:
-  schedule:
-    - cron: '17 1 * * *'   # every day at 06:17 Maldives time
-  workflow_dispatch:        # "Run workflow" button on the Actions tab
-  push:
-    paths:
-      - 'scripts/ibay-prices.mjs'
-      - '.github/workflows/ibay-prices.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
