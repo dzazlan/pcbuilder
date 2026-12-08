@@ -20,8 +20,22 @@ Cameras (mirrorless, compact, action, 360, drones, instant), tablets, smartwatch
 ## Pay monthly
 Compare MIB Ujaalaa Dhiriulhun (13–15%, 10% at partner shops), BML SplitPay (9%), Dhiraagu/Ooredoo instalments and saving up first. Includes total cost, % of income, where you can buy on credit in Malé, and money tips. Estimates only; confirm with the bank.
 
+## iBay Malé prices
+The app shows typical **new and used asking prices from iBay** (Malé shops and sellers) on cards and product pages, from `data/ibay.json`.
+
+iBay blocks requests from GitHub's servers, so prices are collected from a normal browser:
+
+1. Make a bookmark (on a computer) with this as its address:
+   ```
+   javascript:fetch('https://raw.githubusercontent.com/dzazlan/pcbuilder/main/tools/ibay-collect.js?'+Date.now()).then(r=>r.text()).then(eval)
+   ```
+2. Open **ibay.com.mv**, then tap the bookmark. A green box shows progress (about 158 searches, a few minutes; keep the tab open).
+3. When it finishes it downloads `ibay.json`. On GitHub, open the repo's `data` folder → **Add file → Upload files** → drop `ibay.json` → Commit. The app updates a minute later.
+
+Doing this once a week is plenty.
+
 ## Fun quiz
-Six playful questions match you with a phone, laptop or camera, plus a personality result you can share.
+A few playful questions (including your phone, what your family uses and where you'd buy) match you with a phone, laptop or camera, plus a personality result you can share.
 
 ## Gaming PC
 The original RigScout PC builder: build from eBay parts by budget, by specs, or for the games you play.

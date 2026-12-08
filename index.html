@@ -168,6 +168,13 @@ details.more[open] summary::before{content:"－ "}
 .pc .im img,.rec .im img,.dhero .im img,.wl .h img,table.cmp img{mix-blend-mode:multiply}
 [data-theme=dark] .pc .im,[data-theme=dark] .rec .im,[data-theme=dark] .dhero .im{background:#eef0f4;border-radius:16px}
 [data-theme=dark] .dhero .im{margin:0 -4px}
+/* colours */
+.swatches{display:flex;flex-wrap:wrap;gap:12px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px;text-align:center;font-size:12px;font-weight:600;line-height:1.2}
+.sw i{width:38px;height:38px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line),inset 0 -6px 10px #0002}
+.dots{display:flex;gap:4px;margin-top:5px;align-items:center}
+.dots i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.dots span{font-size:11px;color:var(--mute);font-weight:700}
 /* detail */
 .dhero{text-align:center;padding:18px}
 .dhero .im{height:240px;display:grid;place-items:center}
@@ -951,6 +958,191 @@ const CAT_COL = {Canon:'#cc0000', Sony:'#111', Nikon:'#f5c400', Fujifilm:'#2a2a2
 /*CATALOG-END*/
 
 /* =====================================================================
+   COLOURS, FINISHES & MATERIALS  (id → {c: colour names, m: materials})
+   Only models where the official colours are known are listed.
+   ===================================================================== */
+const FINISH = {
+  // ---- Apple phones ----
+  'ip-duo':{c:['Night Sky','Star White'], m:'Mirror-polished Grade 5 titanium frame & hinge cover · Ceramic Shield front and back'},
+  ip18pm:{c:['Black','Silver','Glacier','Burgundy'], m:'Aluminium unibody · Ceramic Shield front'},
+  ip18p:{c:['Black','Silver','Glacier','Burgundy'], m:'Aluminium unibody · Ceramic Shield front'},
+  ipair:{c:['Space Black','Cloud White','Light Gold','Sky Blue'], m:'Titanium frame · Ceramic Shield front and back'},
+  ip17:{c:['Black','White','Mist Blue','Sage','Lavender'], m:'Aluminium frame · Ceramic Shield 2 front · glass back'},
+  ip17e:{c:['Black','White','Soft Pink'], m:'Aluminium frame · glass back'},
+  ip17pm:{c:['Silver','Cosmic Orange','Deep Blue'], m:'Aluminium unibody · Ceramic Shield'},
+  ip17p:{c:['Silver','Cosmic Orange','Deep Blue'], m:'Aluminium unibody · Ceramic Shield'},
+  ip16:{c:['Black','White','Pink','Teal','Ultramarine'], m:'Aluminium frame · colour-infused glass back'},
+  ip16pm:{c:['Black Titanium','White Titanium','Natural Titanium','Desert Titanium'], m:'Titanium frame · textured matte glass back'},
+  ip16p:{c:['Black Titanium','White Titanium','Natural Titanium','Desert Titanium'], m:'Titanium frame · textured matte glass back'},
+  ip15pm:{c:['Black Titanium','White Titanium','Blue Titanium','Natural Titanium'], m:'Titanium frame · textured matte glass back'},
+  ip15p:{c:['Black Titanium','White Titanium','Blue Titanium','Natural Titanium'], m:'Titanium frame · textured matte glass back'},
+  ip15:{c:['Black','Blue','Green','Yellow','Pink'], m:'Aluminium frame · colour-infused glass back'},
+  ip14pm:{c:['Space Black','Silver','Gold','Deep Purple'], m:'Stainless steel frame · matte glass back'},
+  ip14:{c:['Midnight','Starlight','Blue','Purple','Yellow','(PRODUCT)RED'], m:'Aluminium frame · glass back'},
+  ip13:{c:['Midnight','Starlight','Blue','Pink','Green','(PRODUCT)RED'], m:'Aluminium frame · glass back'},
+  ip13mini:{c:['Midnight','Starlight','Blue','Pink','Green','(PRODUCT)RED'], m:'Aluminium frame · glass back'},
+  ip12:{c:['Black','White','Blue','Green','Purple','(PRODUCT)RED'], m:'Aluminium frame · glass back'},
+  ip11:{c:['Black','White','Green','Yellow','Purple','(PRODUCT)RED'], m:'Aluminium frame · glass back'},
+  ipse3:{c:['Midnight','Starlight','(PRODUCT)RED'], m:'Aluminium frame · glass back'},
+  // ---- Samsung ----
+  s26u:{c:['Black','White','Cobalt Violet','Sky Blue','Silver Shadow (online)','Pink Gold (online)'], m:'Armor Aluminum 2 frame · Gorilla Armor 2 front · glass back'},
+  s26p:{c:['Black','White','Cobalt Violet','Sky Blue'], m:'Armor Aluminum frame · glass back'},
+  s26:{c:['Black','White','Cobalt Violet','Sky Blue'], m:'Armor Aluminum frame · glass back'},
+  zfold8:{c:['Cream','Graphite','Lavender','Pistachio'], m:'Armor Aluminum frame · glass cover · flexible inner screen'},
+  zflip8:{c:['Graphite','Cream','Pink','Mint (online)'], m:'Armor Aluminum frame · glass back · FlexWindow cover screen'},
+  a57:{c:['Awesome Navy','Awesome Grey','Awesome Icyblue','Awesome Lilac'], m:'Metal frame · glass back'},
+  a37:{c:['Awesome Lavender','Awesome Charcoal','Awesome Greygreen','Awesome White'], m:'Plastic frame · glass back'},
+  s25u:{c:['Titanium Silverblue','Titanium Black','Titanium Whitesilver','Titanium Gray'], m:'Titanium frame · Gorilla Armor 2 front · glass back'},
+  s25:{c:['Navy','Icyblue','Mint','Silver Shadow'], m:'Armor Aluminum frame · glass back'},
+  s24u:{c:['Titanium Black','Titanium Gray','Titanium Violet','Titanium Yellow'], m:'Titanium frame · Gorilla Armor front · glass back'},
+  s24:{c:['Onyx Black','Marble Grey','Cobalt Violet','Amber Yellow'], m:'Armor Aluminum frame · glass back'},
+  s23u:{c:['Phantom Black','Cream','Green','Lavender'], m:'Armor Aluminum frame · glass back'},
+  s23:{c:['Phantom Black','Cream','Green','Lavender'], m:'Armor Aluminum frame · glass back'},
+  s22:{c:['Phantom Black','Phantom White','Green','Pink Gold'], m:'Armor Aluminum frame · glass back'},
+  s21:{c:['Phantom Gray','Phantom White','Phantom Violet','Phantom Pink'], m:'Aluminium frame · plastic back'},
+  a56:{c:['Awesome Graphite','Awesome Lightgray','Awesome Olive','Awesome Pink'], m:'Metal frame · glass back'},
+  a55:{c:['Awesome Navy','Awesome Iceblue','Awesome Lilac','Awesome Lemon'], m:'Metal frame · glass back'},
+  a54:{c:['Awesome Graphite','Awesome White','Awesome Violet','Awesome Lime'], m:'Plastic frame · glass back'},
+  a35:{c:['Awesome Navy','Awesome Iceblue','Awesome Lilac','Awesome Lemon'], m:'Plastic frame · glass back'},
+  a15:{c:['Blue Black','Light Blue','Yellow'], m:'Plastic frame and back'},
+  // ---- Google ----
+  px11:{c:['Frost','Hibiscus','Pistachio','Obsidian'], m:'Aluminium frame · glass back'},
+  px10a:{c:['Lavender','Berry','Obsidian','Fog'], m:'Aluminium frame · matte plastic back'},
+  px10p:{c:['Obsidian','Porcelain','Moonstone','Jade'], m:'Aluminium frame · matte glass back'},
+  px10:{c:['Obsidian','Frost','Indigo','Limoncello'], m:'Aluminium frame · glass back'},
+  px9:{c:['Obsidian','Porcelain','Wintergreen','Peony'], m:'Aluminium frame · glass back'},
+  px9a:{c:['Obsidian','Porcelain','Iris','Peony'], m:'Aluminium frame · plastic back'},
+  px8:{c:['Obsidian','Hazel','Rose','Mint'], m:'Aluminium frame · glass back'},
+  px7:{c:['Obsidian','Snow','Lemongrass'], m:'Aluminium frame · glass back'},
+  // ---- others ----
+  op15:{c:['Infinite Black','Ultra Violet','Sand Storm'], m:'Aluminium frame'},
+  np3:{c:['Black','White'], m:'Aluminium frame · transparent glass back with Glyph Matrix'},
+  x15tp:{c:['Black','Grey','Mocha Gold'], m:'Aluminium frame · glass back'},
+  // ---- laptops ----
+  mba13m5:{c:['Sky Blue','Silver','Starlight','Midnight'], m:'100% recycled aluminium unibody'},
+  mba15m5:{c:['Sky Blue','Silver','Starlight','Midnight'], m:'100% recycled aluminium unibody'},
+  mbp14m5:{c:['Space Black','Silver'], m:'Aluminium unibody'},
+  mbneo:{c:['Silver','Blush','Citrus','Indigo'], m:'Aluminium enclosure'},
+  mba13m4:{c:['Sky Blue','Silver','Starlight','Midnight'], m:'Aluminium unibody'},
+  mbam2:{c:['Midnight','Starlight','Space Gray','Silver'], m:'Aluminium unibody'},
+  mbp14m4p:{c:['Space Black','Silver'], m:'Aluminium unibody'},
+  surf7:{c:['Platinum','Dune','Sapphire','Black'], m:'Aluminium'},
+  zen14:{c:[], m:'Aluminium lid and base'},
+  yoga7x:{c:['Cosmic Blue'], m:'Aluminium'},
+  tpe14:{c:['Graphite Black'], m:'Aluminium lid · plastic base'},
+  pav15:{c:['Natural Silver'], m:'Plastic with aluminium-look finish'},
+  insp15:{c:['Carbon Black','Platinum Silver'], m:'Plastic'},
+  vivo15:{c:['Quiet Blue','Cool Silver'], m:'Plastic'},
+  aspgo:{c:['Pure Silver'], m:'Plastic'},
+  cbplus:{c:['Steel Gray'], m:'Plastic'},
+  nitrov:{c:['Obsidian Black'], m:'Plastic'},
+  victus15:{c:['Mica Silver','Performance Blue'], m:'Plastic'},
+  loq15:{c:['Luna Grey'], m:'Plastic'},
+  tufa15:{c:['Mecha Gray','Graphite Black'], m:'Plastic base · metal lid (some versions)'},
+  legion5:{c:['Eclipse Black'], m:'Aluminium lid · plastic base'},
+  g14:{c:['Eclipse Gray','Platinum White'], m:'CNC aluminium'},
+  // ---- cameras ----
+  r6m3:{c:['Black'], m:'Magnesium alloy body · weather sealed'},
+  a7v:{c:['Black'], m:'Magnesium alloy body · weather sealed'},
+  z6iii:{c:['Black'], m:'Magnesium alloy & carbon fibre composite · weather sealed'},
+  z5ii:{c:['Black'], m:'Magnesium alloy top and back · weather sealed'},
+  a7iv:{c:['Black'], m:'Magnesium alloy body · weather sealed'},
+  xt5:{c:['Black','Silver'], m:'Magnesium alloy top and bottom · weather sealed'},
+  xt50:{c:['Black','Silver','Charcoal Silver'], m:'Aluminium top plate · plastic body'},
+  xm5:{c:['Black','Silver'], m:'Aluminium top plate'},
+  a6700:{c:['Black'], m:'Magnesium alloy top and front · weather resistant'},
+  zve10ii:{c:['Black','White'], m:'Polycarbonate body'},
+  r50:{c:['Black','White'], m:'Polycarbonate body'},
+  r10:{c:['Black'], m:'Polycarbonate body'},
+  r100:{c:['Black'], m:'Polycarbonate body'},
+  z50ii:{c:['Black'], m:'Magnesium alloy top & front cover'},
+  x100vi:{c:['Silver','Black'], m:'Aluminium top and bottom plates · weather sealed with adapter'},
+  g7x3:{c:['Black','Silver'], m:'Aluminium body'},
+  rx100vii:{c:['Black'], m:'Aluminium body'},
+  tg7:{c:['Red','Black'], m:'Rugged, waterproof to 15 m, shockproof 2.1 m'},
+  pocket3:{c:['Gray'], m:'Plastic body · 3-axis gimbal'},
+  oa6:{c:['Black'], m:'Waterproof body, 20 m without case'},
+  hero13:{c:['Black'], m:'Rubberised waterproof body, 10 m'},
+  oa5p:{c:['Black'], m:'Waterproof body, 20 m without case'},
+  x5:{c:['Black'], m:'Waterproof body, 15 m · replaceable lenses'},
+  mini5p:{c:['Gray'], m:'Foldable plastic frame, under 250 g'},
+  mini4k:{c:['Gray'], m:'Foldable plastic frame, under 249 g'},
+  instax12:{c:['Clay White','Blossom Pink','Pastel Blue','Mint Green','Lilac Purple'], m:'Plastic'},
+};
+const HEX = {black:'#1c1c1e', 'space black':'#1d1d1f', obsidian:'#1f2124', midnight:'#232a35', 'night sky':'#1d2433', onyx:'#2a2a2c', graphite:'#3a3d42', charcoal:'#3b3f45',
+  white:'#f5f5f2', 'star white':'#f1efe9', starlight:'#f0e9dc', porcelain:'#efe9df', snow:'#f4f4f2', 'cloud white':'#f4f4f0', cream:'#efe6d2', frost:'#e6ecf2', fog:'#e3e4e1', platinum:'#d9dadc',
+  silver:'#d7d8da', 'silver shadow':'#c7c9cc', gray:'#8e9196', grey:'#8e9196', 'space gray':'#7d7e80', 'marble grey':'#b4b4b1', 'luna grey':'#9a9ea3', 'steel gray':'#7f858b', moonstone:'#a7b3bd', glacier:'#cfe3ea',
+  blue:'#4f74b8', 'sky blue':'#b8cfe3', 'mist blue':'#a9bfd8', 'deep blue':'#24375a', 'cobalt violet':'#5c4f9a', navy:'#253655', icyblue:'#c8dcec', iceblue:'#c8dcec', indigo:'#3c4b8c', sapphire:'#2d4f86', 'ponder blue':'#2c3e66', 'cosmic blue':'#2a3a5e', 'quiet blue':'#43577a', 'performance blue':'#2b4a77', 'pastel blue':'#a9cbe8', ultramarine:'#4a55d6', teal:'#5fa9a5',
+  green:'#7aa58a', sage:'#a8b79a', mint:'#bfe3cf', pistachio:'#c5d9a6', jade:'#8fbfa9', wintergreen:'#6f9e86', olive:'#777a4d', lemongrass:'#d2d98a', greygreen:'#98a497', lime:'#d6e97b', 'mint green':'#bfe3cf',
+  pink:'#f1c6cf', 'soft pink':'#f2d3d6', rose:'#e8b8b5', peony:'#e7aebd', blush:'#f0cfc9', 'pink gold':'#e9c3b3', 'blossom pink':'#f3c4d0', berry:'#a9455f', hibiscus:'#c94f6d', burgundy:'#6d2333',
+  purple:'#b9a6d6', lavender:'#c9bfe6', lilac:'#cdb9e3', violet:'#8a6fc0', 'deep purple':'#5b4b6e', iris:'#7f8ad1', 'lilac purple':'#c3a9e0', 'ultra violet':'#5a3d9a',
+  red:'#c8102e', '(product)red':'#c8102e', orange:'#f08a3a', 'cosmic orange':'#ee7d32', yellow:'#f2dc7a', 'amber yellow':'#e8c76a', lemon:'#f1e58a', limoncello:'#efe08a', citrus:'#e8df6e',
+  gold:'#e8d2a6', 'light gold':'#ead9b8', 'mocha gold':'#b49a7c', 'desert titanium':'#c7ae94', 'natural titanium':'#bdb6ab', 'black titanium':'#3a3a3a', 'white titanium':'#ecebe8', 'blue titanium':'#4b5768',
+  hazel:'#8f8a7b', 'sand storm':'#c9b79c', dune:'#c9b8a0', 'clay white':'#efe6dc', 'eclipse gray':'#5b5f66', 'platinum white':'#e7e8ea', 'jasper gray':'#62676d', 'mica silver':'#c5c8cc', 'natural silver':'#cfd1d3',
+  'carbon black':'#2b2d30', 'platinum silver':'#cdd0d3', 'cool silver':'#c4c8cc', 'pure silver':'#c8cbce', 'obsidian black':'#202225', 'mecha gray':'#5e6166', 'graphite black':'#2c2e31', 'eclipse black':'#1f2023', 'charcoal silver':'#7d8086'};
+function colorHex(name){
+  const n = name.toLowerCase().replace(/\s*\((online)\)/,'').replace(/^awesome |^phantom |^titanium /,'').trim();
+  if(HEX[n]) return HEX[n];
+  const full = name.toLowerCase().replace(/\s*\((online)\)/,'').trim(); if(HEX[full]) return HEX[full];
+  for(const k of Object.keys(HEX).sort((a,b)=>b.length-a.length)) if(n.includes(k)) return HEX[k];
+  return '#9aa0a6';
+}
+function finishBlock(p){
+  const f = FINISH[p.id]; if(!f) return '';
+  return `<h2>${f.c.length?'Colours & materials':'Materials'}</h2><div class="card pad">
+    ${f.c.length?`<div class="swatches">${f.c.map(c=>`<div class="sw"><i style="background:${colorHex(c)}"></i><span>${esc(c)}</span></div>`).join('')}</div>`:''}
+    <div class="small" style="margin-top:${f.c.length?12:0}px"><b>Build:</b> ${esc(f.m)}</div>
+    <div class="tiny mute" style="margin-top:6px">Colours sold in Malé shops and on iBay may be limited. Colour availability varies by country and seller.</div></div>`;
+}
+
+function dots(p){ const f = FINISH[p.id]; if(!f || !f.c.length) return ''; return `<div class="dots">${f.c.slice(0,6).map(c=>`<i title="${esc(c)}" style="background:${colorHex(c)}"></i>`).join('')}${f.c.length>6?'<span>+</span>':''}</div>`; }
+
+/* Product photos found by image search for models without a GSMArena press image (kind:id → URL). */
+const IMG = {"laptop:mba13m5":"https://i.ebayimg.com/images/g/U2kAAeSwM6Fq9Sld/s-l960.jpg","laptop:mba15m5":"https://m.media-amazon.com/images/G/01/apple/MacBook_Air_M5_Product_Page_L__en-US_02._CB786089967_.jpg","laptop:mbp14m5":"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/72e06682-72ec-40f7-a67a-c296665589f7.jpg;maxHeight=1920;maxWidth=900?format=webp","laptop:mbneo":"https://www.apple.com/v/macbook-neo/b/images/overview/highlights/highlights_colors_endframe__c5rr2wp9mp0m_large.jpg","laptop:mba13m4":"https://media.karousell.com/media/photos/products/2026/12/5/apple_macbook_air_13_m4_16gb25_1796453287_40d93bdc_progressive.jpg","laptop:mbam2":"https://store.storeimages.cdn-apple.com/8756/as-images.apple.com/is/macbookair-og-202402?wid=1200&hei=630&fmt=jpeg&qlt=95&.v=1707414684423","laptop:mbp14m4p":"https://i.ebayimg.com/images/g/nNUAAeSwjwxrDIck/s-l1600.png","laptop:surf7":"https://addin.co.th/wp-content/uploads/2024/09/microsoft-surface-laptop7-13in-black-002.jpg","laptop:zen14":"https://www.asus.com/media/global/SKU/90NB14W1-M000F0/asf9ignnxfjb4kfu.jpg","laptop:yoga7x":"https://www.notebookcheck.net/fileadmin/Notebooks/News/_nc5/lenovo-yoga-slim-7x-gen-11-14.png","laptop:ideasl5":"https://p3-ofp.static.pub/ShareResource/na/subseries/gallery/lenovo-ideapad-slim-5i-ultra-g11-14inch-sea-salt-01.png?width=584&height=584","laptop:tpe14":"https://images-cdn.ubuy.co.in/6748c4107910763e9e6101ad-lenovo-thinkpad-e14-amd-g6-amd-ryzen-5.jpg","laptop:pav15":"https://kaas.hpcloud.hp.com/PROD/v2/renderbinary/7406157/7424190/con-win-nb-p-felicette-23c1-pavilion-15-eh3000-specifications/con-nb-felicette-23c1-pavilion-15-eh3000-product-image","laptop:insp15":"https://i5.walmartimages.com/seo/Dell-Inspiron-15-Laptop-15-6-Touchscreen-Intel-Core-i5-1334U-32GB-1TB_1d3af1e1-328d-415b-b080-dee20a249058.501814f4ea6951c6a8c328ab3e47a3af.jpeg","laptop:vivo15":"https://m.media-amazon.com/images/I/71C-Yi26fZL._AC_SL1500_.jpg","laptop:aspgo":"https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:100/plain/https://cellphones.com.vn/media/catalog/product/l/a/laptop_acer_aspire_go_15_ai_ag15-52p-52wt_-_3_1_1_1.png","laptop:cbplus":"https://img.ricardostatic.ch/images/00774ebc-b3bf-4a2f-990b-ec1ebdaa0ef3/t_1800x1350/acer-chromebook-plus-514-laptop-grau","laptop:nitrov":"https://i5.walmartimages.com/seo/acer-Nitro-V-15-6-FHD-144Hz-Gaming-Laptop-Intel-Core-i5-13420H-2-1GHz-NVIDIA-GeForce-RTX-4050-Backlit-Copilot-64GB-RAM-DDR5-2TB-SSD-Windows-11-Home-B_1552f7cf-73e9-4ceb-bbca-5ad66740b0bd.3c5dcf637f413ce07173451bf06726f5.jpeg","laptop:victus15":"https://i5.walmartimages.com/seo/HP-Victus-Gaming-Laptop-15-6-FHD-IPS-144Hz-Intel-8-core-i5-13420H-i7-12650H-16GB-DDR4-1TB-SSD-GeForce-RTX-4050-6GB-Backlit-Type-C-B-O-Fast-Charge-Win_af5b8659-266f-4f33-811b-d65e204bdc8e.66e1e3c61ca07f4e240b0e4c90383f82.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF","laptop:loq15":"https://cdn.idealo.com/folder/Product/214478/7/214478736/s11_produktbild_max_1/lenovo-loq-15-83jg00ffnt.jpg","laptop:tufa15":"https://images.prom.ua/7952281751_w640_h640_noutbuk-asus-tuf.jpg","laptop:legion5":"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5ea12511-2fef-4da0-ac41-817363d64711.jpg;maxHeight=1920;maxWidth=900?format=webp","laptop:g14":"https://image.ceneostatic.pl/data/products/203321396/3c89b7cd-6688-462f-bb3b-d1c69655b4b9_i-laptop-asus-rog-zephyrus-g14-gu405ar-14-ultra9-32gb-1tb-win11-gu405arsy065wx.jpg","camera:r6m3":"https://petapixel.com/assets/uploads/2026/08/canon-eos-r6-mark-iii-1.jpg","camera:a7v":"https://cdn.thepcenthusiast.com/wp-content/uploads/2025/12/sony-a7-v-with-28-70mm-lens-980x551.jpg","camera:z6iii":"https://used-lens.com/images/masters/nikon-z6-iii-2.jpg","camera:z5ii":"https://nikonrumors.com/wp-content/uploads/2025/04/Nikon-Z5II-full-frame-camera.webp","camera:a7iv":"https://images.tcdn.com.br/img/img_prod/757873/sony_alpha_a7_iv_kit_2870mm_cmera_mirrorless_ful_1_20251213235426_5e220aab4e6e.jpg","camera:xt5":"https://havecamerawilltravel.com/wp-content/uploads/2023/03/fujifilm-x-t5-mirrorless-camera-02.jpg","camera:xt50":"https://fujifilm-x.b-cdn.net/wp-content/uploads/2024/04/X-T50_front_16-50_silver-1-2.jpg?width=2400","camera:xm5":"https://asset.fujifilm.com/www/jp/files/2024-10/23a8e43dedf0d6ea91ec4e896317e65c/thum_01.jpg","camera:a6700":"https://cdn.cvp.com/images/products/altimage/20-10-20231697799661sony-alpha-a6700-aps-c-camera-body.jpg","camera:zve10ii":"https://www.dailycameranews.com/wp-content/uploads/2024/09/sony-zv-e10-ii-and-16-50mm.webp","camera:r50":"https://i1.adis.ws/i/canon/5812C029_EOS-R50_03/canon-eos-r50-mirrorless-camera-white-and-rf-s-18-45mm-f4-5-6-3-is-stm-lens-product-front-view-with-lens?w=1500&bg=gray95","camera:r10":"https://i1.adis.ws/i/canon/5331C030_EOS-R10_01-1?w=940&bg=rgb(245,246,246)&fmt=webp&qlt=100&sm=aspect&aspect=1:1","camera:r100":"https://img.ricardostatic.ch/images/8119a0bd-6617-48c6-8fce-5aaa63564e80/t_1800x1350/canon-eos-r100-241mp-systemkamera-full-hd-video-wifi-cmos","camera:z50ii":"https://static.salidzini.lv/img/b2/d0/360/95856318227/nikon_mirrorless_camera_z_50_ii_18_14.webp","camera:x100vi":"https://media.karousell.com/media/photos/products/2026/12/6/fujifilm_x100vi_1796516087_1c046ccc_progressive.jpg","camera:g7x3":"https://media.karousell.com/media/photos/products/2026/12/6/canon_powershot_g7x_mark_iii_d_1796572727_7f8dcc74_progressive.jpg","camera:rx100vii":"https://d1ncau8tqf99kp.cloudfront.net/converted/74968_original_local_1200x1050_v3_converted.webp","camera:tg7":"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6db455d7-b512-42f8-9a73-22edba172847.jpg;maxHeight=1920;maxWidth=900?format=webp","camera:pocket3":"https://megadron.pl/hpeciai/474e45e41f8915c6255e9111271f3fa5/eng_pl_DJI-Osmo-Pocket-3-Standard-Combo-28574_1.webp","camera:oa6":"https://m.media-amazon.com/images/I/71ezZy16ZML._AC_SL1500_.jpg","camera:hero13":"https://sm.pcmag.com/t/pcmag_au/review/g/gopro-hero/gopro-hero13-black_y2bf.3840.jpg","camera:oa5p":"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6594/6594717_rd.jpg","camera:x5":"https://fdn.gsmarena.com/imgroot/news/25/04/insta360-x5-camera-announcement/inline/gsmarena_0006.jpg","camera:mini5p":"https://cdn.mos.cms.futurecdn.net/oHUrqXi8N5XSpECYTge32E.jpg","camera:mini4k":"https://i.ebayimg.com/images/g/89oAAeSwxIFrE4It/s-l960.jpg","camera:instax12":"https://fruitpunch.ai/shots/fujifilm-instax-mini-12/r1201-1.jpg","tablet:ipad11":"https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/122240-ipad-a16.png","tablet:xpad7":"https://m.media-amazon.com/images/I/71BC1ZbVGJL._AC_SL1500_.jpg","watch:fr265":"https://static.swappa.com/media/product/garmin-forerunner-265/garmin-forerunner-265-01.png","watch:venu3":"https://res.garmin.com/zh_TW/products/010-02784-20/g/VENU3-1-VENU3-D.jpg","watch:bal2":"https://amazfit.hk/cdn/shop/files/balance2_2.png?v=1750923745&width=1200","watch:band10":"https://images.price.tools/images/xiaomi-smart-band-10-pro-amoled-l-hfETVnF74.jpg","audio:app3":"https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/airpods-pro-3-hero.png","audio:ap5":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-select-202609?wid=1200&hei=630&fmt=jpeg&qlt=95&.v=1787009771095","audio:wf5":"https://media.karousell.com/media/photos/products/2026/12/5/sony_wf1000xm5_wireless_noise__1796481806_b18d4c27_progressive.jpg","audio:qceb2":"https://assets.bosecreative.com/transform/748133e2-103d-4a50-b3ac-3251678a9292/Bose_QuietComfort_Ultra_Earbuds_2nd_Gen_White_Smoke_04?io=transform:fit,height:1000,width:1000&quality=95","audio:buds4p":"https://images.samsung.com/is/image/samsung/assets/jp/explore/information/vgp-award-2026/galaxy_buds4_pro_black_001_front_720x540.png?$720_N_PNG$","audio:buds4":"https://image-us.samsung.com/us/wearables/galaxy-buds4/images/gallery/20260223/SCOMMRCL-167-Buds4_01_v2.jpg?$product-details-jpg$","audio:ear3":"https://m.media-amazon.com/images/I/81gFoTgkCFL._AC_SL1500_.jpg","audio:lib4nc":"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6ba3b4d0-a7ff-4dae-ba5f-e55044190c56.jpg;maxHeight=1920;maxWidth=900?format=webp","audio:wh6":"https://media.karousell.com/media/photos/products/2026/12/6/sony_wh1000xm6_wireless_noise__1796552121_80eba80f","audio:qcu":"https://media.karousell.com/media/photos/products/2026/12/6/bose_quietcomfort_ultra_headph_1796549018_624db17b_progressive.jpg","audio:apmax":"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/701f9bd5-32f6-4fbb-ac3d-b977df167b74.jpg;maxHeight=1920;maxWidth=900?format=webp","audio:flip7":"https://www.macobserver.com/wp-content/uploads/2026/11/jbl-flip-7-deal-99.webp","audio:charge6":"https://uk.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwce59fdc4/JBL_Charge_6_SKU_Box_Image_Funky_Red.png?sw=1605&sh=1605","console:ps5":"https://media.karousell.com/media/photos/products/2026/12/4/sony_playstation_5_disc_editio_1796401620_ee6c2615.jpg","console:ps5pro":"https://media.karousell.com/media/photos/products/2026/12/6/sony_playstation_5_pro_console_1796529555_6eff2f3f.jpg","console:xsx":"https://static1.howtogeekimages.com/wordpress/wp-content/uploads/2024/10/xbox-series-x-white.jpg","console:xss":"https://media.gamestop.com/i/gamestop/xbox-series-s-1?w=640&fmt=auto","console:sw2":"https://static0.gamerantimages.com/wordpress/wp-content/uploads/2025/07/nintendo-switch-2-1.jpg","console:swoled":"https://dimensiva.com/wp-content/uploads/edd/2022/12/nintendo-switch-oled-console-by-nintendo.jpg","console:deck":"https://i5.walmartimages.com/seo/Valve-Steam-Deck-OLED-512GB-7-4-1280-x-800px-Handheld-Gaming-Console-16GB-RAM-512GB-SSD-90Hz-Steam-OS-3-0-with-5-in-1-Accessory-Kit_da66e1db-7fc6-4f61-a0cc-cf61c2c0c6fe.06306db9e80ec78a502abc6b56621303.jpeg"};
+
+/* =====================================================================
+   COMING SOON — expected new models (rumours / reports, not confirmed)
+   Shown only when the expected window starts within 4 months.
+   ===================================================================== */
+const UPCOMING = [
+  {n:'Galaxy S27 series (S27, S27+, S27 Pro, S27 Ultra)', from:'2027-01-20', to:'2027-03-10', kind:'phone', replaces:['s26','s26p','s26u','s25','s25u'],
+   note:'Leaks point to a January or February Unpacked, with stores about two weeks later. Samsung hasn\'t confirmed a date.'},
+  {n:'iPhone 18, iPhone 18e and iPhone Air 2', from:'2027-02-15', to:'2027-04-15', kind:'phone', replaces:['ip17','ip17e','ipair','ip16'],
+   note:'Reported for spring 2027 (February to April). Apple hasn\'t confirmed it.'},
+  {n:'Pixel 11a', from:'2027-02-20', to:'2027-04-30', kind:'phone', replaces:['px10a','px9a'],
+   note:'Google\'s A-series usually arrives in spring; leaks suggest around March.'},
+  {n:'Galaxy A58 and A38', from:'2027-03-01', to:'2027-04-15', kind:'phone', replaces:['a57','a37','a56','a55'],
+   note:'Based on Samsung\'s usual March timing for the A5x and A3x phones.'},
+  {n:'MacBook Air (M6) and MacBook Neo 2', from:'2027-02-15', to:'2027-04-15', kind:'laptop', replaces:['mba13m5','mba15m5','mbneo','mba13m4'],
+   note:'Reports point to a spring 2027 refresh with the M6 chip and the same design.'},
+  {n:'iPad Pro (M6) and a new entry iPad', from:'2027-02-15', to:'2027-05-01', kind:'tablet', replaces:['ipadpro11','ipad11'],
+   note:'Reported for early 2027 alongside the new iPhones and Macs.'},
+];
+const MONTH = 30.44*24*3600*1000;
+function soonFor(kind, id){
+  const now = Date.now();
+  return UPCOMING.find(u => u.kind===kind && u.replaces.includes(id) && new Date(u.from) - now <= 4*MONTH && new Date(u.to) - now > -0.5*MONTH) || null;
+}
+function soonWhen(u){
+  const now = Date.now(), a = Math.max(0, Math.round((new Date(u.from)-now)/MONTH)), b = Math.max(1, Math.round((new Date(u.to)-now)/MONTH));
+  const f = d => new Date(d).toLocaleDateString('en-GB',{month:'short', year:'numeric'});
+  return {range: a===b ? `about ${a} month${a===1?'':'s'}` : `${a}–${b} months`, dates: `${f(u.from)} – ${f(u.to)}`};
+}
+function soonNote(kind, id){
+  const u = soonFor(kind, id); if(!u) return '';
+  const w = soonWhen(u);
+  return `<div class="note warn" style="margin-top:12px">⏳ <b>Thinking of waiting?</b> ${esc(u.n)} is expected in ${w.range} (${w.dates}). ${esc(u.note)} Older models usually drop in price once the new one is out.</div>`;
+}
+function comingSoonStrip(kind){
+  const now = Date.now();
+  const list = UPCOMING.filter(u => u.kind===kind && new Date(u.from)-now <= 4*MONTH && new Date(u.to)-now > -0.5*MONTH);
+  if(!list.length) return '';
+  return `<div class="card pad" style="margin:14px 0"><h3>⏳ Coming in the next few months</h3>
+    ${list.map(u=>{ const w=soonWhen(u); return `<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><b>${esc(u.n)}</b> · <span class="mute">${w.range} (${w.dates})</span></div>`; }).join('')}
+    <div class="tiny mute" style="margin-top:6px">Based on reports and leaks, not confirmed dates. If you can wait, new launches usually push older prices down.</div></div>`;
+}
+
+/* =====================================================================
    UI (step-by-step)
    ===================================================================== */
 const EMOJI = {fortnite:'🪂',valorant:'🎯',cs2:'🔫',mc:'⛏️',roblox:'🧱',lol:'🧙',apex:'🦾',cod:'💥',gtav:'🚗',rdr2:'🤠',cp2077:'🌃',elden:'🗡️',bg3:'🎲',
@@ -1430,6 +1622,7 @@ function viewCat(kind){
       <div class="note info">Prices include ~$${c.ship} shipping and 8% GST at MVR ${G.rate}/$. Tap any result to see Malé shop links and monthly payment options.</div>`;
   }
   return back + seg + `<h1>Find ${/^[aeiou]/i.test(c.one)?'an':'a'} ${c.one}</h1><p class="lead">Pick what it's for and your budget.</p>
+    ${comingSoonStrip(kind)}
     <h3>1 · What's it for?</h3>
     <div class="tiles">${c.uses.map(u=>`<button class="tile ${st.use===u.id?'on':''}" data-g="cuse" data-k="${kind}" data-v="${u.id}"><span class="em">${u.em}</span><b>${u.n}</b></button>`).join('')}</div>
     ${kind==='watch'?`<h2 style="font-size:17px">Your phone</h2><div class="chips" style="flex-wrap:wrap">${[['any','Show all'],['ios','I have an iPhone'],['android','I have Android']].map(([v,t])=>`<button class="chip ${st.pos===v?'on':''}" data-g="cpos" data-k="${kind}" data-v="${v}">${t}</button>`).join('')}</div>`:''}
@@ -1497,7 +1690,8 @@ function catDetail(kind, p){
     <div>${Object.entries(p.specs||{}).slice(0,4).map(([k,v])=>`<span class="tag">${esc(v)}</span>`).join('')}</div>
     <div class="row" style="justify-content:center;margin-top:14px;gap:8px;flex-wrap:wrap">
       <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${w?'★ Watching':'☆ Watch'}</button>
-      <button class="btn sm ${inC?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">⚖️ ${inC?'In compare':'Compare'}</button></div></div>
+      <button class="btn sm ${inC?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">⚖️ ${inC?'In compare':'Compare'}</button></div>${soonNote(kind,id)}</div>
+  ${finishBlock(p)}
   <h2>Where to buy</h2>
   <div class="sources">
     <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p">${(()=>{ const i=ib(kind,id), x=i?.new||i?.used; return x?`<small>${i.new?'new':'used'} on iBay</small>~${mvr(x.med)}`:'<small>live listings</small>iBay'; })()}</div></div>${ibayBlock(kind,id)}
@@ -1710,6 +1904,7 @@ function viewQuiz(){
       <div class="small mute">${esc(top.p.b)}</div><h1 style="font-size:24px;margin:2px 0">${esc(top.p.n)}</h1>
       <div style="font-weight:800;font-size:18px">${mvr(top.price)} <span class="tiny mute">${priceInfo(top.p, src, kind).s}</span></div>
       <ul class="why" style="list-style:none;padding:0;margin:10px 0 0;font-size:14.5px">${w.w.map(x=>`<li style="margin:2px 0">✅ ${esc(x)}</li>`).join('')}</ul>
+      ${soonNote(kind, top.p.id)}
       ${eco?`<div class="note info" style="text-align:left">${kind==='phone'?'📲':'💻'} ${esc(eco)}</div>`:''}
       <div class="btn pri" style="margin-top:14px">See prices & where to buy →</div></div>
     ${rest.length?`<h2>Also a great fit</h2>${rest.map(r=>`<div class="card rec" data-g="open" data-k="${kind}" data-v="${r.p.id}"><div class="im">${imgTag(r.p,kind)}</div><div class="body"><b>${esc(r.p.n)}</b><div style="font-weight:800">${mvr(r.price)}</div><ul class="why">${why(r.p).w.slice(0,2).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}`:''}
@@ -1793,9 +1988,12 @@ function laptopSvg(l){
     <text x="100" y="68" font-family="system-ui,Arial" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${esc(l.b)}</text>`, 200, 140);
 }
 function imgTag(p, kind){
-  if(kind==='laptop') return `<img src="${laptopSvg(p)}" alt="${esc(p.n)}">`;
-  if(kind!=='phone'){ const fb = catSvg(p,kind); return p.img ? `<img src="https://fdn2.gsmarena.com/vv/bigpic/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fb}'">` : `<img src="${fb}" alt="${esc(p.n)}">`; }
-  return `<img src="https://fdn2.gsmarena.com/vv/bigpic/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${phoneSvg(p)}'">`;
+  const fb = kind==='phone' ? phoneSvg(p) : kind==='laptop' ? laptopSvg(p) : catSvg(p,kind);
+  const found = (typeof IMG!=='undefined') && IMG[kind+':'+p.id];
+  const src = p.img ? `https://fdn2.gsmarena.com/vv/bigpic/${p.img}.jpg` : found || null;
+  if(!src) return `<img src="${fb}" alt="${esc(p.n)}">`;
+  const second = p.img && found ? `this.src='${found}';this.onerror=function(){this.onerror=null;this.src='${fb}'}` : `this.onerror=null;this.src='${fb}'`;
+  return `<img src="${src}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="${second}">`;
 }
 function ebayLink(q, cond, kind, loU, hiU){
   const st = SITES[S.site] || SITES.com, p = new URLSearchParams({_nkw:q, _sop:'15'});
@@ -2015,6 +2213,7 @@ function viewPhones(){
   if(ph.results) return seg + viewPhoneResults();
   return seg + `
     <h1>Find your next phone</h1><p class="lead">Three quick questions.</p>
+    ${comingSoonStrip('phone')}
     <h3>1 · Your budget</h3>
     ${budgetBox('phone', ph.budget, [3000,5000,8000,12000,18000,25000,35000], 2000, 40000)}
     <h2 style="font-size:17px">2 · Where do you want to buy?</h2>
@@ -2044,7 +2243,7 @@ function recCard(r, kind, extra=''){
     <div class="im">${imgTag(p,kind)}</div>
     <div class="body"><div class="top2"><b>${esc(p.n)}</b><span class="tag good" style="margin:0">${r.match}%</span></div>
       <div style="font-weight:800;margin-top:2px">${mvr(r.price)} <span class="tiny mute" style="font-weight:600">${lab}</span></div>
-      <ul class="why">${w.w.map(x=>`<li>${esc(x)}</li>`).join('')}${w.n.map(x=>`<li class="neg">${esc(x)}</li>`).join('')}</ul>${extra}</div></div>`;
+      <ul class="why">${w.w.map(x=>`<li>${esc(x)}</li>`).join('')}${w.n.map(x=>`<li class="neg">${esc(x)}</li>`).join('')}${(()=>{ const u=soonFor(kind,p.id); return u?`<li class="neg">Successor expected in ${soonWhen(u).range}</li>`:''; })()}</ul>${extra}</div></div>`;
 }
 function viewPhoneResults(){
   const ph = G.phone, R = rankPhones({budget:ph.budget, src:ph.src, prio:ph.prio, brand:ph.brand});
@@ -2087,7 +2286,7 @@ function viewUpgrade(){
       ${label?`<span class="tag info" style="margin:0 0 8px">${label}</span>`:''}
       <div class="row" data-g="open" data-k="phone" data-v="${r.p.id}" style="cursor:pointer"><div style="width:70px;height:84px;display:grid;place-items:center">${imgTag(r.p,'phone')}</div>
         <div style="flex:1"><b style="font-size:17px">${esc(r.p.n)}</b><div style="font-weight:800">${mvr(r.price)}</div><div class="tiny mute">${priceInfo(r.p, ph.upSrc, 'phone').s}</div></div><div class="mute">›</div></div>
-      <div class="diff">${d.map(([c,i,t])=>`<div class="${c}"><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div>
+      <div class="diff">${d.map(([c,i,t])=>`<div class="${c}"><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div>${soonNote('phone',r.p.id)}
       <details class="more" style="margin-top:10px"><summary>What changes if you switch${my.b===r.p.b?'':` from ${esc(my.b)}`}</summary>
         <div class="diff">${sw.map(([i,t])=>`<div><span class="i">${i}</span><span>${esc(t)}</span></div>`).join('')}</div></details>
     </div>`;
@@ -2127,7 +2326,7 @@ function gridCard(p, kind){
   const pl = priceLabel(p,kind), on = cmpArr(kind).includes(p.id);
   return `<div class="pc" data-g="open" data-k="${kind}" data-v="${p.id}">
     <button class="cmpbtn ${on?'on':''}" data-g="tcmp" data-k="${kind}" data-v="${p.id}" title="Compare">⚖️</button>
-    <div class="im">${imgTag(p,kind)}</div><div class="bn">${esc(p.b)} · ${p.y}</div><b>${esc(p.n)}</b>
+    <div class="im">${imgTag(p,kind)}</div><div class="bn">${esc(p.b)} · ${p.y}</div><b>${esc(p.n)}</b>${dots(p)}${soonFor(kind,p.id)?'<span class="tag warn" style="margin:4px 0 0">⏳ New model soon</span>':''}
     <div class="pr">${pl.v?mvr(pl.v):'—'}<small>${pl.s}</small>${(()=>{ const i=ib(kind,p.id), x=i?.new||i?.used; return x?`<small style="color:var(--softtext)">iBay Malé ~${mvr(x.med)}</small>`:''; })()}</div></div>`;
 }
 
@@ -2171,6 +2370,7 @@ function viewLaptops(){
       <div class="note info">Laptop prices vary a lot by configuration. Shown: base model, incl. ~$${G.shipLaptop} shipping and 8% GST.</div>`;
   }
   return seg + `<h1>Find your laptop</h1><p class="lead">Tell us how you'll use it.</p>
+    ${comingSoonStrip('laptop')}
     <h3>1 · What's it for?</h3>
     <div class="tiles">${LUSES.map(u=>`<button class="tile ${lp.use===u.id?'on':''}" data-g="luse" data-v="${u.id}"><span class="em">${u.em}</span><b>${u.n}</b></button>`).join('')}</div>
     <h2 style="font-size:17px">2 · Budget</h2>${budgetBox('laptop', lp.budget, [6000,9000,12000,16000,20000,28000,40000], 4000, 50000)}
@@ -2212,8 +2412,9 @@ function viewDetail(){
       <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${w?'★ Watching':'☆ Watch'}</button>
       <button class="btn sm ${c?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">⚖️ ${c?'In compare':'Compare'}</button>
       ${my?`<button class="btn sm" data-g="vsmine" data-v="${id}">📲 vs my ${esc(my.n)}</button>`:''}
-    </div></div>
+    </div>${soonNote(kind,id)}</div>
 
+  ${finishBlock(p)}
   <h2>Where to buy</h2>
   <div class="sources">
     <div class="card src"><div class="h"><span class="em">🏬</span><b>Malé shops</b><div class="p">${(()=>{ const i=ib(kind,id), x=i?.new||i?.used; return x?`<small>${i.new?'new':'used'} on iBay</small>~${mvr(x.med)}`:'<small>live listings</small>iBay'; })()}</div></div>${ibayBlock(kind,id)}
