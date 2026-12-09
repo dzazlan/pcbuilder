@@ -2114,7 +2114,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261209062816';
+const BUILD = '20261209063318';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2362,6 +2362,15 @@ async function loadWeb(q){
     iconize(sp);
   }).catch(()=>{ if(mine()) $('#web_specs').innerHTML = `<div class="card pad small mute" style="margin-top:12px">${ic('alert')} Couldn't reach Wikipedia. Check your connection.</div>`; });
   if(!liveApi()) return;
+  live('/specs',{q}).then(s=>{
+    if(!mine()) return;
+    const im = $('#web_im'), pic = s.icecat?.images?.[0] || s.ebay?.images?.[0];
+    if(im && pic && !im.querySelector('img')){ im.style.position='relative'; im.innerHTML = `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tiny mute" style="position:absolute;bottom:6px">photo: ${s.icecat?.images?.[0]?'Icecat (from the brand)':'an eBay listing'}</div>`; }
+    const blocks = [];
+    if(s.icecat?.specs?.length) blocks.push(`<div class="card pad" style="margin-top:12px"><h3>${esc(s.icecat.title||'Specifications')}</h3><dl class="specs">${s.icecat.specs.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="tiny mute" style="margin-top:8px">${ic('check')} Brand-approved data sheet from Open Icecat</div></div>`);
+    if(s.ebay?.aspects?.length) blocks.push(`<div class="card pad" style="margin-top:12px"><h3>From eBay listings</h3><dl class="specs">${s.ebay.aspects.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="tiny mute" style="margin-top:8px">${ic('info')} Entered by sellers on ${s.ebay.listings} listing${s.ebay.listings>1?'s':''}, so double-check before buying.</div></div>`);
+    if(blocks.length){ const el = document.createElement('div'); el.innerHTML = blocks.join(''); $('#web_specs').after(el); iconize(el); }
+  }).catch(()=>{});
   livePrices(q).then(lp=>{ if(!mine()) return; const el=$('#web_prices'); el.innerHTML = liveBlock(lp, q); iconize(el);
       const im = $('#web_im'), pic = [...(lp.ebayNew?.top||[]), ...(lp.ebayUsed?.top||[])].find(x=>x.img)?.img;
       if(im && pic && !im.querySelector('img')) im.innerHTML = `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tiny mute" style="position:absolute;bottom:6px">photo from an eBay listing</div>`, im.style.position='relative'; })
