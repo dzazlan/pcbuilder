@@ -2114,7 +2114,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261209061112';
+const BUILD = '20261209062816';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2285,7 +2285,19 @@ async function wikiFind(q){
   const j = await (await fetch(WIKI + '?' + new URLSearchParams({action:'query', list:'search', srsearch:q, srlimit:'6', format:'json', origin:'*'}))).json();
   const hits = (j.query?.search||[]).map(h=>h.title).filter(t=>!/^list of|disambiguation/i.test(t));
   const qt = qNorm(q).split(' ');
-  return hits.find(t=>qt.every(w=>qNorm(t).replace(/ /g,'').includes(w))) || hits.find(t=>qt.filter(w=>qNorm(t).includes(w)).length>=Math.ceil(qt.length/2)) || null;
+  const exact = hits.find(t=>qt.every(w=>qNorm(t).replace(/ /g,'').includes(w))) || hits.find(t=>qt.filter(w=>qNorm(t).replace(/ /g,'').includes(w)).length>=Math.ceil(qt.length/2));
+  return exact ? {title:exact, exact:true} : null;
+}
+async function wikiSeries(q){
+  // fall back to the series or brand article, e.g. "RedmiBook Pro 14" → "RedmiBook" / "Redmi"
+  const words = q.trim().split(/\s+/);
+  for(let n = words.length-1; n>=1; n--){
+    const t = words.slice(0,n).join(' ');
+    const j = await (await fetch(WIKI + '?' + new URLSearchParams({action:'query', list:'search', srsearch:t, srlimit:'3', format:'json', origin:'*'}))).json();
+    const hit = (j.query?.search||[]).map(h=>h.title).find(x=>qNorm(x).replace(/ /g,'').includes(qNorm(words[0]).replace(/ /g,'').slice(0,5)) && !/^list of/i.test(x));
+    if(hit) return {title:hit, exact:false};
+  }
+  return null;
 }
 function cleanWiki(s){
   return s.replace(/<ref[^>]*\/>/g,'').replace(/<ref[\s\S]*?<\/ref>/g,'').replace(/<!--[\s\S]*?-->/g,'')
@@ -2306,32 +2318,54 @@ async function wikiDetails(title){
 }
 
 /* ---------- the "look up online" page ---------- */
+function guessKind(q){
+  const s = qNorm(q);
+  if(/\b(book|laptop|notebook|thinkpad|ideapad|vivobook|zenbook|rog|tuf|legion|pavilion|envy|spectre|omen|victus|inspiron|xps|latitude|aspire|swift|nitro|predator|surface laptop|chromebook|macbook)\b/.test(s) || /book/.test(s.replace(/ /g,''))) return 'laptop';
+  if(/\b(ipad|tab|pad|tablet)\b/.test(s)) return 'tablet';
+  if(/\b(watch|band|fit)\b/.test(s)) return 'watch';
+  if(/\b(airpods|buds|earbuds|headphones?|speaker|wh|wf|jbl|bose)\b/.test(s)) return 'audio';
+  if(/\b(ps\d|playstation|xbox|switch|steam deck|quest)\b/.test(s)) return 'console';
+  if(/\b(canon|nikon|fujifilm|sony a|alpha|lumix|gopro|insta360|dji|osmo|camera|eos|instax)\b/.test(s)) return 'camera';
+  return 'phone';
+}
+function specLinks(q, kind){
+  const L = [];
+  if(['phone','tablet','watch'].includes(kind)) L.push(['GSMArena', 'https://www.gsmarena.com/res.php3?sSearch='+encodeURIComponent(q)]);
+  if(kind==='laptop') L.push(['Notebookcheck', 'https://www.notebookcheck.net/Search.8222.0.html?'+new URLSearchParams({q})]);
+  if(kind==='camera') L.push(['DPReview', gsearch('dpreview '+q+' specifications')]);
+  L.push(['Official site', gsearch(q+' official specifications')], ['Reviews', gsearch(q+' review')]);
+  return `<div class="wrapflex" style="margin-top:10px">${L.map(([n,h])=>`<a class="btn sm" target="_blank" rel="noopener" href="${h}">${n} ↗</a>`).join('')}</div>`;
+}
 function viewWeb(){
   const w = G.web || {}; const q = w.q || '';
   setTimeout(()=>loadWeb(q), 0);
   return `<button class="back" data-g="webback">${ic('chevL')} Back</button>
-  <div class="card dhero"><div class="im" id="web_im">${ic('search')}</div><div class="mute small" style="margin-top:10px">Not in the guide · looked up online</div><h1 id="web_t">${esc(q)}</h1><div class="small mute" id="web_d"></div></div>
+  <div class="card dhero"><div class="im" id="web_im" style="height:150px;font-size:56px;color:var(--brand3)">${ic(CAT_IC[guessKind(q)])}</div><div class="mute small" style="margin-top:10px">Not in the guide · looked up online</div><h1 id="web_t">${esc(q)}</h1><div class="small mute" id="web_d"></div></div>
   <div id="web_specs"><div class="card pad small mute" style="margin-top:12px">${ic('book')} Looking up details on Wikipedia…</div></div>
   <div class="sechead"><h2>Prices right now</h2></div>
-  <div id="web_prices">${liveApi()?`<div class="card pad small mute">${ic('refresh')} Checking iBay and eBay…</div>`:noServerBlock(q)}</div>
+  <div id="web_prices">${liveApi()?`<div class="card pad small mute">${ic('refresh')} Checking iBay and eBay…</div>`:noServerBlock(q, guessKind(q))}</div>
   <a class="btn full" style="margin-top:16px" target="_blank" rel="noopener" href="https://github.com/${REPO}/issues/new?${new URLSearchParams({title:'Add to guide: '+q, body:`Please add **${q}** to the guide.`, labels:'add-product'})}">${ic('plus')} Ask for it to be added to the guide</a>
   <div class="tiny mute" style="margin-top:10px">Details come from Wikipedia and may be incomplete. Products in the guide also get scores, estimates, history and comparisons.</div>`;
 }
 async function loadWeb(q){
   const mine = () => G.tab==='web' && G.web?.q===q;
-  wikiFind(q).then(t=> t ? wikiDetails(t) : null).then(d=>{
+  const kind = guessKind(q);
+  wikiFind(q).then(h=> h || wikiSeries(q)).then(h=> h ? wikiDetails(h.title).then(d=>({...d, exact:h.exact})) : null).then(d=>{
     if(!mine()) return; const sp = $('#web_specs');
-    if(!d){ sp.innerHTML = `<div class="card pad small mute" style="margin-top:12px">${ic('info')} No Wikipedia article found for "${esc(q)}". Prices below are still live.</div>`; return; }
+    if(!d){ sp.innerHTML = `<div class="card pad" style="margin-top:12px"><div class="small mute">${ic('info')} Wikipedia doesn't have "${esc(q)}". Full specs are on these sites:</div>${specLinks(q, kind)}</div>`; iconize(sp); return; }
+    if(!d.exact){ sp.innerHTML = `<div class="card pad" style="margin-top:12px"><div class="small mute">${ic('info')} Wikipedia has no page for this exact model. About the <b>${esc(d.title)}</b> range:</div>${d.extract?`<p class="small" style="margin:10px 0 0">${esc(d.extract.slice(0,360))}${d.extract.length>360?'…':''}</p>`:''}<div class="small mute" style="margin-top:10px">Exact specs for "${esc(q)}":</div>${specLinks(q, kind)}</div>`; iconize(sp); return; }
     $('#web_t').textContent = d.title; $('#web_d').textContent = d.desc;
     if(d.img) $('#web_im').innerHTML = `<img src="${esc(d.img)}" alt="${esc(d.title)}" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='${ic('image').replace(/"/g,'&quot;')}'">`;
     sp.innerHTML = `<div class="card pad" style="margin-top:12px">${d.extract?`<p class="small" style="margin:0 0 12px">${esc(d.extract.slice(0,600))}${d.extract.length>600?'…':''}</p>`:''}
       ${d.specs.length?`<dl class="specs">${d.specs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
-      <div class="tiny mute" style="margin-top:10px">From <a href="${esc(d.url)}" target="_blank" rel="noopener">Wikipedia ↗</a></div></div>`;
+      <div class="tiny mute" style="margin-top:10px">From <a href="${esc(d.url)}" target="_blank" rel="noopener">Wikipedia ↗</a></div>${d.specs.length<3?specLinks(q, kind):''}</div>`;
     iconize(sp);
   }).catch(()=>{ if(mine()) $('#web_specs').innerHTML = `<div class="card pad small mute" style="margin-top:12px">${ic('alert')} Couldn't reach Wikipedia. Check your connection.</div>`; });
   if(!liveApi()) return;
-  livePrices(q).then(lp=>{ if(!mine()) return; const el=$('#web_prices'); el.innerHTML = liveBlock(lp, q); iconize(el); })
-    .catch(e=>{ if(mine()) $('#web_prices').innerHTML = `<div class="note warn">Couldn't check live prices (${esc(e.message)}).</div>` + noServerBlock(q); });
+  livePrices(q).then(lp=>{ if(!mine()) return; const el=$('#web_prices'); el.innerHTML = liveBlock(lp, q); iconize(el);
+      const im = $('#web_im'), pic = [...(lp.ebayNew?.top||[]), ...(lp.ebayUsed?.top||[])].find(x=>x.img)?.img;
+      if(im && pic && !im.querySelector('img')) im.innerHTML = `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tiny mute" style="position:absolute;bottom:6px">photo from an eBay listing</div>`, im.style.position='relative'; })
+    .catch(e=>{ if(mine()) $('#web_prices').innerHTML = `<div class="note warn">Couldn't check live prices (${esc(e.message)}).</div>` + noServerBlock(q, kind); });
 }
 /* live check on catalogue product pages */
 async function liveCheck(kind, id){
