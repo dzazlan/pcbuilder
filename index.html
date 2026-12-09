@@ -1020,6 +1020,9 @@ const LAPTOPS = [
   {id:'swiftgo', b:'Acer',  n:'Swift Go 14', y:2024, usd:749, launch:799, os:'win', cpu:62, gpu:22, ram:16, ssd:512, scr:14, kg:1.32, hrs:12, tags:['office','school','travel'], col:'#9ca3af', ap:true},
   {id:'strixg16',b:'ASUS',  n:'ROG Strix G16 (RTX 5070 Ti)', y:2025, usd:2199, launch:2199, os:'win', cpu:90, gpu:88, ram:32, ssd:1000, scr:16, kg:2.5, hrs:5, tags:['gaming','creative'], col:'#1f2937', ap:true},
   {id:'omen16',  b:'HP',    n:'Omen 16 (RTX 4060)', y:2024, usd:1299, launch:1399, os:'win', cpu:78, gpu:66, ram:16, ssd:1000, scr:16.1, kg:2.35, hrs:6, tags:['gaming','creative'], col:'#111827', ap:true},
+  {id:'gbook5p', b:'Samsung', n:'Galaxy Book5 Pro 14"', y:2025, usd:1349, launch:1349, os:'win', cpu:80, gpu:40, ram:16, ssd:512, scr:14, kg:1.23, hrs:20, tags:['office','school','travel','creative'], col:'#9ca3af', ap:true},
+  {id:'gbook4e', b:'Samsung', n:'Galaxy Book4 Edge 14" (Snapdragon X)', y:2024, usd:null, launch:1349, os:'win', cpu:76, gpu:26, ram:16, ssd:512, scr:14, kg:1.16, hrs:18, tags:['office','travel','code'], col:'#6b7280', ap:true},
+  {id:'gbook4', b:'Samsung', n:'Galaxy Book4 15.6"', y:2024, usd:749, launch:799, os:'win', cpu:45, gpu:14, ram:8, ssd:512, scr:15.6, kg:1.55, hrs:10, tags:['school','office'], col:'#9ca3af', ap:true},
 ];
 
 /* official stores */
@@ -1643,7 +1646,21 @@ function browseShell(kind, st, ph, brands, count, opts, subs=[]){
     <div class="toolbar"><span class="small mute grow"><b style="color:var(--text)">${count}</b> found${nAct?` · ${nAct} filter${nAct>1?'s':''} <button class="btn link sm" style="min-height:0;padding:0 4px" data-g="fclear" data-k="${kind}">Clear</button>`:''}</span>
       <select id="sort_${kind}" aria-label="Sort">${opts.map(([v,t])=>`<option value="${v}" ${st.sort===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
 }
+/* search within a category: exact → typo-tolerant → ignore the brand/type filter, with a note saying which */
+function searchList(all, q, st, pick, kind){
+  const run = (m, usePick) => applyFilters(all.filter(p=>(!q || m(p,q)) && (!usePick || pick(p))), kind, st);
+  if(!q) return {list:run(matchQ,true), note:''};
+  let list = run(matchQ, true); if(list.length) return {list, note:''};
+  list = run(fuzzyQ, true); if(list.length) return {list, note:`<div class="note info" style="margin:0 0 10px">${ic('sparkles')} No exact match for "${esc(q)}", showing close matches.</div>`};
+  const filtered = (st.fb&&st.fb!=='All') || (st.sub&&st.sub!=='All');
+  if(filtered){ list = run(matchQ,false); if(!list.length) list = run(fuzzyQ,false);
+    if(list.length) return {list, note:`<div class="note info" style="margin:0 0 10px">${ic('info')} Nothing for "${esc(q)}" in ${esc(st.fb!=='All'?st.fb:st.sub)}, so showing all brands. <button class="btn link sm" style="min-height:0;padding:0 4px" data-g="fb" data-k="${kind}" data-v="All">Clear brand</button></div>`}; }
+  return {list:[], note:''};
+}
+const webRow = q => `<div class="card list" style="margin-top:12px"><div class="item" data-g="weblookup" data-v="${esc(q)}"><div class="em">${ic('globe')}</div><div><b>Not what you're after? Look up "${esc(q)}" online</b><span>Details from Wikipedia${liveApi()?' and live iBay / eBay prices':', plus iBay and eBay searches'}</span></div><div class="arr">${ic('chev')}</div></div></div>`;
 function browseEmpty(kind, q){
+  if(q) return `<div class="card empty" style="grid-column:1/-1"><div class="ei">${ic('search')}</div><b>"${esc(q)}" isn't in the guide yet</b><div class="small" style="margin-top:4px">Look it up online for details and prices, or clear your filters.</div>
+    <div class="wrapflex" style="justify-content:center;margin-top:12px"><button class="btn sm pri" data-g="weblookup" data-v="${esc(q)}">${ic('globe')} Look it up online</button><button class="btn sm" data-g="fclear" data-k="${kind}">Clear search & filters</button></div></div>`;
   return `<div class="card empty" style="grid-column:1/-1"><div class="ei">${ic('search')}</div><b>Nothing matches</b><div class="small" style="margin-top:4px">${q?`Try fewer words, e.g. "s24" or "16 pro", or `:'Try '}removing a filter.</div><button class="btn sm" style="margin-top:10px" data-g="fclear" data-k="${kind}">Clear search & filters</button></div>`;
 }
 function applyFilters(list, kind, st){
@@ -1673,7 +1690,8 @@ const TOOLS = [
 ];
 function searchAll(q, max=30){
   if(!qNorm(q)) return [];
-  return allProducts().filter(x=>matchQ(x.p,q)).sort((a,b)=>(b.p.y*12+(b.p.m||6))-(a.p.y*12+(a.p.m||6))).slice(0,max);
+  let f = allProducts().filter(x=>matchQ(x.p,q)); if(!f.length) f = allProducts().filter(x=>fuzzyQ(x.p,q));
+  return f.sort((a,b)=>(b.p.y*12+(b.p.m||6))-(a.p.y*12+(a.p.m||6))).slice(0,max);
 }
 function openSearch(initial=''){
   document.querySelector('.sov')?.remove();
@@ -2096,7 +2114,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261209060323';
+const BUILD = '20261209061112';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2843,15 +2861,14 @@ function catBrowse(kind){
   const c = CATS[kind], st = cs(kind), all = catItems(kind);
   const subs = [...new Set(all.map(p=>p.sub).filter(Boolean))], brands = ['All', ...new Set(all.map(p=>p.b))];
   const q = (st.q||'').trim();
-  let list = all.filter(p=> (!q || matchQ(p,q)) && (st.fb==='All'||p.b===st.fb) && (st.sub==='All'||p.sub===st.sub));
-  list = applyFilters(list, kind, st);
+  const r0 = searchList(all, q, st, p=>(st.fb==='All'||p.b===st.fb) && (st.sub==='All'||p.sub===st.sub), kind); let list = r0.list; const note = r0.note;
   const pr = p => bestPriceV(p,kind) ?? 1e9;
   const sorts = {new:(a,b)=>(b.y*12+(b.m||6))-(a.y*12+(a.m||6)), low:(a,b)=>pr(a)-pr(b), high:(a,b)=>pr(b)-pr(a)};
   c.keys.forEach(([k])=> sorts[k] = (a,b)=>(b.sc[k]||0)-(a.sc[k]||0));
   list.sort(sorts[st.sort] || sorts.new);
   const opts = [['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],...c.keys.map(([k,l])=>[k,'Best '+l.toLowerCase()])];
-  return browseShell(kind, st, `Search ${c.n.toLowerCase()} by name or model`, brands, list.length, opts, subs)
-    + `<div class="plist">${list.map(p=>gridCard(p,kind)).join('') || browseEmpty(kind, q)}</div>`;
+  return browseShell(kind, st, `Search ${c.n.toLowerCase()} by name or model`, brands, list.length, opts, subs) + note
+    + `<div class="plist">${list.map(p=>gridCard(p,kind)).join('') || browseEmpty(kind, q)}</div>` + (q && list.length ? webRow(q) : '');
 }
 function catCompare(kind){
   const c = CATS[kind], items = cmpArr(kind).map(id=>getItem(kind,id)).filter(Boolean);
@@ -3556,6 +3573,18 @@ function renderCq(kind, q){
 }
 /* forgiving search: ignores spaces, case, brackets; "+" = plus; matches ids like s25u / ip16pm too */
 function qNorm(s){ return String(s||'').toLowerCase().replace(/\+/g,' plus ').replace(/["()'’.,\-_/]/g,' ').replace(/\bip(?=\d)/g,'iphone ').replace(/\s+/g,' ').trim(); }
+/* typo-tolerant fallback: each word may be 1-2 letters off (approximate substring match) */
+function fuzzIn(tok, hay){
+  const k = tok.length<=3 ? 0 : tok.length<=6 ? 1 : 2; if(!k) return hay.includes(tok);
+  let prev = new Array(hay.length+1).fill(0);
+  for(let i=1;i<=tok.length;i++){ const cur=[i]; for(let j=1;j<=hay.length;j++) cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(tok[i-1]===hay[j-1]?0:1)); if(i===tok.length) return Math.min(...cur)<=k; prev=cur; }
+  return false;
+}
+function fuzzyQ(p, q){
+  q = qNorm(q); if(!q) return true;
+  const sq = qNorm(p.b+' '+p.n+' '+(p.sub||'')+' '+(p.os==='ios'?'apple iphone ios':'')).replace(/ /g,'');
+  return q.split(' ').every(t => fuzzIn(t, sq));
+}
 function matchQ(p, q){
   q = qNorm(q); if(!q) return true;
   const hay = qNorm(p.b+' '+p.n+' '+(p.sub||'')+' '+(p.os==='ios'?'apple iphone ios':'')), sq = hay.replace(/ /g,''), id = String(p.id).toLowerCase();
@@ -3567,16 +3596,15 @@ function viewBrowse(kind){
   const st = G[kind], list0 = kind==='phone' ? PHONES : LAPTOPS;
   const brands = ['All', ...new Set(list0.map(p=>p.b))];
   const q = (st.q||'').trim();
-  let list = list0.filter(p=> (!q || matchQ(p,q)) && (st.fb==='All'||p.b===st.fb));
-  list = applyFilters(list, kind, st);
+  const r0 = searchList(list0, q, st, p=>(st.fb==='All'||p.b===st.fb), kind); let list = r0.list; const note = r0.note;
   const pr = p => bestPriceV(p,kind) ?? 1e9;
   const sorts = kind==='phone' ? {new:(a,b)=>(b.y*12+(b.m||6))-(a.y*12+(a.m||6)), low:(a,b)=>pr(a)-pr(b), high:(a,b)=>pr(b)-pr(a), cam:(a,b)=>b.cam-a.cam, bat:(a,b)=>b.bat-a.bat, perf:(a,b)=>b.perf-a.perf}
     : {new:(a,b)=>b.y-a.y, low:(a,b)=>pr(a)-pr(b), high:(a,b)=>pr(b)-pr(a), perf:(a,b)=>b.cpu-a.cpu, gpu:(a,b)=>b.gpu-a.gpu, bat:(a,b)=>b.hrs-a.hrs};
   list.sort(sorts[st.sort] || sorts.new);
   const opts = kind==='phone' ? [['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['cam','Best camera'],['bat','Best battery'],['perf','Fastest']]
     : [['new','Newest'],['low','Price: low to high'],['high','Price: high to low'],['perf','Fastest'],['gpu','Best for gaming'],['bat','Longest battery']];
-  return browseShell(kind, st, `Search ${kind==='phone'?'phones':'laptops'} by name or model`, brands, list.length, opts)
-    + `<div class="plist">${list.map(p=>gridCard(p,kind)).join('') || browseEmpty(kind, q)}</div>`;
+  return browseShell(kind, st, `Search ${kind==='phone'?'phones':'laptops'} by name or model`, brands, list.length, opts) + note
+    + `<div class="plist">${list.map(p=>gridCard(p,kind)).join('') || browseEmpty(kind, q)}</div>` + (q && list.length ? webRow(q) : '');
 }
 /* compare */
 function viewCompare(kind){
@@ -3858,6 +3886,7 @@ function onG(el, e){
     case 'search': openSearch(); return;
     case 'discopen': openDisc(+v); return;
     case 'livecheck': liveCheck(k, v); return;
+    case 'weblookup': G.webFrom={tab:G.tab, detail:G.detail}; G.web={q:v}; G.tab='web'; G.detail=null; break;
     case 'webback': { const f=G.webFrom; G.tab=f?.tab&&f.tab!=='web'?f.tab:'home'; G.detail=f?.detail||null; break; }
     case 'stor': { G.stor=G.stor||{}; G.stor[k+':'+v]=+el.dataset.gb; break; }
     case 'plan': { const p=getItem(k,v); const ex=planFor(k,v); if(ex){ nav('plans'); return; } planSheet(k, v, (prices(p,k).newBest||prices(p,k).lowest)?.v || 10000); return; }
@@ -3896,7 +3925,7 @@ function onG(el, e){
     default: return;
   }
   gsave(); route();
-  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','webback','rspick','rsclear','rsupgrade','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
+  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','webback','weblookup','rspick','rsclear','rsupgrade','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
 }
 app.addEventListener('click', e=>{ if(G.tab==='pc') return;
   const f = e.target.closest('[data-focus]'); if(f){ const t=$('#'+f.dataset.focus); if(t){ t.focus(); t.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
