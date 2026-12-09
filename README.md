@@ -64,3 +64,17 @@ One-time setup:
 1. Create a free account at developer.ebay.com and create a **Production** keyset.
 2. In this repo: Settings → Secrets and variables → Actions → New repository secret. Add `EBAY_CLIENT_ID` (the App ID) and `EBAY_CLIENT_SECRET` (the Cert ID).
 3. Actions → Collect eBay listings → Run workflow (first run). After that it runs weekly by itself.
+
+## Look up any product + live iBay/eBay prices
+Search in the app now offers **Look up "…" online** for anything not in the guide. Details (summary, photo, key specs) come straight from Wikipedia inside the app.
+
+Live prices (iBay Malé and eBay, cheapest first, eBay shipping to the Maldives included) need a small free Cloudflare Worker, because eBay needs a secret key and neither site allows direct requests from a web page. The code is in `worker/worker.js`.
+
+Setup (about 10 minutes, free):
+1. Get eBay keys: developer.ebay.com → Production keyset → App ID + Cert ID.
+2. Cloudflare: dash.cloudflare.com → sign up → Workers & Pages → Create → Create Worker → name it `jbg-live` → Deploy.
+3. Click **Edit code**, replace everything with the contents of `worker/worker.js`, then **Deploy**.
+4. Worker → Settings → Variables and Secrets → add secrets `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
+5. Copy the Worker address (e.g. `https://jbg-live.yourname.workers.dev`) and paste it in the app: Settings → Live prices server. (Or send it to Claude to build it in for everyone.)
+
+The same server also adds a **Check live prices now** button on every product page.

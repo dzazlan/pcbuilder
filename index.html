@@ -1702,7 +1702,8 @@ function openSearch(initial=''){
     res.innerHTML = (tools.length?`<div class="grp">Tools</div>${tools.map(toolRow).join('')}`:'') +
       (disc.length?`<div class="grp">Just announced · not in guide yet</div>${disc.slice(0,5).map(o=>`<div class="it" data-disc="${o.i}"><div class="im">${o.x.img?`<img src="${esc(o.x.img)}" alt="" referrerpolicy="no-referrer">`:ic(CAT_IC[o.x.kind])}</div><div class="w"><b>${esc(o.x.t)}</b><span>${KIND_ONE(o.x.kind)} · ${o.x.y}</span></div>${ic('chev')}</div>`).join('')}`:'') +
       (found.length || disc.length ? Object.entries(groups).map(([k,arr])=>`<div class="grp">${KIND_NAME(k)} · ${arr.length}</div>${arr.slice(0,8).map(x=>row(x,q)).join('')}`).join('')
-        : `<div class="empty"><div class="ei">${ic('search')}</div><b>No products match "${esc(q)}"</b><div class="small" style="margin-top:4px">Try fewer words, e.g. "s24", "16 pro" or "airpods".</div></div>`);
+        : `<div class="empty" style="padding-bottom:8px"><div class="ei">${ic('search')}</div><b>"${esc(q)}" isn't in the guide</b><div class="small" style="margin-top:4px">Look it up online below, or try fewer words.</div></div>`)
+      + `<div class="grp">${found.length?'Not what you want?':'Look it up'}</div><div class="it" data-web="${esc(q)}"><div class="em">${ic('globe')}</div><div class="w"><b>Look up "${esc(q)}" online</b><span>Details from Wikipedia${liveApi()?', live iBay and eBay prices':', plus iBay and eBay searches'}</span></div>${ic('chev')}</div>`;
     res.querySelector('.it[data-k]')?.classList.add('on');
   };
   const row = (x, q='') => { const r = prices(x.p, x.kind), v = (r.newBest||r.lowest);
@@ -1716,13 +1717,14 @@ function openSearch(initial=''){
     const items = [...res.querySelectorAll('.it[data-k]')];
     if(e.key==='Escape') close();
     if(e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); if(!items.length) return; sel = (sel + (e.key==='ArrowDown'?1:-1) + items.length) % items.length; items.forEach((x,i)=>x.classList.toggle('on', i===sel)); items[sel].scrollIntoView({block:'nearest'}); }
-    if(e.key==='Enter'){ const it = items[sel]; if(it) openItem(it.dataset.k, it.dataset.v); }
+    if(e.key==='Enter'){ const it = items[sel]; if(it) openItem(it.dataset.k, it.dataset.v); else { const w=res.querySelector('[data-web]'); if(w) w.click(); } }
   });
   d.addEventListener('click', e=>{
     if(e.target.closest('[data-x]')) return close();
     const rq = e.target.closest('[data-rq]'); if(rq){ inp.value = rq.dataset.rq; draw(); inp.focus(); return; }
     const it = e.target.closest('.it'); if(!it) return;
     if(it.dataset.disc){ remember(); close(); openDisc(+it.dataset.disc); return; }
+    if(it.dataset.web){ remember(); close(); G.webFrom={tab:G.tab, detail:G.detail}; G.web={q:it.dataset.web}; G.tab='web'; G.detail=null; gsave(); route(); window.scrollTo({top:0}); return; }
     if(it.dataset.k) return openItem(it.dataset.k, it.dataset.v);
     if(it.dataset.nav){ close(); nav(it.dataset.nav); return; }
     if(it.dataset.tool){ remember(); const t = TOOLS.find(x=>x.k===it.dataset.tool); close(); const fake = document.createElement('div'); fake.dataset.g = t.g; if(t.v) fake.dataset.v = t.v; onG(fake); }
@@ -2094,7 +2096,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261208092215';
+const BUILD = '20261209060323';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -2200,13 +2202,130 @@ function ebayListingsBlock(kind, id){
   if(!e || (!e.used && !e.new)){
     const p = getItem(kind, id), q = p.n.replace(/\s*\(.*?\)\s*/g,' ').trim() + (kind==='phone'?' unlocked':'');
     const link = c => 'https://www.ebay.com/sch/i.html?' + new URLSearchParams({_nkw:q, LH_BIN:'1', LH_ItemCondition:c, _sop:'15'});
+    if(liveApi()) return `<div class="sechead"><h2>Cheapest on eBay & iBay</h2></div>${liveCheckBlock(kind,id)}`;
     return `<div class="sechead"><h2>Cheapest on eBay</h2></div><div class="card pad"><div class="small mute">${EBAY ? 'No eBay listings that ship to the Maldives were found for this model in the last weekly check.' : 'Real eBay listings with direct links will appear here once the weekly eBay check is switched on.'} Meanwhile, these open eBay sorted by lowest price + shipping:</div>
       <div class="wrapflex" style="margin-top:10px"><a class="btn sm ink" target="_blank" rel="noopener" href="${link('3000')}">${ic('refresh')} Cheapest used ↗</a><a class="btn sm" target="_blank" rel="noopener" href="${link('1000')}">${ic('tag')} Cheapest new ↗</a></div></div>`;
   }
   const row = (l, used) => `<a class="item" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="em">${ic(used?'refresh':'tag')}</div><div><b>${esc(l.t)}</b><span>${esc(l.c)} · ${usd(l.p)} + ${usd(l.s)} shipping${l.fb?` · seller ${l.fb}%`:''}</span></div><div style="text-align:right;font-weight:800;white-space:nowrap">${mvr(landedTot(l.p+l.s))}<div class="tiny" style="color:var(--brand3);font-weight:650">Open ↗</div></div></a>`;
   return `<div class="sechead"><h2>Cheapest on eBay</h2><span class="tiny mute">ships to the Maldives · ${new Date(EBAY.updated).toLocaleDateString()}</span></div>
   <div class="card list">${(e.used?.top||[]).map(l=>row(l,true)).join('')}${(e.new?.top||[]).slice(0,2).map(l=>row(l,false)).join('')}</div>
-  <div class="tiny mute" style="margin-top:6px">MVR totals include shipping to the Maldives and 8% GST at ${G.rate}/$. Listings change fast, so the price may differ when you open it.</div>`;
+  <div class="tiny mute" style="margin-top:6px">MVR totals include shipping to the Maldives and 8% GST at ${G.rate}/$. Listings change fast, so the price may differ when you open it.</div>${liveCheckBlock(kind,id)}`;
+}
+
+/* =====================================================================
+   LOOK UP ANY PRODUCT — details from Wikipedia (in the app), live prices
+   from iBay + eBay through the small "live prices" server (worker/worker.js)
+   ===================================================================== */
+const LIVE_API_DEFAULT = '';   // set to the Worker address once it's deployed, e.g. https://jbg-live.<name>.workers.dev
+const liveApi = () => (G.liveApi || LIVE_API_DEFAULT).replace(/\/+$/,'');
+async function live(path, params){
+  const base = liveApi(); if(!base) throw new Error('no-server');
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 12000);
+  try{ const r = await fetch(base + path + '?' + new URLSearchParams(params), {signal:ctl.signal}); const j = await r.json(); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }
+  finally{ clearTimeout(t); }
+}
+const LIVE_JUNK = /\b(case|cover|protector|tempered|glass only|charger|cable|adapter|skin|sticker|strap only|band only|box only|empty box|dummy|replica|clone|for parts|parts only|broken|not working|faulty|cracked|lcd|screen replacement|battery replacement|housing|back glass|motherboard|wanted|looking for|buying)\b/i;
+function liveRelevant(title, q){
+  const t = ' '+qNorm(title)+' ', tc = t.replace(/ /g,'');
+  if(LIVE_JUNK.test(title)) return false;
+  const toks = qNorm(q).split(' ').filter(w=>w && !['apple','samsung','google','galaxy','the','new','used'].includes(w));
+  return toks.every(w=>t.includes(' '+w+' ') || tc.includes(w));
+}
+const med = a => { const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; };
+function statsOf(arr){ if(!arr.length) return null; const v = arr.map(x=>x.tot); const m = med(v); const ok = arr.filter(x=>x.tot>=m*0.45 && x.tot<=m*2.2); const v2 = ok.map(x=>x.tot); return {n:ok.length, low:Math.min(...v2), med:med(v2), top:ok.sort((a,b)=>a.tot-b.tot).slice(0,4)}; }
+async function livePrices(q){
+  const [ib, eu, en] = await Promise.allSettled([live('/ibay',{q}), live('/ebay',{q, cond:'used'}), live('/ebay',{q, cond:'new'})]);
+  const ibItems = ib.status==='fulfilled' ? ib.value.items.filter(x=>liveRelevant(x.t,q)).map(x=>({...x, tot:x.p})) : null;
+  const ebMap = r => r.status==='fulfilled' ? r.value.items.filter(x=>liveRelevant(x.t,q) && (!x.fb || x.fb>=97)).map(x=>({...x, tot:landedTot(x.p+x.s)})) : null;
+  return {
+    ibayNew: ibItems ? statsOf(ibItems.filter(x=>!x.used)) : undefined, ibayUsed: ibItems ? statsOf(ibItems.filter(x=>x.used)) : undefined,
+    ebayUsed: ebMap(eu) ? statsOf(ebMap(eu)) : undefined, ebayNew: ebMap(en) ? statsOf(ebMap(en)) : undefined,
+    err: {ibay: ib.status==='rejected' ? String(ib.reason?.message||ib.reason) : null, ebay: eu.status==='rejected' ? String(eu.reason?.message||eu.reason) : null},
+  };
+}
+function liveBlock(lp, q, kindHint){
+  const sec = (title, s, icn, src, note) => s===undefined ? '' : `<div class="sechead" style="margin-top:18px"><h2 style="font-size:17px">${title}</h2>${s?`<span class="tiny mute">${s.n} found · median ${mvr(s.med)}</span>`:''}</div>
+    ${s ? `<div class="card list">${s.top.map(l=>`<a class="item" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="em">${ic(icn)}</div><div><b>${esc(l.t.slice(0,90))}</b><span>${src==='ebay'?`${esc(l.c||'')} · ${usd(l.p)} + ${usd(l.s)} shipping${l.fb?` · seller ${l.fb}%`:''}`:(l.used?'Used':'New')+' · iBay Malé'}</span></div><div style="text-align:right;font-weight:800;white-space:nowrap">${mvr(l.tot)}<div class="tiny" style="color:var(--brand3);font-weight:650">Open ↗</div></div></a>`).join('')}</div>`
+      : `<div class="card pad small mute">${note}</div>`}`;
+  const errNote = [lp.err.ibay?`iBay: couldn't load (${esc(lp.err.ibay)}).`:'', lp.err.ebay?`eBay: couldn't load (${esc(lp.err.ebay)}).`:''].filter(Boolean).join(' ');
+  return sec('Malé · iBay new', lp.ibayNew, 'tag', 'ibay', 'No new listings found on iBay.') + sec('Malé · iBay used', lp.ibayUsed, 'refresh', 'ibay', 'No used listings found on iBay.')
+    + sec('eBay used · delivered', lp.ebayUsed, 'refresh', 'ebay', 'No used eBay listings that ship to the Maldives.') + sec('eBay new · delivered', lp.ebayNew, 'tag', 'ebay', 'No new eBay listings that ship to the Maldives.')
+    + (errNote?`<div class="note warn">${errNote}</div>`:'')
+    + `<div class="tiny mute" style="margin-top:8px">Live results, checked just now. eBay totals include shipping to the Maldives and 8% GST at ${G.rate}/$. Accessory and "for parts" ads are filtered out.</div>`;
+}
+function noServerBlock(q, kind){
+  const k = kind || 'phone';
+  return `<div class="card pad"><div class="small">${ic('info')} Live prices aren't switched on yet, so here are searches you can open:</div>
+    <div class="wrapflex" style="margin-top:10px"><a class="btn sm ink" target="_blank" rel="noopener" href="${ibay(q, k)}">${ic('store')} iBay Malé ↗</a>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?${new URLSearchParams({_nkw:q, LH_BIN:'1', LH_ItemCondition:'3000', _sop:'15'})}">${ic('refresh')} eBay cheapest used ↗</a>
+    <a class="btn sm" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?${new URLSearchParams({_nkw:q, LH_BIN:'1', LH_ItemCondition:'1000', _sop:'15'})}">${ic('tag')} eBay cheapest new ↗</a></div></div>`;
+}
+
+/* ---------- Wikipedia lookup ---------- */
+const WIKI = 'https://en.wikipedia.org/w/api.php';
+async function wikiFind(q){
+  const j = await (await fetch(WIKI + '?' + new URLSearchParams({action:'query', list:'search', srsearch:q, srlimit:'6', format:'json', origin:'*'}))).json();
+  const hits = (j.query?.search||[]).map(h=>h.title).filter(t=>!/^list of|disambiguation/i.test(t));
+  const qt = qNorm(q).split(' ');
+  return hits.find(t=>qt.every(w=>qNorm(t).replace(/ /g,'').includes(w))) || hits.find(t=>qt.filter(w=>qNorm(t).includes(w)).length>=Math.ceil(qt.length/2)) || null;
+}
+function cleanWiki(s){
+  return s.replace(/<ref[^>]*\/>/g,'').replace(/<ref[\s\S]*?<\/ref>/g,'').replace(/<!--[\s\S]*?-->/g,'')
+    .replace(/\{\{(?:convert|cvt)\|([\d.]+)\|([a-z]+)[^}]*\}\}/gi,'$1 $2').replace(/\{\{(?:ubl|plainlist|unbulleted list|flatlist)\|?/gi,'').replace(/\{\{nowrap\|([^}]*)\}\}/gi,'$1')
+    .replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g,'$1').replace(/\[https?:\S+ ([^\]]+)\]/g,'$1')
+    .replace(/<br\s*\/?>/gi,', ').replace(/<[^>]+>/g,'').replace(/'''?/g,'').replace(/^\s*[*|]\s*/gm,'').replace(/\}\}/g,'').replace(/\s*\n\s*/g,', ').replace(/(, )+/g,', ').replace(/^, |, $/g,'').trim();
+}
+async function wikiDetails(title){
+  const [sum, parse] = await Promise.all([
+    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))).then(r=>r.json()).catch(()=>({})),
+    fetch(WIKI + '?' + new URLSearchParams({action:'parse', page:title, prop:'wikitext', section:'0', format:'json', origin:'*', redirects:'1'})).then(r=>r.json()).catch(()=>({})),
+  ]);
+  const wt = parse.parse?.wikitext?.['*'] || '';
+  const F = [['Released',/^(?:released|release_date|first_release|availability|launch)$/],['Price',/^(?:price|introductory_price|retail_price|msrp)$/],['Chip',/^(?:soc|chipset|cpu|processor)$/],['RAM',/^(?:memory|ram)$/],['Storage',/^(?:storage)$/],['Display',/^(?:display|screen)$/],['Camera',/^(?:rear_camera|camera|primary_camera|sensor)$/],['Battery',/^(?:battery)$/],['System',/^(?:os|operatingsystem|operating_system|platform)$/],['Weight',/^(?:weight|mass)$/]];
+  const specs = []; const lines = wt.split(/\n\s*\|/);
+  for(const [lab, re] of F){ const l = lines.find(x=>{ const k=x.split('=')[0].trim().toLowerCase().replace(/\s+/g,'_'); return re.test(k); }); if(l){ const v = cleanWiki(l.slice(l.indexOf('=')+1)).slice(0,160); if(v && v.length>1) specs.push([lab, v]); } }
+  return {title, extract:sum.extract||'', desc:sum.description||'', img:sum.originalimage?.source||sum.thumbnail?.source||'', url:sum.content_urls?.mobile?.page || 'https://en.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')), specs};
+}
+
+/* ---------- the "look up online" page ---------- */
+function viewWeb(){
+  const w = G.web || {}; const q = w.q || '';
+  setTimeout(()=>loadWeb(q), 0);
+  return `<button class="back" data-g="webback">${ic('chevL')} Back</button>
+  <div class="card dhero"><div class="im" id="web_im">${ic('search')}</div><div class="mute small" style="margin-top:10px">Not in the guide · looked up online</div><h1 id="web_t">${esc(q)}</h1><div class="small mute" id="web_d"></div></div>
+  <div id="web_specs"><div class="card pad small mute" style="margin-top:12px">${ic('book')} Looking up details on Wikipedia…</div></div>
+  <div class="sechead"><h2>Prices right now</h2></div>
+  <div id="web_prices">${liveApi()?`<div class="card pad small mute">${ic('refresh')} Checking iBay and eBay…</div>`:noServerBlock(q)}</div>
+  <a class="btn full" style="margin-top:16px" target="_blank" rel="noopener" href="https://github.com/${REPO}/issues/new?${new URLSearchParams({title:'Add to guide: '+q, body:`Please add **${q}** to the guide.`, labels:'add-product'})}">${ic('plus')} Ask for it to be added to the guide</a>
+  <div class="tiny mute" style="margin-top:10px">Details come from Wikipedia and may be incomplete. Products in the guide also get scores, estimates, history and comparisons.</div>`;
+}
+async function loadWeb(q){
+  const mine = () => G.tab==='web' && G.web?.q===q;
+  wikiFind(q).then(t=> t ? wikiDetails(t) : null).then(d=>{
+    if(!mine()) return; const sp = $('#web_specs');
+    if(!d){ sp.innerHTML = `<div class="card pad small mute" style="margin-top:12px">${ic('info')} No Wikipedia article found for "${esc(q)}". Prices below are still live.</div>`; return; }
+    $('#web_t').textContent = d.title; $('#web_d').textContent = d.desc;
+    if(d.img) $('#web_im').innerHTML = `<img src="${esc(d.img)}" alt="${esc(d.title)}" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='${ic('image').replace(/"/g,'&quot;')}'">`;
+    sp.innerHTML = `<div class="card pad" style="margin-top:12px">${d.extract?`<p class="small" style="margin:0 0 12px">${esc(d.extract.slice(0,600))}${d.extract.length>600?'…':''}</p>`:''}
+      ${d.specs.length?`<dl class="specs">${d.specs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
+      <div class="tiny mute" style="margin-top:10px">From <a href="${esc(d.url)}" target="_blank" rel="noopener">Wikipedia ↗</a></div></div>`;
+    iconize(sp);
+  }).catch(()=>{ if(mine()) $('#web_specs').innerHTML = `<div class="card pad small mute" style="margin-top:12px">${ic('alert')} Couldn't reach Wikipedia. Check your connection.</div>`; });
+  if(!liveApi()) return;
+  livePrices(q).then(lp=>{ if(!mine()) return; const el=$('#web_prices'); el.innerHTML = liveBlock(lp, q); iconize(el); })
+    .catch(e=>{ if(mine()) $('#web_prices').innerHTML = `<div class="note warn">Couldn't check live prices (${esc(e.message)}).</div>` + noServerBlock(q); });
+}
+/* live check on catalogue product pages */
+async function liveCheck(kind, id){
+  const p = getItem(kind, id), box = $('#live_'+kind+'_'+id); if(!box) return;
+  box.innerHTML = `<div class="card pad small mute">${ic('refresh')} Checking iBay and eBay right now…</div>`;
+  const q = p.n.replace(/\s*\(.*?\)\s*/g,' ').replace(/"/g,'').trim();
+  try{ const lp = await livePrices(q); box.innerHTML = liveBlock(lp, q); }catch(e){ box.innerHTML = `<div class="note warn">Couldn't check live prices (${esc(e.message)}).</div>`; }
+  iconize(box);
+}
+function liveCheckBlock(kind, id){
+  if(!liveApi()) return '';
+  return `<div id="live_${kind}_${id}"><button class="btn full" style="margin-top:14px" data-g="livecheck" data-k="${kind}" data-v="${id}">${ic('refresh')} Check live prices on iBay and eBay now</button></div>`;
 }
 
 /* =====================================================================
@@ -3239,7 +3358,7 @@ function whyLaptop(l, use){
 const V = {open:null};
 function route(){
   applyTheme();
-  const navOn = ['home','phones','laptops','camera'].includes(G.tab) ? G.tab : ['saved','credit','shops','plans','resale'].includes(G.tab) ? '' : 'more';
+  const navOn = ['home','phones','laptops','camera'].includes(G.tab) ? G.tab : ['saved','credit','shops','plans','resale','web'].includes(G.tab) ? '' : 'more';
   $('#savedBtn').querySelector('.dot')?.remove(); if(G.watch.length) $('#savedBtn').insertAdjacentHTML('beforeend','<span class="dot"></span>');
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.nav===navOn));
   if(G.tab==='pc'){ $('#cmpbar').innerHTML=''; render(); return; }
@@ -3256,6 +3375,7 @@ function route(){
   else if(G.tab==='plans') h = viewPlans();
   else if(G.tab==='resale') h = viewResale();
   else if(G.tab==='directory') h = viewDirectory();
+  else if(G.tab==='web') h = viewWeb();
   else if(isCat(G.tab)) h = viewCat(G.tab);
   else h = viewHome();
   app.innerHTML = h;
@@ -3655,6 +3775,9 @@ function openPrefs(){
     <label class="f">Language</label>
     <div class="seg" style="position:static;margin:0">${[['en','English'],['dv','ދިވެހި']].map(([v,t])=>`<button class="${(G.lang||'en')===v?'on':''}" data-lang-set="${v}">${t}</button>`).join('')}</div>
     <div class="tiny mute" style="margin-top:4px">Dhivehi covers the main screens and menus; product details stay in English.</div>
+    <label class="f">Live prices server</label>
+    <input class="field" id="p_live" placeholder="https://….workers.dev" value="${esc(G.liveApi||'')}" autocomplete="off">
+    <div class="tiny mute" style="margin-top:4px">${LIVE_API_DEFAULT?'Built in already; only change this if told to.':'Paste the Worker address here to switch on live iBay and eBay prices.'}</div>
     <label class="f">Dollar rate (MVR per $1)</label>
     <input class="field" type="number" step="0.01" id="p_rate" value="${G.rate}">
     <div class="pills" style="justify-content:flex-start"><button class="pill" data-rate="15.42">Official 15.42</button><button class="pill" data-rate="18.5">Bank card ~18.5</button><button class="pill" data-rate="20">Market ~20</button></div>
@@ -3671,6 +3794,7 @@ function openPrefs(){
   d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ G.theme=b.dataset.themeSet; gsave(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x=>x.classList.toggle('on',x===b)); });
   d.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{ d.querySelector('#p_rate').value=b.dataset.rate; G.rate=+b.dataset.rate; gsave(); });
   d.querySelector('#p_rate').onchange = e=>{ G.rate = parseFloat(e.target.value)||15.42; gsave(); };
+  d.querySelector('#p_live').onchange = e=>{ const v=e.target.value.trim(); G.liveApi = /^https:\/\//.test(v) ? v : ''; gsave(); toast(G.liveApi?'Live prices switched on':'Live prices off'); };
   d.querySelector('#p_sp').onchange = e=>{ G.shipPhone = Math.max(0,+e.target.value||0); gsave(); };
   d.querySelector('#p_sl').onchange = e=>{ G.shipLaptop = Math.max(0,+e.target.value||0); gsave(); };
   d.querySelector('#p_site').onchange = e=>{ S.site=e.target.value; save(); };
@@ -3733,6 +3857,8 @@ function onG(el, e){
     case 'open': addRecent(k,v); G.detail={kind:k,id:v}; G.calc=null; gsave(); route(); window.scrollTo({top:0}); return;
     case 'search': openSearch(); return;
     case 'discopen': openDisc(+v); return;
+    case 'livecheck': liveCheck(k, v); return;
+    case 'webback': { const f=G.webFrom; G.tab=f?.tab&&f.tab!=='web'?f.tab:'home'; G.detail=f?.detail||null; break; }
     case 'stor': { G.stor=G.stor||{}; G.stor[k+':'+v]=+el.dataset.gb; break; }
     case 'plan': { const p=getItem(k,v); const ex=planFor(k,v); if(ex){ nav('plans'); return; } planSheet(k, v, (prices(p,k).newBest||prices(p,k).lowest)?.v || 10000); return; }
     case 'plandep': { const inp=$('#pd_'+k+'_'+v); const a=+inp?.value; if(!(a>0)) return toast('Enter an amount'); const pl=planFor(k,v); pl.saved+=a; toast(pl.saved>=pl.target?'Goal reached!':'Savings added'); break; }
@@ -3770,7 +3896,7 @@ function onG(el, e){
     default: return;
   }
   gsave(); route();
-  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','rspick','rsclear','rsupgrade','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
+  if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','webback','rspick','rsclear','rsupgrade','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
 }
 app.addEventListener('click', e=>{ if(G.tab==='pc') return;
   const f = e.target.closest('[data-focus]'); if(f){ const t=$('#'+f.dataset.focus); if(t){ t.focus(); t.scrollIntoView({block:'center',behavior:'smooth'}); } return; }
@@ -3813,7 +3939,7 @@ app.addEventListener('change', e=>{
 
 /* ---------- boot ---------- */
 if(window.__pcShared) G.tab='pc';
-if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory',...CAT_ORDER].includes(G.tab)) G.tab='home';
+if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory','web',...CAT_ORDER].includes(G.tab)) G.tab='home';
 gsave(); route(); if(G.calc) calcUpdate();
 setTimeout(()=>discoverNew(), 1500);
 fetch('data/ebay.json?d='+new Date().toISOString().slice(0,10), {cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j?.items){ EBAY=j; if(G.tab!=='pc') route(); } }).catch(()=>{});
