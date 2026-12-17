@@ -12,7 +12,7 @@ function go(step){ S.step = step; UI.open=null; UI.pbForm=false; save(); render(
 
 function render(){
   if(S.step==='result' && !validBuild(S.build)) S.step='start';
-  app.innerHTML = S.step==='start' ? viewStart() : S.step==='ask' ? viewAsk() : viewResult(); if(typeof enhanceAccess==='function')enhanceAccess(app); if(typeof iconize==="function") iconize(app);
+  app.innerHTML = S.step==='start' ? viewStart() : S.step==='ask' ? viewAsk() : viewResult(); if(typeof enhanceAccess==='function')enhanceAccess(app); if(typeof iconize==="function") iconize(app); if(typeof animateScreen==="function") animateScreen();
   if(S.step==='ask' && S.mode==='games') renderGameTiles();
 }
 
@@ -237,8 +237,7 @@ function tabCompare(p,rt,games,res){
 
 /* ---------- settings sheet ---------- */
 function openSettings(){
-  const d = document.createElement('div'); d.className='sheet';
-  d.innerHTML = `<div class="in"><h3>eBay settings</h3><p class="small mute" style="margin:0 0 14px">These change the eBay searches and prices.</p>
+  const d = sheet(`<p class="small mute" style="margin:0 0 14px">These change the eBay searches and prices.</p>
     <label class="f" style="margin-top:0">Which eBay?</label>
     <select id="site">${Object.entries(SITES).map(([k,v])=>`<option value="${k}" ${S.site===k?'selected':''}>${v.n}</option>`).join('')}</select>
     <label class="f">Condition</label>
@@ -246,12 +245,8 @@ function openSettings(){
     <div style="height:10px"></div>
     <label class="switch"><span>Buy It Now only<div class="small mute">Hide auctions</div></span><input type="checkbox" id="bin" ${S.bin?'checked':''}></label>
     <label class="switch"><span>Sellers worldwide<div class="small mute">Include items from other countries</div></span><input type="checkbox" id="world" ${S.world?'checked':''}></label>
-    <button class="btn pri big" style="margin-top:14px" id="closeSheet">Done</button></div>`;
-  document.body.appendChild(d);
+    `,{title:"eBay settings",fullscreen:true,onClose:()=>render()});
   d.querySelector('#cond').value = S.cond;
-  const close = ()=>{ d.remove(); render(); };
-  d.onclick = e=>{ if(e.target===d) close(); };
-  d.querySelector('#closeSheet').onclick = close;
   d.querySelector('#site').onchange = e=>{ const old=site().rate; S.site=e.target.value; const k=site().rate/old; S.budget=Math.round(S.budget*k/50)*50; S.gBudget=Math.round(S.gBudget*k/50)*50; save(); };
   d.querySelector('#cond').onchange = e=>{ S.cond=e.target.value; save(); };
   d.querySelector('#bin').onchange = e=>{ S.bin=e.target.checked; save(); };

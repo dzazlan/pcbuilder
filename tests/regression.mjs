@@ -5,7 +5,7 @@ const html=fs.readFileSync('index.html','utf8');
 const files=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1]);
 const nodes=new Map();
 function node(){
-  return {innerHTML:'',textContent:'',style:{},dataset:{},classList:{add(){},remove(){},toggle(){}},querySelector(){return null;},querySelectorAll(){return[];},addEventListener(){},setAttribute(){},removeAttribute(){},insertAdjacentHTML(){},matches(){return false;}};
+  return {innerHTML:'',textContent:'',style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},querySelector(){return null;},querySelectorAll(){return[];},addEventListener(){},setAttribute(){},removeAttribute(){},insertAdjacentHTML(){},matches(){return false;}};
 }
 const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nodes.get(s);},querySelectorAll(){return[];},documentElement:node(),activeElement:node(),addEventListener(){},createTreeWalker(){return {nextNode(){return false;}}}};
 const context=vm.createContext({document,localStorage:{getItem(){return null;},setItem(){}},window:{scrollTo(){}},navigator:{},location:{hash:'',protocol:'http:',href:'http://localhost/'},history:{},NodeFilter:{SHOW_TEXT:4},matchMedia:()=>({matches:false,addEventListener(){}}),structuredClone,URL,URLSearchParams,AbortController,console,setTimeout(){},clearTimeout(){},fetch:async()=>({ok:false}),queueMicrotask});

@@ -3,7 +3,7 @@
    ===================================================================== */
 const GKEY = 'bazaaru.v1';
 const GDEF = {
-  tab:'home', theme:'auto', rate:15.42, shipPhone:30, shipLaptop:60, duty:0,
+  tab:'home', theme:'auto', motion:'full', rate:15.42, shipPhone:30, shipLaptop:60, duty:0,
   phone:{view:'find', budget:8000, src:'any', prio:['camera','battery'], brand:'any', results:false,
          my:null, pains:[], stay:'open', upBudget:10000, upSrc:'any', upStep:0, q:'', fb:'All', sort:'new', myq:''},
   laptop:{view:'find', budget:15000, src:'any', use:'school', size:'any', os:'any', results:false, q:'', fb:'All', sort:'new'},
@@ -223,12 +223,33 @@ function whyLaptop(l, use){
 /* =====================================================================
    VIEWS
    ===================================================================== */
-const V = {open:null};
+const V = {open:null,screen:null};
+function screenKey(){
+  if(G.calc)return 'calculator';
+  if(G.detail)return 'detail:'+G.detail.kind+':'+G.detail.id;
+  if(G.tab==='pc')return 'pc:'+S.step+':'+(S.tab||'');
+  const kind=G.tab==='phones'?'phone':G.tab==='laptops'?'laptop':isCat(G.tab)?G.tab:null;
+  return G.tab+(kind?':'+stOf(kind).view:'')+(G.tab==='quiz'?':'+(G.quiz?.kind||'')+':'+(G.quiz?.ans?.length||0):'');
+}
+function animateScreen(){
+  const next=screenKey();
+  if(next===V.screen){app.classList.remove('screen-enter');return;}
+  V.screen=next; app.classList.remove('screen-enter');
+  void app.offsetWidth; app.classList.add('screen-enter');
+}
+function motionFeedback(action,kind,id){
+  if(!['twatch','tcmp'].includes(action))return;
+  const el=[...app.querySelectorAll('[data-g]')].find(x=>x.dataset.g===action&&x.dataset.k===kind&&x.dataset.v===id);
+  if(!el)return;
+  el.classList.add('action-pop');
+  el.addEventListener('animationend',()=>el.classList.remove('action-pop'),{once:true});
+}
 function route(){
   applyTheme();
   const navOn = ['home','browse','pc','saved'].includes(G.tab) ? G.tab : ['phones','laptops',...CAT_ORDER].includes(G.tab) ? 'browse' : 'more';
   $('#savedBtn').querySelector('.dot')?.remove(); if(G.watch.length) $('#savedBtn').insertAdjacentHTML('beforeend','<span class="dot"></span>');
   document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on', b.dataset.nav===navOn); if(b.dataset.nav===navOn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $('#nav').style.setProperty('--nav-index',Math.max(0,['home','browse','pc','saved','more'].indexOf(navOn)));
   if(G.tab==='pc'){ $('#cmpbar').innerHTML=''; render(); enhanceAccess(app); return; }
   let h;
   if(G.calc) h = viewCalc();
@@ -248,7 +269,7 @@ function route(){
   else if(isCat(G.tab)) h = viewCat(G.tab);
   else h = viewHome();
   app.innerHTML = h; enhanceAccess(app);
-  app.style.animation='none'; void app.offsetWidth; app.style.animation='';
+  animateScreen();
   if(G.tab!=='quiz') iconize(app);
   renderCmpBar(); iconize($('#cmpbar'));
   applyLang(app); applyLang($('#nav')); applyLang($('#cmpbar'));
@@ -304,7 +325,7 @@ function viewHome(){
   return `<div class="storefront">
     <section class="shop-welcome">
       <div class="welcome-copy"><h1>Find the right tech.</h1><p>Compare Malé asking prices and import costs before you buy.</p><button class="welcome-action" data-g="nav" data-v="quiz">Find my device ${ic('arrow')}</button></div>
-      <div class="welcome-visual" aria-hidden="true"><div class="welcome-photo wp-laptop">${categoryPhoto('laptop','mba13m4','laptop')}</div><div class="welcome-photo wp-phone">${categoryPhoto('phone','ip16p','phone')}</div></div>
+      <div class="welcome-visual" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-spark spark-a">✦</span><span class="hero-spark spark-b">✦</span><div class="welcome-photo wp-laptop">${categoryPhoto('laptop','mba13m4','laptop')}</div><div class="welcome-photo wp-phone">${categoryPhoto('phone','ip16p','phone')}</div></div>
     </section>
     ${shopSearch()}
     <div class="home-shortcuts">
@@ -678,26 +699,50 @@ function viewSaved(){
 }
 
 /* ---------- settings / theme / sheet ---------- */
-function sheet(html){
-  const d = document.createElement('div'); d.className='sheet'; d.innerHTML = `<div class="in">${html}</div>`;
+function sheet(html, options={}){
+  const d=document.createElement('div'); d.className='sheet app-sheet'+(options.fullscreen?' settings-sheet':'');
+  d.innerHTML = `<div class="in"><header class="sheet-header"><button type="button" data-close class="sheet-back" aria-label="Back to previous screen">${ic('chevL')}<span>Back</span></button><h3 class="sheet-title"></h3>${options.fullscreen?'<button type="button" class="sheet-done" data-close>Done</button>':'<button type="button" class="sheet-done sheet-x" aria-label="Close dialog" data-close>'+ic('x')+'</button>'}</header><div class="sheet-body">${html}</div></div>`;
+  const heading=d.querySelector('.sheet-body > h3:first-child');
+  const title=options.title||heading?.textContent||'Details';
+  d.querySelector('.sheet-title').textContent=title;
+  if(heading)heading.remove();
   document.body.appendChild(d);
-  dialogAccess(d,'Settings and options');
-  d.addEventListener('click', e=>{ if(e.target===d || e.target.closest('[data-close]')) d.remove(); });
-  d.addEventListener('click', e=>{ const t=e.target.closest('[data-g]'); if(t){ d.remove(); onG(t,e); } });
+  document.body.classList.add('sheet-open');
+  dialogAccess(d,title);
+  let closed=false;
+  const close=()=>{
+    if(closed)return;
+    closed=true; d.remove();
+  };
+  d.addEventListener('click',e=>{
+    if(e.target===d||e.target.closest('[data-close]')){close();return;}
+    const t=e.target.closest('[data-g]');if(t){close();onG(t,e);}
+  });
+  const obs=new MutationObserver(()=>{
+    if(d.isConnected)return;
+    obs.disconnect();
+    if(!document.querySelector('.app-sheet'))document.body.classList.remove('sheet-open');
+    options.onClose?.();
+  });
+  obs.observe(document.body,{childList:true});
   return d;
 }
 function resolvedTheme(){ return G.theme==='auto' ? (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : G.theme; }
 function applyTheme(){
-  const t = resolvedTheme(); document.documentElement.dataset.theme = t;
+  const t = resolvedTheme(); document.documentElement.dataset.theme = t; document.documentElement.dataset.motion=G.motion==='reduce'?'reduce':'full';
   $('#themeColor').setAttribute('content', t==='dark'?'#101D21':'#F4F5F2');
 }
 function openPrefs(){
-  const d = sheet(`<h3>Settings</h3>
-    <label class="f">Appearance</label>
-    <div class="seg" style="position:static;margin:0">${[['auto','Auto'],['light',ic('sun')+' Light'],['dark',ic('moon')+' Dark']].map(([v,t])=>`<button class="${G.theme===v?'on':''}" data-theme-set="${v}">${t}</button>`).join('')}</div>
+  const d = sheet(`<section class="settings-group"><h4>Appearance</h4>
+    <label class="f">Theme</label>
+    <div class="seg" style="position:static;margin:0">${[['auto','Auto'],['light',ic('sun')+' Light'],['dark',ic('moon')+' Dark']].map(([v,t])=>`<button class="${G.theme===v?'on':''}" data-theme-set="${v}" aria-pressed="${G.theme===v}">${t}</button>`).join('')}</div>
+    <label class="f">Animations</label>
+    <div class="seg" style="position:static;margin:0">${[['full',ic('sparkles')+' Full'],['reduce','Reduced']].map(([v,t])=>`<button class="${G.motion===v?'on':''}" data-motion-set="${v}" aria-pressed="${G.motion===v}">${t}</button>`).join('')}</div>
+    <div class="tiny mute" style="margin-top:6px">Your device's reduced-motion preference is always respected.</div>
     <label class="f">Language</label>
-    <div class="seg" style="position:static;margin:0">${[['en','English'],['dv','ދިވެހި']].map(([v,t])=>`<button class="${(G.lang||'en')===v?'on':''}" data-lang-set="${v}">${t}</button>`).join('')}</div>
+    <div class="seg" style="position:static;margin:0">${[['en','English'],['dv','ދިވެހި']].map(([v,t])=>`<button class="${(G.lang||'en')===v?'on':''}" data-lang-set="${v}" aria-pressed="${(G.lang||'en')===v}">${t}</button>`).join('')}</div>
     <div class="tiny mute" style="margin-top:4px">Dhivehi covers the main screens and menus; product details stay in English.</div>
+    </section><section class="settings-group"><h4>Prices &amp; shipping</h4>
     <label class="f">Live prices server</label>
     <input class="field" id="p_live" placeholder="https://….workers.dev" value="${esc(G.liveApi||'')}" autocomplete="off">
     <div class="tiny mute" style="margin-top:4px">${LIVE_API_DEFAULT?'Built in already; only change this if told to.':'Paste the Worker address here to switch on live iBay and eBay prices.'}</div>
@@ -705,16 +750,18 @@ function openPrefs(){
     <input class="field" type="number" step="0.01" id="p_rate" value="${G.rate}">
     <div class="pills" style="justify-content:flex-start"><button class="pill" data-rate="15.42">Official 15.42</button><button class="pill" data-rate="18.5">Bank card ~18.5</button><button class="pill" data-rate="20">Market ~20</button></div>
     <div class="row" style="margin-top:4px"><div class="grow"><label class="f">Phone shipping ($)</label><input class="field" type="number" id="p_sp" value="${G.shipPhone}"></div><div class="grow"><label class="f">Laptop shipping ($)</label><input class="field" type="number" id="p_sl" value="${G.shipLaptop}"></div></div>
+    </section><section class="settings-group"><h4>Marketplace</h4>
     <label class="f">eBay site</label>
     <select id="p_site">${Object.entries(SITES).map(([k,v])=>`<option value="${k}" ${S.site===k?'selected':''}>${v.n}</option>`).join('')}</select>
     <div style="height:8px"></div>
     <label class="switch"><span>Buy It Now only<div class="tiny mute">Hide eBay auctions</div></span><input type="checkbox" id="p_bin" ${S.bin?'checked':''}></label>
     <label class="switch"><span>Sellers worldwide<div class="tiny mute">Include items from other countries</div></span><input type="checkbox" id="p_world" ${S.world?'checked':''}></label>
-    <button class="btn full" style="margin-top:14px" data-about>${ic('info')} About this guide</button>
-    <button class="btn pri big" style="margin-top:10px" data-close>Done</button>`);
-  d.querySelector('[data-about]').onclick = ()=>{ d.remove(); openAbout(); };
-  d.querySelectorAll('[data-lang-set]').forEach(b=>b.onclick=()=>{ G.lang=b.dataset.langSet; gsave(); d.remove(); route(); });
-  d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ G.theme=b.dataset.themeSet; gsave(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x=>x.classList.toggle('on',x===b)); });
+    </section><button class="btn full" data-about>${ic('info')} About this guide</button>`,
+    {title:'Settings',fullscreen:true,onClose:()=>route()});
+  d.querySelector('[data-about]').onclick = ()=>{ d.remove(); openAbout({onClose:openPrefs}); };
+  d.querySelectorAll('[data-lang-set]').forEach(b=>b.onclick=()=>{ G.lang=b.dataset.langSet; gsave(); d.querySelectorAll('[data-lang-set]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));}); });
+  d.querySelectorAll('[data-motion-set]').forEach(b=>b.onclick=()=>{ G.motion=b.dataset.motionSet; gsave(); applyTheme(); d.querySelectorAll('[data-motion-set]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));}); });
+  d.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ G.theme=b.dataset.themeSet; gsave(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));}); });
   d.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{ d.querySelector('#p_rate').value=b.dataset.rate; G.rate=+b.dataset.rate; gsave(); });
   d.querySelector('#p_rate').onchange = e=>{ G.rate = parseFloat(e.target.value)||15.42; gsave(); };
   d.querySelector('#p_live').onchange = e=>{ const v=e.target.value.trim(); try{const u=new URL(v);G.liveApi=u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href.replace(/\/+$/,''):'';}catch{G.liveApi='';} gsave(); toast(G.liveApi?'Live prices switched on':'Live prices off'); };
@@ -723,8 +770,6 @@ function openPrefs(){
   d.querySelector('#p_site').onchange = e=>{ const rate=site().rate; S.site=e.target.value; S.budget=Math.round(S.budget/rate*site().rate); S.gBudget=Math.round(S.gBudget/rate*site().rate); save(); };
   d.querySelector('#p_bin').onchange = e=>{ S.bin=e.target.checked; save(); };
   d.querySelector('#p_world').onchange = e=>{ S.world=e.target.checked; save(); };
-  const obs = new MutationObserver(()=>{ if(!document.body.contains(d)){ obs.disconnect(); route(); } });
-  obs.observe(document.body,{childList:true});
 }
 
 /* =====================================================================
@@ -820,7 +865,7 @@ function onG(el, e){
     case 'openpc': { const s=S.saved[+v]; S.build=structuredClone(s.build); S.listings=structuredClone(s.listings||{}); S.step='result'; S.tab='parts'; save(); nav('pc'); return; }
     default: return;
   }
-  gsave(); route();
+  gsave(); route(); motionFeedback(a,k,v);
   if(['open','pfind','lfind','upstep','pickmy','gocmp','pview','lview','pback','lback','close','closecalc','cfind','cback','cview','credit','shoppick','shopclear','crback','cmpsaved','webback','weblookup','rspick','rsclear','rsupgrade','qpick','qans','qback','qreset','qretake'].includes(a)) window.scrollTo({top:0});
 }
 app.addEventListener('click', e=>{ if(G.tab==='pc') return;
@@ -833,7 +878,7 @@ $('#settingsBtn').onclick = openPrefs;
 $('#savedBtn').onclick = ()=> nav('saved');
 $('#searchBtn').onclick = ()=> openSearch();
 $('#home').onkeydown = e=>{ if(e.key==='Enter') nav('home'); };
-document.addEventListener('keydown', e=>{ if(e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openSearch(); } });
+document.addEventListener('keydown', e=>{ if(document.querySelector('.app-sheet'))return; if(e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openSearch(); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>{ if(G.theme==='auto') applyTheme(); });
 app.addEventListener('input', e=>{
   if(G.tab==='pc') return;

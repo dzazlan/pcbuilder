@@ -114,3 +114,10 @@ Redeploy `worker/worker.js` to your existing Cloudflare Worker, if you use one, 
 ## v3.0.0 — Mobile storefront redesign
 
 The new `assets/storefront.css` design layer replaces the app-like dashboard appearance with an editorial, product-focused shopping interface: warm neutral surfaces, deep green accents, actual catalog imagery, category tiles, a universal Browse screen and a five-item navigation bar (Home, Browse, PC Builder, Saved, Tools). Product browse screens are two-column shelves on phones and scale to desktop. Prices and data provenance remain visible, with the lowest non-stale indicative price highlighted on detail pages. All recommendation, PC building, search, compare, save, finance and import tools are preserved. The header includes the release number to make a stale PWA installation obvious.
+
+## v3.1.0 — Home-screen navigation and motion
+
+- Settings and PC eBay settings use a full-height mobile panel with permanently visible Back and Done actions, independently scrollable content, safe-area padding, keyboard Escape, and focus return.
+- About and other sheets share the accessible close header.
+- Added short screen transitions, moving navigation selection, hero photo animation, responsive tap feedback, staggered cards and save/compare feedback.
+- Settings → Animations can reduce motion; OS reduced motion remains respected. No animation library or additional network dependency.

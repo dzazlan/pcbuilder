@@ -1,6 +1,6 @@
 // Versioned app-shell snapshot; data uses network first.
-const BUILD = '20261217180000';
-const CACHE = 'jbg-v3-20261217180000-fresh';
+const BUILD = '20261217183000';
+const CACHE = 'jbg-v3-20261217183000-fresh';
 const SHELL = ['index.html','manifest.json','assets/styles.css','assets/storefront.css','assets/data-quality.js','assets/pc-engine.js','assets/catalog.js','assets/guide-services.js','assets/pc-ui.js','assets/category-ui.js','assets/app.js'];
 self.addEventListener('install', event => event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

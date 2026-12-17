@@ -613,7 +613,7 @@ function cmpSummary(kind, items){
 }
 
 /* ---------- About ---------- */
-function openAbout(){
+function openAbout(options={}){
   sheet(`<h3>About this guide</h3>
   <p class="small" style="margin:6px 0 10px">Jazlan's Buying Guide helps you decide <b>what to buy</b>, <b>where to buy it</b> in the Maldives, and <b>what it really costs</b> once shipping and GST are added.</p>
   <div class="small" style="line-height:1.65">
@@ -622,7 +622,7 @@ function openAbout(){
     <p style="margin:0 0 8px"><b>Instalment figures</b>, shown only on a product's page after its prices, come from MIB's and BML's published rates. They aren't bank offers.</p>
     <p style="margin:0 0 8px"><b>Scores</b> (speed, camera, battery…) are relative ratings within this guide, not lab benchmarks.</p>
     <p style="margin:0">Not affiliated with any shop, bank or brand. Your saved products, comparisons and settings stay on this device.</p>
-  </div><button class="btn pri big" style="margin-top:16px" data-close>Close</button>`);
+  </div><button class="btn pri big" style="margin-top:16px" data-close>Close</button>`,{title:"About this guide",...options});
 }
 
 /* price summary at the top of every product page */
@@ -887,7 +887,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261217180000';
+const BUILD = '20261217183000';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -896,7 +896,7 @@ function checkUpdate(){
     document.body.appendChild(b);
   }).catch(()=>{});
 }
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 setTimeout(checkUpdate, 4000); document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') checkUpdate(); });
 function installSheet(){
   sheet(`<h3>Install the app</h3><p class="small mute" style="margin:4px 0 12px">Get an icon on your home screen. It opens full screen and keeps working offline with the last prices you saw.</p>
