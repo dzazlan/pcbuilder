@@ -1,6 +1,6 @@
 // Versioned app-shell cache; data and navigations use network first.
-const CACHE = 'jbg-v2-20261217134900';
-const SHELL = ['index.html','manifest.json','icon-192.png','assets/styles.css','assets/data-quality.js','assets/pc-engine.js','assets/catalog.js','assets/guide-services.js','assets/pc-ui.js','assets/category-ui.js','assets/app.js'];
+const CACHE = 'jbg-v3-20261217180000';
+const SHELL = ['index.html','manifest.json','icon-192.png','assets/styles.css','assets/storefront.css','assets/data-quality.js','assets/pc-engine.js','assets/catalog.js','assets/guide-services.js','assets/pc-ui.js','assets/category-ui.js','assets/app.js'];
 self.addEventListener('install', event => event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(SHELL);

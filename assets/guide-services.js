@@ -377,16 +377,14 @@ function dealBadge(p, kind){
 
 /* product row card used by every Browse page */
 function gridCard(p, kind){
-  const r = prices(p, kind), on = cmpArr(kind).includes(p.id), sv = isSaved(kind, p.id);
-  const loc = r.local || r.localUsed, imp = r.imp || r.used;
-  const best = r.lowest;
-  const box = (x, lab, icn, empty) => `<div class="pbox ${x && x===best && (r.local||r.localUsed) && (r.imp||r.used)?'best':''}"><div class="l">${ic(icn)} ${lab}</div>${x?`<div class="v">${mvr(x.v)}</div><small class="tiny mute">${esc(priceProvenance(x))}</small>`:`<div class="v na">${empty}</div>`}</div>`;
-  return `<div class="prow ${on?'sel':''}" data-g="open" data-k="${kind}" data-v="${p.id}">
-    <div class="tp"><div class="im">${imgTag(p,kind)}</div>
-      <div class="bd">${dealBadge(p,kind)}<div class="nm">${esc(p.n)}</div>${typeof changeBadge==='function'?changeBadge(kind,p.id):''}<div class="sp">${esc(p.b)} · ${p.y} · ${esc(specLine(p,kind))}</div>${dots(p)}
-        <div class="pboxes">${box(loc, loc&&loc===r.localUsed?'Local (used)':'Local price', 'store', 'Check shops')}${box(imp, imp&&imp===r.used?'Used import':'Import price', 'plane', 'Not sold new')}</div></div></div>
-    <div class="ft"><button class="ckb ${on?'on':''}" data-g="tcmp" data-k="${kind}" data-v="${p.id}" aria-pressed="${on}"><i></i>Compare</button>
-      <button class="ckb heart ${sv?'on':''}" data-g="twatch" data-k="${kind}" data-v="${p.id}" aria-pressed="${sv}"><i>${ic('heart')}</i>${sv?'Saved':'Save'}</button></div></div>`;
+  const r=prices(p,kind),on=cmpArr(kind).includes(p.id),sv=isSaved(kind,p.id);
+  const loc=r.local||r.localUsed,imp=r.imp||r.used;
+  const priceRow=(x,lab)=>`<div class="browse-price"><div><span>${lab}</span><small>${x?esc(priceProvenance(x)):'No price'}</small></div><strong>${x?mvr(x.v):'—'}</strong></div>`;
+  return `<article class="prow shop-product ${on?'sel':''}" data-g="open" data-k="${kind}" data-v="${p.id}">
+    <div class="product-photo">${imgTag(p,kind)}<button class="product-save ${sv?'active':''}" data-g="twatch" data-k="${kind}" data-v="${p.id}" aria-pressed="${sv}" aria-label="${sv?'Remove saved':'Save'} ${esc(p.n)}">${ic('heart')}</button></div>
+    <div class="product-content"><div class="product-meta">${esc(p.b)} · ${p.y}</div><h3>${esc(p.n)}</h3><p class="product-spec">${esc(specLine(p,kind))}</p>${dots(p)}
+    <div class="browse-prices">${priceRow(loc,loc===r.localUsed&&loc?'Local used':'Malé')}${priceRow(imp,imp===r.used&&imp?'Used import':'Import')}</div>
+    <div class="product-actions"><button class="product-compare ${on?'active':''}" data-g="tcmp" data-k="${kind}" data-v="${p.id}" aria-pressed="${on}">${ic(on?'check':'scale')} ${on?'Selected':'Compare'}</button><span class="product-open">${ic('chev')}</span></div></div></article>`;
 }
 function miniCard(p, kind){
   const r = prices(p, kind), x = r.newBest || r.lowest;
@@ -628,11 +626,15 @@ function openAbout(){
 }
 
 /* price summary at the top of every product page */
-function priceSummary(p, kind){
-  const r=prices(p,kind);
-  const rows=[r.local,r.localUsed,r.official,r.ebayNew,r.used].filter(Boolean);
-  return `<div class="price-panel"><div class="price-panel-title"><b>Compare prices</b><span>Asking prices / estimates</span></div>${rows.length?rows.map(x=>`<div class="price-line"><div><b>${esc(x.lab)}</b><small>${esc(priceProvenance(x))}${x.n?' · '+x.n+' listing'+(x.n===1?'':'s'):''}</small></div><strong>${mvr(x.v)}</strong></div>`).join(''):'<p class="small mute">No price data available for this product.</p>'}<p class="tiny mute">Import totals include estimated taxes. Confirm exact configuration, condition and shipping.</p></div>
-  <div class="catalog-note"><b>Specifications: not independently verified</b><span>Guide estimates and editorial ratings; check the exact model on the manufacturer's website before buying.</span></div>`;
+function priceSummary(p,kind){
+  const r=prices(p,kind),rows=[r.local,r.localUsed,r.official,r.ebayNew,r.used].filter(Boolean);
+  const current=rows.filter(x=>!x.stale).sort((a,b)=>a.v-b.v);
+  const focus=current[0];
+  return `<div class="price-panel redesigned-price"><div class="price-spotlight"><div class="price-spot-copy"><span>${focus?'Lowest indicative price':'Current price unavailable'}</span><strong>${focus?mvr(focus.v):'—'}</strong><small>${focus?esc(focus.lab)+' · '+esc(priceProvenance(focus)):'Check seller links for current offers'}</small></div><div class="price-spot-icon">${ic('scale')}</div></div>
+    <div class="price-panel-title"><b>Price comparison</b><span>In MVR</span></div>
+    ${rows.length?rows.map(x=>`<div class="price-line"><div class="price-source-icon">${ic(x.lab.startsWith('iBay')?'store':x.lab.startsWith('eBay')?'cart':'plane')}</div><div class="price-line-label"><b>${esc(x.lab)}</b><small>${esc(priceProvenance(x))}${x.n?' · '+x.n+' listing'+(x.n===1?'':'s'):''}</small></div><strong>${mvr(x.v)}</strong></div>`).join(''):'<p class="small mute">No price data available for this product.</p>'}
+    <p class="tiny mute">Import totals include estimated taxes. Confirm exact configuration, condition and shipping.</p></div>
+    <div class="catalog-note"><b>Specifications: not independently verified</b><span>Guide estimates and editorial ratings; verify the exact model before buying.</span></div>`;
 }
 function priceProvenance(x){
   if(x.kind==='est') return 'Estimate · update date unknown';
@@ -885,7 +887,7 @@ function reportSheet(kind, id){
 }
 
 /* ---------- install + update notice ---------- */
-const BUILD = '20261217134900';
+const BUILD = '20261217180000';
 function checkUpdate(){
   fetch('version.json?'+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
     if(!v || !v.build || v.build===BUILD || document.querySelector('.updbar')) return;
@@ -925,7 +927,7 @@ const DV = {
 function applyLang(root=document.body){
   const dv = G.lang==='dv';
   document.documentElement.lang = dv ? 'dv' : 'en'; document.documentElement.dir = dv ? 'rtl' : 'ltr';
-  if(!dv){root.querySelectorAll?.('#nav button').forEach(b=>{const n=Array.from(b.childNodes).find(n=>n.nodeType===3); if(n)n.nodeValue=({home:'Home',phones:'Phones',laptops:'Laptops',saved:'Saved',more:'More'})[b.dataset.nav]||n.nodeValue;}); if(root.id==='nav')root.querySelectorAll('button').forEach(b=>{const n=Array.from(b.childNodes).find(n=>n.nodeType===3);if(n)n.nodeValue=({home:'Home',phones:'Phones',laptops:'Laptops',saved:'Saved',more:'More'})[b.dataset.nav]||n.nodeValue;});return;}
+  if(!dv){root.querySelectorAll?.('#nav button').forEach(b=>{const n=Array.from(b.childNodes).find(n=>n.nodeType===3); if(n)n.nodeValue=({home:'Home',browse:'Browse',pc:'PC Builder',saved:'Saved',more:'Tools'})[b.dataset.nav]||n.nodeValue;}); if(root.id==='nav')root.querySelectorAll('button').forEach(b=>{const n=Array.from(b.childNodes).find(n=>n.nodeType===3);if(n)n.nodeValue=({home:'Home',browse:'Browse',pc:'PC Builder',saved:'Saved',more:'Tools'})[b.dataset.nav]||n.nodeValue;});return;}
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode(n){ const t=n.nodeValue.trim(); return t && DV[t] && !n.parentElement.closest('script,style,.keepemoji') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }});
   const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
   ns.forEach(n=>{ const t=n.nodeValue.trim(); n.nodeValue = n.nodeValue.replace(t, DV[t]); });

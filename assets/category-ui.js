@@ -93,7 +93,7 @@ function viewCat(kind){
   const c = CATS[kind], st = cs(kind), n = cmpArr(kind).length;
   const seg = `<div class="seg">${[['find',ic('sparkles')+'Find'],['browse',ic('search')+'Search'],['compare',ic('scale')+`Compare${n?` (${n})`:''}`]].map(([v,t])=>`<button class="${st.view===v?'on':''}" data-g="cview" data-k="${kind}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const back = kind!=='camera' ? `<button class="back" data-g="nav" data-v="more">${ic('chevL')} More</button>` : '';
-  if(st.view==='browse') return back + seg + catBrowse(kind);
+  if(st.view==='browse') return `<div class="catalog-heading"><button class="back" data-g="nav" data-v="browse">${ic('chevL')} Categories</button><h1>${esc(c.n)}</h1></div>` + seg + catBrowse(kind);
   if(st.view==='compare') return back + seg + cmpAdder(kind) + catCompare(kind);
   if(st.results){
     const R = rankCat(kind), use = c.uses.find(u=>u.id===st.use);
@@ -157,14 +157,14 @@ function catDetail(kind, p){
   const ebaySearch = (cond, lo, hi) => { const st = SITES[S.site]||SITES.com, ps = new URLSearchParams({_nkw:q, _sop:'15', _sacat: S.site==='com'||S.site==='couk' ? ecat : '0', LH_ItemCondition: cond==='new'?'1000':'3000'});
     if(S.bin) ps.set('LH_BIN','1'); if(S.world) ps.set('LH_PrefLoc','2'); if(lo) ps.set('_udlo',Math.round(lo*st.rate)); if(hi) ps.set('_udhi',Math.round(hi*st.rate)); return `https://www.ebay.${st.dom}/sch/i.html?${ps}`; };
   return `<button class="back" data-g="close">${ic('chevL')} Back</button>
-  <div class="card dhero"><div class="im">${imgTag(p,kind)}</div>
-    <div class="mute small" style="margin-top:10px">${esc(p.b)} · ${p.y}${p.sub?` · ${esc(p.sub)}`:''}</div><h1>${esc(p.n)}</h1>
-    <div>${Object.entries(p.specs||{}).slice(0,4).map(([k,v])=>`<span class="tag">${esc(v)}</span>`).join('')}</div>
+  <div class="card dhero"><div class="detail-intro"><div class="im">${imgTag(p,kind)}</div><div class="detail-identity">
+    <div class="detail-brand">${esc(p.b)} · ${p.y}${p.sub?` · ${esc(p.sub)}`:''}</div><h1>${esc(p.n)}</h1>
+    <div class="detail-tags">${Object.entries(p.specs||{}).slice(0,4).map(([k,v])=>`<span class="tag">${esc(v)}</span>`).join('')}</div></div></div>
     ${priceSummary(p,kind)}
     <div class="dacts">
       <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${ic('heart')} ${w?'Saved':'Save'}</button>
       <button class="btn sm ${inC?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">${ic('scale')} ${inC?'In compare':'Compare'}</button>
-      <button class="btn sm" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} All shops</button>
+      <button class="btn sm pri shop-primary" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} Compare shops</button>
       <button class="btn sm" data-g="plan" data-k="${kind}" data-v="${id}">${ic('wallet')} ${planFor(kind,id)?'Saving plan':'Save up for this'}</button></div>${goodTime(kind,p)}${soonNote(kind,id)}</div>
   <details class="detail-group" open><summary>Current and recent listings</summary>
   ${listingsBlock(kind,id)}

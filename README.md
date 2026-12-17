@@ -110,3 +110,7 @@ The tests run the separated classic scripts in dependency order and verify all m
 ### Live worker
 
 Redeploy `worker/worker.js` to your existing Cloudflare Worker, if you use one, and set its HTTPS address in Settings. Credentials remain server-side. The worker now rejects non-GET requests and disallowed browser origins, validates input, normalizes cache keys, bounds upstream requests and filters invalid prices and URLs. Public CORS is **not authentication**. The built-in per-isolate burst limiter is best-effort; configure Cloudflare Rate Limiting/WAF for production, optionally bind a Cloudflare Rate Limiting binding named `RATE_LIMITER` for distributed limits. Test real credentials and quota before enabling live search.
+
+## v3.0.0 — Mobile storefront redesign
+
+The new `assets/storefront.css` design layer replaces the app-like dashboard appearance with an editorial, product-focused shopping interface: warm neutral surfaces, deep green accents, actual catalog imagery, category tiles, a universal Browse screen and a five-item navigation bar (Home, Browse, PC Builder, Saved, Tools). Product browse screens are two-column shelves on phones and scale to desktop. Prices and data provenance remain visible, with the lowest non-stale indicative price highlighted on detail pages. All recommendation, PC building, search, compare, save, finance and import tools are preserved. The header includes the release number to make a stale PWA installation obvious.

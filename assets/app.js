@@ -226,13 +226,14 @@ function whyLaptop(l, use){
 const V = {open:null};
 function route(){
   applyTheme();
-  const navOn = ['home','phones','laptops','saved'].includes(G.tab) ? G.tab : 'more';
+  const navOn = ['home','browse','pc','saved'].includes(G.tab) ? G.tab : ['phones','laptops',...CAT_ORDER].includes(G.tab) ? 'browse' : 'more';
   $('#savedBtn').querySelector('.dot')?.remove(); if(G.watch.length) $('#savedBtn').insertAdjacentHTML('beforeend','<span class="dot"></span>');
   document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on', b.dataset.nav===navOn); if(b.dataset.nav===navOn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   if(G.tab==='pc'){ $('#cmpbar').innerHTML=''; render(); enhanceAccess(app); return; }
   let h;
   if(G.calc) h = viewCalc();
   else if(G.detail) h = viewDetail();
+  else if(G.tab==='browse') h = viewBrowseHome();
   else if(G.tab==='phones') h = viewPhones();
   else if(G.tab==='laptops') h = viewLaptops();
   else if(G.tab==='saved') h = viewSaved();
@@ -264,32 +265,73 @@ function renderCmpBar(){
 }
 
 /* ---------- home ---------- */
-function viewHome(){
-  const cats = [['phones','phone','Phones'],['laptops','laptop','Laptops'],['camera','camera','Cameras'],['tablet','tablet','Tablets'],['watch','watch','Watches'],['audio','audio','Audio'],['console','console','Consoles'],['pc','monitor','Gaming PC']];
-  const recent = (G.recent||[]).map(r=>({p:getItem(r.kind,r.id),kind:r.kind})).filter(x=>x.p).slice(0,10);
-  const saved = G.watch.map(w=>({p:getItem(w.kind,w.id),kind:w.kind})).filter(x=>x.p).slice(0,10);
-  const fresh = allProducts().filter(x=>x.p.usd && (x.p.y>YEAR-1 || (x.p.y===YEAR-1 && (x.p.m||6)>=9)) && (x.kind==='phone'||x.kind==='laptop'||ib(x.kind,x.p.id))).sort((a,b)=>(b.p.y*12+(b.p.m||6))-(a.p.y*12+(a.p.m||6))).slice(0,10);
-  const tool = (g,v,i,t,d) => `<div class="item" data-g="${g}" ${v?`data-v="${v}"`:''}><div class="em">${ic(i)}</div><div><b>${t}</b><span>${d}</span></div><div class="arr">${ic('chev')}</div></div>`;
-  return `
-  <section class="hero-h"><div class="deco"></div><div class="deco2"></div>
-    <h1>What are you buying?</h1><p>Compare local asking prices and import estimates before buying.</p>
-    <button class="hsearch" data-g="search" aria-label="Search all products">${ic('search')}<span>Search phones, laptops, cameras…</span><b>${ic('arrow')}</b></button></section>
-  <div class="sechead home-categories"><h2>Browse categories</h2></div><div class="catgrid">${cats.map(([v,i,t])=>`<button class="cat" data-g="nav" data-v="${v}"><span>${ic(i)}</span>${t}</button>`).join('')}</div>
-  <div class="card quizcard" data-g="nav" data-v="quiz" role="button"><div class="qi">${ic('dice')}</div><div style="flex:1;min-width:0"><b>Not sure what to buy?</b><div class="small">Answer a few questions and find the right device for you.</div></div><span class="qb">Find my device ${ic('arrow')}</span></div>
-  ${recent.length?`<div class="sechead"><h2>Recently viewed</h2><button data-g="clearrecent">Clear</button></div><div class="hscroll">${recent.map(x=>miniCard(x.p,x.kind)).join('')}</div>`:''}
-  ${(G.plans||[]).length?`<div class="sechead"><h2>Saving plans</h2><button data-g="nav" data-v="plans">See all ${ic('arrow')}</button></div>${planCard(G.plans[0])}`:''}
-  <div class="sechead"><h2>Buying tools</h2><button data-g="nav" data-v="more">View all ${ic('arrow')}</button></div>
-  <div class="card list">
-    ${tool('upgrade','','refresh','Upgrade my phone',"See what you'd gain, and what changes if you switch brand")}
-    ${tool('nav','shops','store','Compare local shops','iBay Malé prices next to official stores and eBay')}
-    ${tool('calc','','calc','Import cost calculator','eBay or Amazon price + shipping + GST, in MVR')}
-    ${tool('nav','resale','coins',"What's my device worth?",'Resale value from iBay used listings')}
-    ${tool('tips','','shield','Buying used safely','Checklist for eBay and Facebook Marketplace')}
-  </div>
-  ${saved.length?`<div class="sechead"><h2>Saved</h2><button data-g="nav" data-v="saved">See all ${ic('arrow')}</button></div><div class="hscroll">${saved.map(x=>miniCard(x.p,x.kind)).join('')}</div>`:''}
-  ${discStrip()}
-  ${fresh.length?`<div class="sechead"><h2>Recent catalog entries</h2></div><div class="hscroll">${fresh.map(x=>miniCard(x.p,x.kind)).join('')}</div>`:''}`;
+// Image-led discovery using existing catalog products, not invented offers.
+const HOME_CATEGORIES = [
+  ['phones','phone','Phones','ip16p','phone'],
+  ['laptops','laptop','Laptops','mba13m4','laptop'],
+  ['camera','camera','Cameras','a7iv','camera'],
+  ['tablet','tablet','Tablets','ipad11','tablet'],
+  ['watch','watch','Watches','aw10','watch'],
+  ['audio','audio','Audio','wh5','audio'],
+  ['console','console','Consoles','ps5','console'],
+  ['pc',null,'PC Builder',null,'monitor']
+];
+function categoryPhoto(kind,id,ico){
+  const p=kind&&getItem(kind,id);
+  return p?imgTag(p,kind).replace(/alt="[^"]*"/,'alt=""'):ic(ico);
 }
+function categoryTiles(){
+  return '<div class="shop-categories">'+HOME_CATEGORIES.map(([tab,kind,name,id,ico])=>{
+    const count=kind?allProducts().filter(x=>x.kind===kind).length:0;
+    return `<button class="shop-category ${tab==='pc'?'pc-category':''}" data-g="browsecat" data-v="${tab}" data-k="${kind||''}"><div class="category-photo">${categoryPhoto(kind,id,ico)}</div><div class="category-copy"><b>${name}</b><small>${count?count+' models':'Build a rig'}</small></div>${ic('chev','category-arrow')}</button>`;
+  }).join('')+'</div>';
+}
+function shopSearch(){
+  return `<button class="shop-search" data-g="search" aria-label="Search all products">${ic('search')}<span>Search any device or model</span></button>`;
+}
+function toolTile(g,v,icon,title,desc){
+  return `<button class="shopping-tool" data-g="${g}" data-v="${v}"><span class="tool-icon">${ic(icon)}</span><span class="tool-body"><b>${title}</b><small>${desc}</small></span>${ic('chev','tool-arrow')}</button>`;
+}
+function viewBrowseHome(){
+  return `<section class="page-intro"><h1>Browse devices</h1><p>Explore ${allProducts().length} catalog models across seven categories.</p></section>${shopSearch()}${categoryTiles()}<section class="browse-tools"><h2>Need help choosing?</h2>${toolTile('nav','quiz','sparkles','Find my device','Get a recommendation based on your needs')}</section>`;
+}
+function viewHome(){
+  const recent=(G.recent||[]).map(r=>({p:getItem(r.kind,r.id),kind:r.kind})).filter(x=>x.p).slice(0,8);
+  const saved=G.watch.map(w=>({p:getItem(w.kind,w.id),kind:w.kind})).filter(x=>x.p).slice(0,8);
+  const picks=[['phone','ip16'],['phone','s25u'],['laptop','mba13m4'],['camera','a7iv'],['audio','wh5'],['console','ps5']].map(([kind,id])=>({kind,p:getItem(kind,id)})).filter(x=>x.p);
+  const dataNote=EBAY?.status==='ok'?'eBay data available':'eBay estimates only';
+  const recentCatalog=allProducts().filter(x=>x.p.usd&&x.p.y>=YEAR-1).sort((a,b)=>(b.p.y*12+(b.p.m||6))-(a.p.y*12+(a.p.m||6))).slice(0,8);
+  return `<div class="storefront">
+    <section class="shop-welcome">
+      <div class="welcome-copy"><h1>Find the right tech.</h1><p>Compare Malé asking prices and import costs before you buy.</p><button class="welcome-action" data-g="nav" data-v="quiz">Find my device ${ic('arrow')}</button></div>
+      <div class="welcome-visual" aria-hidden="true"><div class="welcome-photo wp-laptop">${categoryPhoto('laptop','mba13m4','laptop')}</div><div class="welcome-photo wp-phone">${categoryPhoto('phone','ip16p','phone')}</div></div>
+    </section>
+    ${shopSearch()}
+    <div class="home-shortcuts">
+      ${toolTile('nav','shops','store','Compare prices','Local and imported')}
+      ${toolTile('calc','','calc','Import calculator','Budget the total cost')}
+    </div>
+    <section class="home-section"><div class="sechead"><h2>Shop by category</h2><button data-g="nav" data-v="browse">All categories ${ic('chev')}</button></div>${categoryTiles()}</section>
+    ${recent.length?`<section class="home-section"><div class="sechead"><h2>Continue browsing</h2><button data-g="clearrecent">Clear</button></div><div class="hscroll">${recent.map(x=>miniCard(x.p,x.kind)).join('')}</div></section>`:''}
+    ${picks.length?`<section class="home-section"><div class="sechead"><h2>Explore devices</h2><button data-g="nav" data-v="browse">Browse all ${ic('chev')}</button></div><div class="home-products">${picks.map(x=>homeProduct(x.p,x.kind)).join('')}</div></section>`:''}
+    <section class="home-section"><div class="sechead"><h2>Buying tools</h2><button data-g="nav" data-v="more">All tools ${ic('chev')}</button></div><div class="tool-grid">
+      ${toolTile('upgrade','','refresh','Upgrade my phone','Compare with your current phone')}
+      ${toolTile('nav','resale','coins','Device resale value','Find used asking prices')}
+      ${toolTile('nav','credit','card','Monthly payments','Estimate instalment costs')}
+      ${toolTile('tips','','shield','Buy used safely','Checklist before you pay')}
+    </div></section>
+    ${(G.plans||[]).length?`<section class="home-section"><div class="sechead"><h2>Saving plans</h2><button data-g="nav" data-v="plans">See all ${ic('chev')}</button></div>${planCard(G.plans[0])}</section>`:''}
+    ${saved.length?`<section class="home-section"><div class="sechead"><h2>Saved devices</h2><button data-g="nav" data-v="saved">See all ${ic('chev')}</button></div><div class="hscroll">${saved.map(x=>miniCard(x.p,x.kind)).join('')}</div></section>`:''}
+    ${recentCatalog.length?`<section class="home-section"><div class="sechead"><h2>Recent catalog entries</h2></div><div class="hscroll">${recentCatalog.map(x=>miniCard(x.p,x.kind)).join('')}</div></section>`:''}
+    ${discStrip()}
+    <div class="data-status">${ic('info')} <span>Catalog prices are estimates or dated asking prices. ${esc(dataNote)}.</span></div>
+  </div>`;
+}
+function homeProduct(p,kind){
+  const r=prices(p,kind), x=[r.official,r.ebayNew,r.local,r.localUsed,r.used].filter(v=>v&&!v.stale).sort((a,b)=>a.v-b.v)[0]||r.newBest||r.lowest;
+  return `<button class="feature-product" data-g="open" data-k="${kind}" data-v="${p.id}"><div class="feature-image">${imgTag(p,kind)}</div><div class="feature-info"><span class="feature-brand">${esc(p.b)}</span><b>${esc(p.n)}</b><strong>${x?mvr(x.v):'Price unavailable'}</strong><small>${x?esc(x.lab)+' · '+esc(priceProvenance(x)):'Check sellers'}</small></div></button>`;
+}
+
 function openTips(){
   sheet(`<h3>🛡️ Buying used safely</h3><p class="small mute" style="margin:0 0 10px">A few minutes of checking saves a lot of trouble.</p>
   <ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
@@ -309,7 +351,7 @@ function viewPhones(){
   const ph = G.phone, n = G.cmp.phone.length;
   const seg = `<div class="seg">${[['find',ic('sparkles')+'Find'],['upgrade',ic('refresh')+'Upgrade'],['browse',ic('search')+'Search'],['compare',ic('scale')+`Compare${n?` (${n})`:''}`]].map(([v,t])=>`<button class="${ph.view===v?'on':''}" data-g="pview" data-v="${v}">${t}</button>`).join('')}</div>`;
   if(ph.view==='upgrade') return seg + viewUpgrade();
-  if(ph.view==='browse') return seg + viewBrowse('phone');
+  if(ph.view==='browse') return `<div class="catalog-heading"><button class="back" data-g="nav" data-v="browse">${ic('chevL')} Categories</button><h1>Phones</h1></div>` + seg + viewBrowse('phone');
   if(ph.view==='compare') return seg + cmpAdder('phone') + viewCompare('phone');
   if(ph.results) return seg + viewPhoneResults();
   return seg + `
@@ -479,7 +521,7 @@ function viewCompare(kind){
 function viewLaptops(){
   const lp = G.laptop, n = G.cmp.laptop.length;
   const seg = `<div class="seg">${[['find',ic('sparkles')+'Find'],['browse',ic('search')+'Search'],['compare',ic('scale')+`Compare${n?` (${n})`:''}`]].map(([v,t])=>`<button class="${lp.view===v?'on':''}" data-g="lview" data-v="${v}">${t}</button>`).join('')}</div>`;
-  if(lp.view==='browse') return seg + viewBrowse('laptop');
+  if(lp.view==='browse') return `<div class="catalog-heading"><button class="back" data-g="nav" data-v="browse">${ic('chevL')} Categories</button><h1>Laptops</h1></div>` + seg + viewBrowse('laptop');
   if(lp.view==='compare') return seg + cmpAdder('laptop') + viewCompare('laptop');
   if(lp.results){
     const R = rankLaptops(lp);
@@ -524,14 +566,14 @@ function viewDetail(){
   if(!pros.length) pros.push('Solid all-rounder for the price'); if(!cons.length) cons.push('Nothing major');
   const bars = isP ? [['Speed',p.perf],['Camera',p.cam],['Battery',p.bat]] : [['Processor',p.cpu],['Graphics',p.gpu],['Battery',lMetric(p,'hrs')],['Portability',lMetric(p,'kg')]];
   return `<button class="back" data-g="close">${ic('chevL')} Back</button>
-  <div class="card dhero"><div class="im">${imgTag(p,kind)}</div>
-    <div class="mute small" style="margin-top:10px">${esc(p.b)} · ${p.y}</div><h1>${esc(p.n)}</h1>
-    <div>${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+  <div class="card dhero"><div class="detail-intro"><div class="im">${imgTag(p,kind)}</div><div class="detail-identity">
+    <div class="detail-brand">${esc(p.b)} · ${p.y}</div><h1>${esc(p.n)}</h1>
+    <div class="detail-tags">${tags.slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div></div>
     ${priceSummary(p,kind)}
     <div class="dacts">
       <button class="btn sm ${w?'pri':''}" data-g="twatch" data-k="${kind}" data-v="${id}">${ic('heart')} ${w?'Saved':'Save'}</button>
       <button class="btn sm ${c?'pri':''}" data-g="tcmp" data-k="${kind}" data-v="${id}">${ic('scale')} ${c?'In compare':'Compare'}</button>
-      <button class="btn sm" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} All shops</button>
+      <button class="btn sm pri shop-primary" data-g="shoppick" data-k="${kind}" data-v="${id}">${ic('store')} Compare shops</button>
       <button class="btn sm" data-g="plan" data-k="${kind}" data-v="${id}">${ic('wallet')} ${planFor(kind,id)?'Saving plan':'Save up for this'}</button>
       ${my?`<button class="btn sm" data-g="vsmine" data-v="${id}">${ic('refresh')} vs my ${esc(my.n)}</button>`:''}
     </div>${goodTime(kind,p)}${soonNote(kind,id)}</div>
@@ -647,7 +689,7 @@ function sheet(html){
 function resolvedTheme(){ return G.theme==='auto' ? (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : G.theme; }
 function applyTheme(){
   const t = resolvedTheme(); document.documentElement.dataset.theme = t;
-  $('#themeColor').setAttribute('content', t==='dark'?'#0D1522':'#F5F7FA');
+  $('#themeColor').setAttribute('content', t==='dark'?'#101D21':'#F4F5F2');
 }
 function openPrefs(){
   const d = sheet(`<h3>Settings</h3>
@@ -700,6 +742,7 @@ function onG(el, e){
     case 'calc': G.calc = {price:el.dataset.u?Math.round(+el.dataset.u):'', ship:el.dataset.k?ship(el.dataset.k):30, rate:G.rate, duty:G.duty, gst:true, local:''}; gsave(); route(); calcUpdate(); window.scrollTo({top:0}); return;
     case 'closecalc': G.calc=null; break;
     case 'tips': openTips(); return;
+    case 'browsecat': { if(v==='pc'){nav('pc');return;} if(k==='phone'||k==='laptop'||isCat(k)){stOf(k).view='browse';nav(v);return;} break; }
     case 'pview': ph.view=v; if(v==='upgrade' && ph.my && ph.upStep===0) ph.upStep=1; G.detail=null; break;
     case 'lview': lp.view=v; G.detail=null; break;
     case 'psrc': ph.src=v; gsave(); document.querySelectorAll('[data-g=psrc]').forEach(t=>t.classList.toggle('on',t===el)); return;
@@ -853,7 +896,7 @@ document.addEventListener('keydown',e=>{
 });
 /* ---------- boot ---------- */
 if(window.__pcShared) G.tab='pc';
-if(!['home','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory','web',...CAT_ORDER].includes(G.tab)) G.tab='home';
+if(!['home','browse','phones','laptops','pc','saved','more','credit','quiz','shops','plans','resale','directory','web',...CAT_ORDER].includes(G.tab)) G.tab='home';
 gsave(); route(); if(G.calc) calcUpdate();
 setTimeout(()=>discoverNew(), 1500);
 const catalogKeys=new Set(allProducts().map(x=>x.kind+':'+x.p.id));

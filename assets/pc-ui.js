@@ -19,12 +19,12 @@ function render(){
 /* ---------- start ---------- */
 function viewStart(){
   return `
-  <h1>Let's build your PC</h1>
-  <p class="lead">Answer a question or two and get a complete parts list with eBay links.</p>
+  <section class="builder-banner"><div><h1>Build your next PC.</h1><p>Choose a starting point for a compatible parts list and estimated budget.</p></div><div class="builder-emblem">${ic('monitor')}</div></section>
+  <h2>How do you want to build?</h2>
   <div class="choices">
-    <button class="choice" data-act="mode" data-v="budget"><div class="em">💰</div><div><b>I have a budget</b><span>Get the best PC for your money</span></div><div class="arr">›</div></button>
-    <button class="choice" data-act="mode" data-v="games"><div class="em">🎮</div><div><b>I want to play certain games</b><span>Or run software like Blender or Premiere</span></div><div class="arr">›</div></button>
-    <button class="choice" data-act="mode" data-v="specs"><div class="em">🔧</div><div><b>I know which parts I want</b><span>Pick a processor or graphics card, we fill in the rest</span></div><div class="arr">›</div></button>
+    <button class="choice" data-act="mode" data-v="budget"><div class="em">${ic('wallet')}</div><div><b>I have a budget</b><span>Get the best PC for your money</span></div><div class="arr">›</div></button>
+    <button class="choice" data-act="mode" data-v="games"><div class="em">${ic('console')}</div><div><b>I want to play certain games</b><span>Or run software like Blender or Premiere</span></div><div class="arr">›</div></button>
+    <button class="choice" data-act="mode" data-v="specs"><div class="em">${ic('wrench')}</div><div><b>I know which parts I want</b><span>Pick a processor or graphics card, we fill in the rest</span></div><div class="arr">›</div></button>
   </div>
   ${S.build ? `<div style="margin-top:16px;text-align:center"><button class="btn link" data-act="step" data-v="result">Back to my last build →</button></div>`:''}
   ${S.saved.length ? `<div class="saved"><h2>Your saved builds</h2>${S.saved.map((s,i)=>{ const q=partsOf(s.build);
@@ -50,7 +50,7 @@ function viewAsk(){
 
   if(S.mode==='games') return `${back}
     <h1>What do you want to play?</h1>
-    <p class="lead">Pick as many as you like. The build will run all of them.</p>
+    <p class="lead">Pick the games you play and we will estimate the parts needed.</p>
     <input class="search" id="gameFilter" placeholder="🔍  Search games">
     <div class="tiles" id="gameTiles"></div>
     <details class="more" ${S.apps.length?'open':''}><summary>Also use it for apps (editing, 3D, AI…)</summary>

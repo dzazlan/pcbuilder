@@ -11,7 +11,7 @@ const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nod
 const context=vm.createContext({document,localStorage:{getItem(){return null;},setItem(){}},window:{scrollTo(){}},navigator:{},location:{hash:'',protocol:'http:',href:'http://localhost/'},history:{},NodeFilter:{SHOW_TEXT:4},matchMedia:()=>({matches:false,addEventListener(){}}),structuredClone,URL,URLSearchParams,AbortController,console,setTimeout(){},clearTimeout(){},fetch:async()=>({ok:false}),queueMicrotask});
 const run=s=>vm.runInContext(s,context);
 for(const file of files)vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
-assert.match(nodes.get('#app').innerHTML,/What are you buying/);
+assert.match(nodes.get('#app').innerHTML,/Find the right tech/);
 assert.equal(run('allProducts().length'),run('PHONES.length+LAPTOPS.length+ITEMS.length'));
 console.log('Catalog entries:',run('allProducts().length'));
 assert.equal(run('DataQuality.matches("Apple iPhone 13 Pro Max unlocked","iPhone 13")'),false);
@@ -31,14 +31,21 @@ run('IBAY=DataQuality.feed('+ibay+',"ibay",catalogKeys)');
 const e=JSON.parse(fs.readFileSync('data/ebay.json','utf8'));
 assert.equal(e.status,'unavailable');
 run('EBAY=DataQuality.feed('+JSON.stringify(e)+',"ebay",catalogKeys)');
-for(const tab of ['home','phones','laptops','camera','tablet','watch','audio','console','more','saved','credit','quiz','shops','plans','resale','directory','web','pc']){
+for(const tab of ['home','browse','phones','laptops','camera','tablet','watch','audio','console','more','saved','credit','quiz','shops','plans','resale','directory','web','pc']){
   run('G.detail=null;G.calc=null;G.tab='+JSON.stringify(tab)+';route()');
   assert.ok(nodes.get('#app').innerHTML.length>100,tab);
+}
+assert.match(run('viewHome()'),/shop-welcome/);
+assert.match(run('viewBrowseHome()'),/shop-category/);
+for(const kind of ['phone','laptop','camera','tablet','watch','audio','console']){
+  const code='(()=>{const kind='+JSON.stringify(kind)+'; const x=allProducts().find(x=>x.kind===kind);const tab=KIND_TAB(kind);onG({dataset:{g:"browsecat",v:tab,k:kind}},null);return stOf(kind).view==="browse" && G.tab===tab && gridCard(x.p,kind).includes("shop-product")})()';
+  assert.ok(run(code),kind+' opens catalog and renders redesigned card');
 }
 for(const kind of ['phone','laptop','camera','tablet','watch','audio','console']){
   const rendered=run('(()=>{const x=allProducts().find(x=>x.kind==='+JSON.stringify(kind)+');G.tab="home";G.detail={kind:x.kind,id:x.p.id};return viewDetail()})()');
   assert.match(rendered,/Specifications: not independently verified/);
   assert.match(rendered,/price-panel/);
+  assert.match(rendered,/detail-intro/);
   assert.equal((rendered.match(/<details\b/g)||[]).length,(rendered.match(/<\/details>/g)||[]).length,kind+' detail tags balanced');
 }
 assert.ok(run('solve().build'));
