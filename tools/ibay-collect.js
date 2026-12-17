@@ -6,7 +6,7 @@ if(!/ibay\.com\.mv$/.test(location.hostname)){ alert('Open ibay.com.mv first, th
 window.__ibay={done:0,total:0,items:{},fail:0,running:true};
 const box=document.createElement('div'); box.style.cssText='position:fixed;z-index:99999;right:12px;bottom:12px;background:#0e9f8e;color:#fff;padding:12px 16px;border-radius:14px;font:600 14px system-ui;box-shadow:0 8px 24px #0005';
 box.textContent='Loading product list…'; document.body.appendChild(box);
-const html=await (await fetch('https://dzazlan.github.io/pcbuilder/index.html?'+Date.now())).text();
+const html=await (await fetch('https://dzazlan.github.io/pcbuilder/assets/catalog.js?'+Date.now())).text();
 const a=html.indexOf('/*CATALOG-START*/'), b=html.indexOf('/*CATALOG-END*/');
 const esc=s=>s; const cat=(0,eval)('(()=>{'+html.slice(a,b)+';return {PHONES,LAPTOPS,ITEMS};})()');
 const LIST=[...cat.PHONES.map(p=>['phone',p]),...cat.LAPTOPS.map(p=>['laptop',p]),...cat.ITEMS.map(p=>[p.cat,p])].map(([k,p])=>({k,id:p.id,n:p.n,sub:p.sub||'',ref:(p.usd||(p.launch||0)*0.6)}));

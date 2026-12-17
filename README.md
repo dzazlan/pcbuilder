@@ -78,3 +78,35 @@ Setup (about 10 minutes, free):
 5. Copy the Worker address (e.g. `https://jbg-live.yourname.workers.dev`) and paste it in the app: Settings → Live prices server. (Or send it to Claude to build it in for everyone.)
 
 The same server also adds a **Check live prices now** button on every product page.
+
+## v2.0.0 — Reliability and mobile shopping update
+
+The HTML shell now loads separate, dependency-ordered classic scripts in `assets/`.
+No bundler is required; GitHub Pages and existing saved settings still work.
+
+- `styles.css`: original visual identity plus compact home, clearer listing rows, focus indicators and larger mobile controls.
+- `catalog.js`: original product catalog (280 entries); collectors read the same source.
+- `pc-engine.js` / `pc-ui.js`: PC selection, compatibility rules and builder screens.
+- `guide-services.js` / `category-ui.js` / `app.js`: buying services, category screens, router and settings.
+- `data-quality.js`: reusable price, listing URL, date and model validation.
+
+### Price and spec integrity
+
+- Price rows distinguish dated asking prices, stale records and undated estimates. Exact configurations and final import costs must still be checked. The import calculation retains the guide's configurable exchange rate, shipping and duty assumptions and existing 8% GST assumption; that is not a tax quote.
+- The catalog passed structural validation (identifiers, valid numerical fields, scores, price ranges). **This is not independent factual verification.** The existing catalog does not have dated manufacturer sources per product; specifications and editorial ratings are therefore labeled unverified. Before marking a specification verified, record the exact variant, manufacturer documentation URL, date checked and corrected value.
+- eBay feed initially contains an explicit unavailable state, not seeded prices. To activate it, use the existing repository secrets `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` and run **Collect eBay listings** in GitHub Actions. The collector rejects ambiguous variants, invalid currencies, missing shipping quotes and malformed listings; failed or empty collections preserve the previous feed. `EBAY_ONLY=phone:ip13` is a dry run and never overwrites the feed. An API quota or stricter search may yield fewer prices.
+- Individual collection timestamps survive failed refreshes. Old iBay data is marked stale after three days, and eBay after eight; stale data is excluded from recommendation budgets. The site can still display historical asking prices.
+- PC compatibility checks cover known sockets, RAM generation, integrated graphics, estimated PSU/cooler capacities and storage requirements. Generic components cannot establish real BIOS support, dimensions, connectors or guaranteed FPS. The builder now surfaces those checks explicitly.
+
+### Tests
+
+Run from the repository root with Node 20 or newer:
+
+    node scripts/validate-catalog.mjs
+    node tests/regression.mjs
+
+The tests run the separated classic scripts in dependency order and verify all main routes, product detail templates, price provenance, strict budgets and PC rules using a mock DOM; they are not a substitute for physical iPhone/Android browser testing.
+
+### Live worker
+
+Redeploy `worker/worker.js` to your existing Cloudflare Worker, if you use one, and set its HTTPS address in Settings. Credentials remain server-side. The worker now rejects non-GET requests and disallowed browser origins, validates input, normalizes cache keys, bounds upstream requests and filters invalid prices and URLs. Public CORS is **not authentication**. The built-in per-isolate burst limiter is best-effort; configure Cloudflare Rate Limiting/WAF for production, optionally bind a Cloudflare Rate Limiting binding named `RATE_LIMITER` for distributed limits. Test real credentials and quota before enabling live search.

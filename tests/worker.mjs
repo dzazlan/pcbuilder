@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import worker from '../worker/worker.js';
+const call=(path,init={},env={})=>worker.fetch(new Request('https://guide.example'+path,init),env,{waitUntil(){}});
+assert.equal((await call('/health',{method:'POST'})).status,405);
+assert.equal((await call('/health',{headers:{Origin:'https://untrusted.example'}})).status,403);
+assert.equal((await call('/not-found')).status,404);
+assert.equal((await call('/ebay?q=x')).status,400);
+assert.equal((await call('/ebay?q=iphone&cond=broken')).status,400);
+assert.equal((await call('/ebay?q='+ 'a'.repeat(101))).status,400);
+const health=await call('/health',{headers:{Origin:'https://dzazlan.github.io'}});
+assert.equal(health.headers.get('Access-Control-Allow-Origin'),'https://dzazlan.github.io');
+assert.equal((await health.json()).ebay,false);
+assert.equal((await call('/health',{}, {RATE_LIMITER:{limit:async()=>({success:false})}})).status,429);
+// Verify normalized cache keys, timestamp retention and no reuse of another origin's CORS header.
+let key;
+globalThis.caches={default:{match:async request=>{key=request.url;return new Response(JSON.stringify({at:'2026-12-16T00:00:00Z',items:[]}),{headers:{'Access-Control-Allow-Origin':'https://dzazlan.github.io'}});}}};
+const r=await call('/ebay?q=%20IPHONE%20%2013%20&cond=used&cachebust=123');
+assert.equal(key,'https://guide.example/ebay?q=iphone+13&cond=used');
+assert.equal(r.headers.get('Access-Control-Allow-Origin'),null);
+assert.equal((await r.json()).at,'2026-12-16T00:00:00Z');
+console.log('Worker request validation and cache tests passed.');

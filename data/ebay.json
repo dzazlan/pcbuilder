@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "status": "unavailable",
+  "updated": null,
+  "attempted": null,
+  "source": "eBay Browse API",
+  "items": {},
+  "message": "No validated data collected yet. Configure repository eBay API credentials and run the collection workflow."
+}

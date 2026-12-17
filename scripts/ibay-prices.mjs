@@ -10,10 +10,10 @@ const CID = { phone: 13, laptop: 7, tablet: 226, watch: 793, camera: 10, audio: 
 const DELAY = +process.env.IBAY_DELAY_MS || 3000;
 const ONLY = process.env.IBAY_ONLY || ''; // e.g. "phone:ip16p" for a quick test
 
-// ---- load the catalog from index.html ----
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+// ---- load the catalog from assets/catalog.js ----
+const html = fs.readFileSync(new URL('../assets/catalog.js', import.meta.url), 'utf8');
 const a = html.indexOf('/*CATALOG-START*/'), b = html.indexOf('/*CATALOG-END*/');
-if (a < 0 || b < 0) throw new Error('Catalog markers not found in index.html');
+if (a < 0 || b < 0) throw new Error('Catalog markers not found in assets/catalog.js');
 const ctx = { esc: s => s };
 vm.createContext(ctx);
 vm.runInContext(html.slice(a, b) + '\n;globalThis.__c = {PHONES, LAPTOPS, ITEMS};', ctx);
@@ -83,13 +83,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const outFile = new URL('../data/ibay.json', import.meta.url);
 let prev = { items: {} };
 try { prev = JSON.parse(fs.readFileSync(outFile, 'utf8')); } catch {}
-const items = {}; let ok = 0, failed = 0;
+const items = ONLY ? {...prev.items} : {}; let ok = 0, failed = 0;
+if(!products.length) throw new Error('No matching catalog products');
 for (const [i, { kind, p }] of products.entries()) {
   const key = `${kind}:${p.id}`, q = queryOf(p, kind);
   const cid = p.sub === 'Drone' ? 468 : CID[kind] || 0;
   const url = 'https://ibay.com.mv/index.php?' + new URLSearchParams({ page: 'search', s_res: 'GO', quick: '1', q, stype: 'all', cid });
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' } });
+    const res = await fetch(url, { signal:AbortSignal.timeout(15000), headers: { 'User-Agent': UA, 'Accept-Language': 'en' } });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const page = await res.text();
     if (!page.includes('latest-list-item') && !/0 listings|No listings|no results/i.test(page)) throw new Error('unexpected page');
@@ -98,12 +99,12 @@ for (const [i, { kind, p }] of products.entries()) {
     const ref = (p.usd || (p.launch || 0) * 0.6) * RATE;
     if (ref) rows = rows.filter(r => r.price >= ref * (r.used ? 0.15 : 0.45) && r.price <= ref * (r.used ? 1.6 : 2.2));
     const n = stats(rows.filter(r => !r.used)), u = stats(rows.filter(r => r.used));
-    items[key] = { q, url, new: n, used: u };
+    items[key] = { q, url, at:new Date().toISOString(), new: n, used: u };
     ok++;
     console.log(`${i + 1}/${products.length} ${key}: new ${n ? n.med + ' (' + n.n + ')' : '-'} · used ${u ? u.med + ' (' + u.n + ')' : '-'}`);
   } catch (e) {
     failed++;
-    if (prev.items?.[key]) items[key] = { ...prev.items[key], stale: true };
+    if (prev.items?.[key]) items[key] = { ...prev.items[key], at:prev.items[key].at || (!prev.items[key].stale ? prev.updated : null), stale: true };
     console.log(`${i + 1}/${products.length} ${key}: FAILED ${e.message}`);
   }
   await sleep(DELAY + Math.random() * 1000);
@@ -112,6 +113,7 @@ if (!ONLY && ok < products.length * 0.5) {
   console.error(`Only ${ok}/${products.length} searches worked. iBay may be blocking this server. Keeping the old file.`);
   process.exit(1);
 }
+if(ONLY){console.log('Single-product dry run; dataset unchanged.');process.exit(failed?1:0);}
 const data = { updated: new Date().toISOString(), ok, failed, source: 'ibay.com.mv first results page, asking prices', items };
 fs.mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
 fs.writeFileSync(outFile, JSON.stringify(data, null, 1));
