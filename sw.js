@@ -1,10 +1,30 @@
-// Versioned app-shell cache; data and navigations use network first.
-const CACHE = 'jbg-v3-20261217180000';
-const SHELL = ['index.html','manifest.json','icon-192.png','assets/styles.css','assets/storefront.css','assets/data-quality.js','assets/pc-engine.js','assets/catalog.js','assets/guide-services.js','assets/pc-ui.js','assets/category-ui.js','assets/app.js'];
+// Versioned app-shell snapshot; data uses network first.
+const BUILD = '20261217180000';
+const CACHE = 'jbg-v3-20261217180000-fresh';
+const SHELL = ['index.html','manifest.json','assets/styles.css','assets/storefront.css','assets/data-quality.js','assets/pc-engine.js','assets/catalog.js','assets/guide-services.js','assets/pc-ui.js','assets/category-ui.js','assets/app.js'];
 self.addEventListener('install', event => event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
-  await cache.addAll(SHELL);
-  await self.skipWaiting();
+  const scope=new URL(self.registration.scope);
+  // Request the actual new release, not an HTTP-cache copy of the previous shell.
+  // Store under canonical URLs so normal navigation and offline use still work.
+  try {
+    const responses=await Promise.all(SHELL.map(async path=>{
+      const canonical=new URL(path,scope);
+      const fresh=new URL(canonical);
+      fresh.searchParams.set('release',BUILD);
+      const res=await fetch(fresh.href,{cache:'reload'});
+      if(!res.ok) throw new Error('Shell resource unavailable: '+path);
+      if(path==='index.html' && !(await res.clone().text()).includes('Build '+BUILD)) {
+        throw new Error('Deployment has not reached this edge yet');
+      }
+      return [canonical.href,res];
+    }));
+    await Promise.all(responses.map(([key,res])=>cache.put(key,res)));
+    await self.skipWaiting();
+  } catch(error) {
+    await caches.delete(CACHE);
+    throw error;
+  }
 })()));
 self.addEventListener('activate', event => event.waitUntil((async()=>{
   for(const key of await caches.keys()) if(key.startsWith('jbg-') && key!==CACHE) await caches.delete(key);
