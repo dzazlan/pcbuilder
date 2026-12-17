@@ -458,6 +458,66 @@ table.cmp .win::after{content:" ✓";font-size:12px}
 [dir=rtl] .back .ico,[dir=rtl] .arr .ico,[dir=rtl] .hsearch b .ico{transform:scaleX(-1)}
 [dir=rtl] body{font-family:"MV Faseyha","Faruma","Noto Sans Thaana",var(--font)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* MOBILE POLISH · touch comfort, product scanability and safe-area handling */
+html{scroll-padding-top:calc(76px + env(safe-area-inset-top));scroll-behavior:smooth}
+button,a,[role="button"]{-webkit-touch-callout:none}
+button:focus-visible,a:focus-visible{outline-offset:3px}
+@media(max-width:600px){
+  .wrap{width:100%;padding-left:14px;padding-right:14px}
+  .top{padding-left:14px;padding-right:14px;gap:8px}
+  .hero-h{padding:22px 16px 17px;border-radius:20px}
+  .hero-h h1{font-size:26px;letter-spacing:-.7px}
+  .hero-h p{font-size:14px;line-height:1.45}
+  .catgrid{gap:8px}
+  .cat{min-height:94px;border-radius:15px;padding:13px 3px 11px;gap:7px}
+  .cat span{font-size:27px}
+  .sechead{margin-top:23px}
+  .prow{padding:12px;border-radius:17px;gap:9px}
+  .prow .tp{flex-direction:row;align-items:flex-start;gap:11px}
+  .prow .im{width:88px;height:100px;border-radius:12px}
+  .prow .im img{max-width:78px;max-height:90px}
+  .prow .nm{font-size:15px;line-height:1.3}
+  .prow .sp{font-size:12px}
+  .prow .badge2{font-size:10.5px;padding:3px 7px}
+  .pboxes{gap:7px;margin-top:8px}
+  .pbox{padding:8px;border-radius:11px}
+  .pbox .l{font-size:10.5px;white-space:normal;line-height:1.25}
+  .pbox .v{font-size:14px;white-space:normal;overflow-wrap:anywhere}
+  .prow .ft{gap:8px;flex-wrap:wrap}
+  .ckb{min-height:40px;padding:5px 3px}
+  .btn{min-height:46px}
+  .btn.sm{min-height:42px}
+  .pill,.chip{min-height:42px}
+  .field,select,input:not([type=checkbox]):not([type=range]){font-size:16px}
+  .sheet .in{max-height:min(88dvh,760px);overscroll-behavior:contain;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  .sheet h3{font-size:21px}
+  .nav .in{height:64px}
+  .nav button{min-width:0;font-size:10.5px;gap:3px;padding:5px 1px}
+  .nav button .ico{width:23px;height:23px}
+  .cmpbar{max-width:calc(100vw - 24px);white-space:normal;justify-content:space-between;gap:8px}
+  .cmpbar button{flex:none}
+  .go{bottom:calc(64px + 12px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .top{padding-left:12px;padding-right:12px}
+  .logo{max-width:46vw}
+  .catgrid{gap:6px}
+  .cat{font-size:11px}
+  .prow .im{width:78px;height:92px}
+  .prow .im img{max-width:70px;max-height:82px}
+  .pbox .v{font-size:13px}
+  .nav button{font-size:10px}
+}
+@media(hover:none){
+  .cat:hover,.tile:hover,.prow:hover,.mini:hover,.bigcard:hover{border-color:var(--line)}
+  .cat:active,.tile:active,.prow:active,.btn:active{transform:scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
 </style>
 </head>
 <body>
